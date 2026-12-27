@@ -6,9 +6,15 @@ if(window.self!==window.top)document.documentElement.classList.add('cadre');
 const R=document.documentElement,garde=v=>{try{localStorage.setItem('qg-couleur',v)}catch{}};let ton='bleu',db=null;
 function pose(v){if(!TONS[v])v='bleu';ton=v;const[,a,o,h,s]=TONS[v];for(const[k,x]of[['--acc',a],['--on',o],['--halo',h],['--acc2',s]])R.style.setProperty(k,x);garde(v);for(const b of document.querySelectorAll('#tons button'))b.setAttribute('aria-pressed',b.dataset.ton===v)}
 try{pose(localStorage.getItem('qg-couleur')||'bleu')}catch{pose('bleu')}
-// Ouverte depuis l'écran d'accueil, iOS annonce parfois une hauteur sans la barre d'état : on prend tout l'écran
-const hauteur=()=>{if(R.classList.contains('cadre')||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;const p=document.createElement('i');p.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px)';R.append(p);const t=p.offsetHeight;p.remove();const d=innerWidth<innerHeight?Math.max(screen.height,screen.width)-innerHeight:0,m=t>20&&d>5&&d<=t+2?d:0;R.style.setProperty('--h',m?innerHeight+m+'px':'100%');R.style.setProperty('--manque',m+'px')};
-addEventListener('DOMContentLoaded',hauteur);addEventListener('resize',()=>{if(!document.body?.classList.contains('clavier'))hauteur()});addEventListener('orientationchange',()=>setTimeout(hauteur,300));
+// Ouverte depuis l'écran d'accueil : iOS annonce parfois une page plus courte que l'écran, sans compter la barre d'état.
+// On prend la hauteur réelle de l'écran, et on mesure ce qui manque pour les feuilles, qui se calent sur la page
+const mesure=css=>{const p=document.createElement('i');p.style.cssText='position:fixed;top:0;visibility:hidden;pointer-events:none;'+css;(document.body||R).append(p);const h=p.offsetHeight;p.remove();return h};
+const hauteur=()=>{
+  if(R.classList.contains('cadre')||document.body?.classList.contains('clavier')||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;
+  const haut=mesure('height:env(safe-area-inset-top,0px)'),droit=matchMedia('(orientation: portrait)').matches,plein=haut>20&&droit;R.classList.toggle('plein',plein);
+  const h=Math.max(screen.width,screen.height);R.style.setProperty('--h',plein?h+'px':'100%');
+  const dispo=()=>R.style.setProperty('--manque',(plein?Math.max(0,h-mesure('bottom:0')):0)+'px');dispo();requestAnimationFrame(dispo)};
+for(const n of['DOMContentLoaded','load','pageshow','resize'])addEventListener(n,hauteur);addEventListener('orientationchange',()=>setTimeout(hauteur,300));setTimeout(hauteur,1200);
 addEventListener('DOMContentLoaded',()=>{
   const z=document.getElementById('tons');
   for(const[k,[t,a]]of Object.entries(TONS)){const b=document.createElement('button');b.type='button';b.dataset.ton=k;b.innerHTML='<i></i>';b.firstChild.style.background=a;b.append(t);

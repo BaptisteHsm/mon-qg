@@ -1,5 +1,9 @@
 # Historique
 
+## 1.7.4
+
+- iPhone, depuis l'écran d'accueil : l'application occupe tout l'écran, jusqu'en bas, et les onglets du dressing sortent de la zone floue.
+
 ## 1.7.3
 
 - iPhone : les onglets du dressing ne recouvrent plus le titre, et la barre du bas est à sa place, dans Home Assistant comme depuis l'écran d'accueil.

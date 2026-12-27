@@ -21,3 +21,6 @@ jobs:
           xcrun simctl boot "$U" && xcrun simctl bootstatus "$U" -b
       - name: Essai dans Safari
         run: node essais/iphone.mjs
+      - name: Essai depuis l'écran d'accueil
+        if: always()
+        run: bash essais/accueil.sh
