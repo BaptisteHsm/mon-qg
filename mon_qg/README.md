@@ -59,7 +59,7 @@ L'adresse marche sur le réseau de la maison ou par VPN. N'ouvre pas ce port sur
 ## Dressing
 
 - **Lien d'un article** : jusqu'à dix photos sont gardées. Touche une photo dans la fiche, puis **Mettre en principale**. Pour un vêtement déjà ajouté par lien : **Chercher les autres photos de l'article**.
-- **Photo portée par un mannequin** : l'application garde seulement le vêtement. Le calcul se fait sur ton appareil Home Assistant et demande environ 2 Go de mémoire libre pendant quelques secondes. S'il en manque, il est remis à plus tard. Si un bord est mal coupé : **Photo et article > Retoucher le détourage**.
+- **Photo portée par un mannequin** : l'application garde seulement le vêtement. Le calcul se fait sur ton appareil Home Assistant et demande environ 1 Go de mémoire libre pendant quelques secondes. S'il en manque, il est remis à plus tard. Si un bord est mal coupé : **Photo et article > Retoucher le détourage**.
 - **Température** : elle vient de Home Assistant. Bouge le curseur pour prévoir un autre moment, **Reprendre la météo** pour revenir.
 - **Collections** : dans Vêtements, **Gérer**. Classe tes vêtements d'été et d'hiver, avec leur lieu de rangement. Au changement de saison, coche ce que tu sors et ce que tu ranges. Un vêtement hors saison n'est plus proposé dans les looks.
 - **Vente** : dans la fiche, état **À vendre** puis **Vendu**. Les ventes restent dans l'onglet **Vendus**.

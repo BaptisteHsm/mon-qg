@@ -15,9 +15,9 @@ jobs:
       - name: Démarrer et vérifier la page
         run: |
           mkdir -p /tmp/data && echo '{}' > /tmp/data/options.json
-          docker run -d --name qg -v /tmp/data:/data -p 8099:8099 mon-qg
+          docker run -d --memory 1300m --name qg -v /tmp/data:/data -p 8099:8099 mon-qg
           sleep 5 && docker logs qg
           curl -fsS http://localhost:8099/qg.css -o /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8099/api/etat)" = 401
           head -c 1769472 /dev/zero > /tmp/x.raw
-          test "$(docker exec -i qg node vetement.mjs modele/vetements.onnx < /tmp/x.raw | wc -c)" = 589824
+          test "$(docker exec -i qg node --expose-gc vetement.mjs modele/vetements.onnx 512 < /tmp/x.raw | wc -c)" = 589824

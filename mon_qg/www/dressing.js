@@ -352,6 +352,7 @@ async function saveRet(){
 // Fiche ouverte pendant le détourage : l'image se met à jour toute seule
 function frais(id,v,k,val){if($('dp').open&&edit?.id==id&&edit[k]==val){Object.assign(edit,v);showBg(edit)}}
 // Le vêtement seul : sans mannequin, sans mains, sans l'autre vêtement. Si le tri ne marche pas, le détourage simple reste
+let bilanPhotos='';
 async function decoupe(b,p,strict){
   const m=await mask(b,p.cat);if(!m)return null;let porte=false,rate=false;
   if(QG.coupe.habit(p)&&QG.vetement)try{const v=await QG.coupe.isole(m,p.cat);if(v?.mc){m.mc=v.mc;porte=true}}catch(e){if(strict)throw e;rate=true}
@@ -365,20 +366,22 @@ async function cutAll(){
     if(get(p.id)?.photo==p.photo)await db.doc('pieces/'+p.id).update({coupe:id,boite:c?.boite||null,mes:c?.mes||null});else if(id)await assets.delete(id);frais(p.id,{coupe:id,boite:c?.boite||null},'photo',p.photo)
   }
   // Vêtements ajoutés avant la charte : on enlève le mannequin s'il y en a un, puis on mesure
-  const vieux=p=>p.photo&&p.coupe&&!p.fond&&QG.coupe.habit(p)&&p.mes?.v!=2&&!failed.has('m'+p.coupe);
-  const attend=()=>pieces.some(p=>p.photo&&p.coupe==null&&!failed.has(p.photo));
+  const vieux=p=>p.photo&&p.coupe&&!p.fond&&QG.coupe.habit(p)&&p.mes?.v!=3&&!failed.has('m'+p.coupe);
+  const rates=[];const attend=()=>pieces.some(p=>p.photo&&p.coupe==null&&!failed.has(p.photo));
   for(let p;!busy&&!attend()&&(p=pieces.find(vieux));){
     failed.add('m'+p.coupe);const n=pieces.filter(vieux).length;$('prog').textContent=`Je mets tes vêtements à la bonne taille : ${p.nom}${n?`, encore ${n}`:''}…`;
-    const c=await decoupe(await getBlob(p.photo),p,true),old=p.coupe,now=get(p.id);if(now?.coupe!=old)continue;
+    let c;const old=p.coupe;try{c=await decoupe(await getBlob(p.photo),p,true)}catch(e){rates.push([p.nom,e]);if(e?.code==='memoire'||rates.length>4)break;continue}
+    const now=get(p.id);if(now?.coupe!=old)continue;
     if(!c?.porte){await db.doc('pieces/'+p.id).update({mes:await QG.coupe.mesure(await getBlob(old),p.cat)});continue}
     const id=(await envoie(c.blob)).id;await db.doc('pieces/'+p.id).update({coupe:id,boite:c.boite,mes:c.mes});frais(p.id,{coupe:id,boite:c.boite,mes:c.mes},'photo',p.photo);setTimeout(()=>assets.delete(old).catch(()=>{}),4000)
   }
+  if(rates.length){const[n,e]=rates.at(-1);bilanPhotos=(e?.code==='memoire'?`Photos en pause : ${e.message}.`:`${rates.length>1?rates.length+' vêtements n\'ont pas pu être découpés':'« '+n+' » n\'a pas pu être découpé'} (${e?.message||'connexion coupée'}).`)+' Les anciennes images restent. Je réessaie à la prochaine ouverture.'}else bilanPhotos='';
   for(let p;!busy&&(p=pieces.find(p=>p.dos&&p.dosc==null&&!failed.has(p.dos)));){
     failed.add(p.dos);$('prog').textContent='Je détoure le dos : '+p.nom+'…';
     const m=await mask(await getBlob(p.dos),p.cat),c=m&&await compose(m),id=c?(await envoie(c.blob)).id:'';
     if(get(p.id)?.dos==p.dos)await db.doc('pieces/'+p.id).update({dosc:id});else if(id)await assets.delete(id);frais(p.id,{dosc:id},'dos',p.dos)
   }}catch(e){say('Je n\'ai pas pu finir de préparer tes vêtements. Je reprends à la prochaine ouverture.')}
-  cutting=false;if(!busy){$('prog').textContent='';if(pieces.some(p=>p.photo&&p.coupe==null&&!failed.has(p.photo)))cutAll()}
+  cutting=false;if(!busy){$('prog').textContent=bilanPhotos;if(pieces.some(p=>p.photo&&p.coupe==null&&!failed.has(p.photo)))cutAll()}
 }
 const propre=t=>String(t||'').replace(/[\s"<>{}]+/g,' ').trim().slice(0,40);
 async function tag(vues,url,marque,coul){

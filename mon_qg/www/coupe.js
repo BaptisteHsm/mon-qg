@@ -26,6 +26,10 @@ async function isole(m,cat){ // m = {im, mc} du détourage simple. Rend le masqu
   // Le modèle laisse parfois un coin de tissu : il faut de la peau au-dessus, ou un autre vêtement bien visible
   const porte=haut?dessus>corps*.025||nl>corps*.18:dessus>corps*.03||nl>corps*.12;if(!porte)return null;
   let M=new Uint8Array(G*G);for(let i=0;i<G*G;i++)M[i]=T(i)?1:0;
+  // Pull et pantalon foncés : le modèle voit parfois un seul vêtement. Le bas de l'image sert alors de témoin de couleur
+  if(haut&&cat!=='robe'&&nl<nt*.05){const bt=cadre(i=>T(i)?255:0,G,G),h=bt[3]-bt[1],a=[],b=[];for(let i=0;i<G*G;i+=3){const Y=i/G|0;if(!T(i)||S[i*4+3]<240)continue;if(Y>bt[1]+h*.15&&Y<bt[1]+h*.5)a.push(i);else if(Y>bt[3]-h*.12)b.push(i)}
+    if(a.length>200&&b.length>100){const ca=moyenne(px,a),cb=moyenne(px,b),d=Math.max(...ca.m.map((m,k)=>Math.abs(m-cb.m[k])/Math.max(6,(ca.s[k]+cb.s[k])/2)));let n=0;const p=new Uint8Array(G*G);for(let i=0;i<G*G;i++)if(T(i)&&(i/G|0)>bt[1]+h*.5&&loin(px,i,cb)<loin(px,i,ca))p[i]=1;const z=zones(vote(p,6),.5);for(let i=0;i<G*G;i++)n+=z[i];
+      QG.coupe.dernier={ecart:+d.toFixed(2),part:+(n/nt).toFixed(3)};if(d>1.4&&n>nt*.06&&n<nt*.45)for(let i=0;i<G*G;i++)if(z[i]){K[i]=2;M[i]=0;nl++}}}
   const M0=M.slice(); // avis du modèle, avant la couleur
   if(nl>corps*.02){ // deux vêtements qui se touchent : la couleur départage la zone de contact
     const bt=cadre(i=>T(i)?255:0,G,G),mi=haut?bt[1]+(bt[3]-bt[1])*.5:bt[1]+(bt[3]-bt[1])*.4,a=[],b=[];for(let i=0;i<G*G;i+=3){const Y=i/G|0;if(S[i*4+3]<240)continue;if(T(i)&&(haut?Y<mi:Y>mi))a.push(i);if(L(i))b.push(i)}
@@ -36,6 +40,10 @@ async function isole(m,cat){ // m = {im, mc} du détourage simple. Rend le masqu
     if(haut)for(let Y=Math.round(mi);Y<G-8;Y++)if([0,3,6,8].every(d=>dom(Y+d))){for(let i=Y*G;i<G*G;i++)M[i]=0;break}
     if(!haut)for(let Y=Math.round(mi);Y>8;Y--)if([0,3,6,8].every(d=>dom(Y-d))){for(let i=0;i<=Y*G;i++)M[i]=0;break}
   }
+  // Morceaux oubliés par le modèle : même couleur, dans la silhouette, à la hauteur du vêtement et reliés à lui
+  {const a=[];for(let i=0;i<G*G;i+=5)if(M[i]&&S[i*4+3]>240)a.push(i);const bt=cadre(i=>M[i]?255:0,G,G);if(a.length>300&&bt){const c=moyenne(px,a),q=new Uint8Array(G*G),h0=Math.max(0,bt[1]-(haut?0:8)),h1=bt[3];
+    for(let i=h0*G;i<(h1+1)*G;i++)q[i]=M[i]||(!K[i]&&S[i*4+3]>140&&loinPeau(px,i)&&c.m.every((m,k)=>Math.abs(px[i*4+k]-m)<Math.max(20,c.s[k]*2.2)))?1:0;
+    const o=vote(q,3),z=zones(o.map((v,i)=>v||M[i]?1:0),.5);let n=0,t=0;for(let i=0;i<G*G;i++){if(z[i]&&!M[i])n++;t+=M[i]}if(n<t*.8)for(let i=0;i<G*G;i++)if(z[i])M[i]=1}}
   // Mains et cou pris dans le vêtement, sauf si le tissu a lui-même une couleur de peau
   {const a=[];for(let i=0;i<G*G;i+=5)if(M[i]&&S[i*4+3]>240)a.push(i);if(a.length>200){const c=moyenne(px,a),t=new Uint8ClampedArray([...c.m,255]);if(loinPeau(t,0)){const p=vote(M.map((v,i)=>v&&!loinPeau(px,i)?1:0),2,.45);for(let i=0;i<G*G;i++)if(p[i])M[i]=0}}}
   M=zones(vote(M,2),.06);const V=zones(M.map(v=>1-v),0,800);for(let i=0;i<G*G;i++)if(!V[i])M[i]=1;
@@ -50,15 +58,17 @@ const loinPeau=(px,i)=>{const r=px[i*4],g=px[i*4+1],b=px[i*4+2],y=.3*r+.59*g+.11
 async function mesure(blob,cat){
   const im=await createImageBitmap(blob),H=240,W=Math.max(8,Math.round(im.width/im.height*H)),[c,x]=cv(W,H);x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data,A=(X,Y)=>d[(Y*W+X)*4+3]>110;
   const runs=Y=>{const l=[];let a=-1;for(let X=0;X<=W;X++){const o=X<W&&A(X,Y);if(o&&a<0)a=X;if(!o&&a>=0){l.push([a,X]);a=-1}}return l},med=l=>l.sort((a,b)=>a-b)[l.length>>1];
-  const r=W/H,m={v:2,r:+r.toFixed(3)};
+  const r=W/H,m={v:3,r:+r.toFixed(3)};
   if(cat==='bas'){const l=[];for(let Y=6;Y<20;Y++){const q=runs(Y);if(q.length)l.push([q[0][0],q.at(-1)[1]])}if(!l.length)return m;m.t=+(med(l.map(q=>q[1]-q[0]))/H).toFixed(3);m.x=+(med(l.map(q=>(q[0]+q[1])/2))/W).toFixed(3);return m}
   // Tronc : la bande la plus large au centre, entre la poitrine et l'ourlet
-  const l=[];for(let Y=Math.round(H*.5);Y<H*.86;Y++){const q=runs(Y).sort((a,b)=>b[1]-b[0]-a[1]+a[0])[0];if(q)l.push(q)}if(!l.length)return m;
-  l.sort((a,b)=>a[1]-a[0]-b[1]+b[0]);l.length=Math.max(4,Math.round(l.length*.3));m.t=+(med(l.map(q=>q[1]-q[0]))/H).toFixed(3);m.x=+(med(l.map(q=>(q[0]+q[1])/2))/W).toFixed(3);
   // Encolure vide (vêtement porté) : creux entre les deux pointes du col
-  let creux=null;for(let Y=0;Y<H*.3;Y++){const q=runs(Y).filter(q=>q[1]-q[0]>1);for(let i=1;i<q.length;i++){const a=q[i-1][1],b=q[i][0],mi=(a+b)/2;if(b-a>W*.05&&Math.abs(mi/W-m.x)<.22){creux={y:Y,x:mi/W,l:Math.max(creux?.l||0,b-a)};break}}}
-  if(creux&&creux.y>H*.04){m.c=+((creux.y+1)/H).toFixed(3);m.cx=+creux.x.toFixed(3);m.cl=+(creux.l/H).toFixed(3)}
-  if(m.t>.62)m.x=m.cx??.5; // manches collées au corps : le col donne l'axe
+  let creux=null;for(let Y=0;Y<H*.3;Y++){const q=runs(Y).filter(q=>q[1]-q[0]>1);for(let i=1;i<q.length;i++){const a=q[i-1][1],b=q[i][0],mi=(a+b)/2;if(b-a>W*.05&&mi>W*.26&&mi<W*.74){creux={y:Y,x:mi/W,l:Math.max(creux?.l||0,b-a)};break}}}
+  if(creux&&!(creux.y>H*.04))creux=null;
+  // Tronc : la bande qui passe par l'axe, entre la poitrine et l'ourlet
+  const ax=(creux?.x??.5)*W,l=[];for(let Y=Math.round(H*.5);Y<H*.86;Y++){const q=runs(Y).find(q=>q[0]<=ax&&q[1]>=ax);if(q&&q[1]-q[0]>W*.2)l.push(q)}
+  if(l.length>8){l.sort((a,b)=>a[1]-a[0]-b[1]+b[0]);l.length=Math.max(4,Math.round(l.length*.3));m.t=+(med(l.map(q=>q[1]-q[0]))/H).toFixed(3);m.x=+(med(l.map(q=>(q[0]+q[1])/2))/W).toFixed(3)}else{m.t=+Math.min(.9,r*.7).toFixed(3);m.x=.5}
+  if(creux){m.c=+((creux.y+1)/H).toFixed(3);m.cx=+creux.x.toFixed(3);m.cl=+(creux.l/H).toFixed(3);if(Math.abs(m.x-m.cx)>.08)m.x=m.cx}
+  if(m.t>.62)m.x=+(((m.cx??.5)+.5)/2).toFixed(3); // manches collées au corps : le col donne l'axe
   return m
 }
 // ---- Charte, en unités de 1 cm environ : épaules à 0, taille à 45, chevilles à 149

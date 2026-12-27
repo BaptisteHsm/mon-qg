@@ -278,13 +278,14 @@ const MODELE_V = process.env.QG_VETEMENTS || path.join(ICI, 'modele', 'vetements
 let tour = Promise.resolve();
 function vetement(px) {
   if (px.length !== 768 * 768 * 3) throw new Refus(400, 'invalid_argument', 'image invalide');
-  // Le calcul prend environ 1,8 Go pendant quelques secondes : pas question de gêner Home Assistant
-  const libre = +(/MemAvailable:\s+(\d+)/.exec((() => { try { return fs.readFileSync('/proc/meminfo', 'utf8'); } catch { return ''; } })())?.[1] || 9e9);
-  if (libre < 22e5) { log('Tri des vêtements remis à plus tard : mémoire libre', Math.round(libre / 1024), 'Mo'); throw new Refus(503, 'unavailable', 'pas assez de mémoire libre'); }
+  // La taille du calcul suit la mémoire libre : 1,5 Go en 768, 0,9 Go en 512. En dernier recours, le système arrête ce calcul avant Home Assistant
+  const libre = () => Math.round((+/MemAvailable:\s+(\d+)/.exec((() => { try { return fs.readFileSync('/proc/meminfo', 'utf8'); } catch { return ''; } })())?.[1] || 9e6) / 1024);
   const fait = tour.then(() => new Promise((ok, ko) => {
-    const l = [], p = spawn(process.execPath, [path.join(ICI, 'vetement.mjs'), MODELE_V], {stdio: ['pipe', 'pipe', 'pipe'], env: {PATH: process.env.PATH, HOME: '/tmp'}}), t = setTimeout(() => p.kill('SIGKILL'), 120000); let err = '';
+    const mo = +process.env.QG_MO || libre(), C = mo > 2100 ? 768 : 512;
+    if (mo < 600) { log('Tri des vêtements remis à plus tard : mémoire libre', mo, 'Mo'); return ko(new Refus(503, 'memoire', `il reste ${mo} Mo de mémoire libre sur Home Assistant, il en faut au moins 600`)); }
+    const l = [], p = spawn('nice', ['-n', '15', process.execPath, '--expose-gc', path.join(ICI, 'vetement.mjs'), MODELE_V, String(C)], {stdio: ['pipe', 'pipe', 'pipe'], env: {PATH: process.env.PATH, HOME: '/tmp'}}), t = setTimeout(() => p.kill('SIGKILL'), 120000); let err = '';
     p.stdout.on('data', d => l.push(d)); p.stderr.on('data', d => { err = (err + d).slice(-500); }); p.stdin.on('error', () => {});
-    p.on('error', ko); p.on('close', c => { clearTimeout(t); const b = Buffer.concat(l); if (c === 0 && b.length === 768 * 768) ok(b); else { log('Tri des vêtements :', c, err); ko(new Refus(500, 'unavailable', "le tri des vêtements n'a pas marché")); } });
+    p.on('error', ko); p.on('close', (c, sig) => { clearTimeout(t); const b = Buffer.concat(l); if (c === 0 && b.length === 768 * 768) ok(b); else { const tue = sig === 'SIGKILL' || c === 137; log('Tri des vêtements : échec', c ?? sig, 'mémoire libre au départ', mo, 'Mo', err); ko(tue ? new Refus(503, 'memoire', 'la mémoire de Home Assistant a manqué pendant le calcul') : new Refus(500, 'unavailable', "le calcul de découpe s'est arrêté")); } });
     p.stdin.end(px);
   }));
   tour = fait.catch(() => {}); return fait;

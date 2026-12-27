@@ -1,5 +1,11 @@
 # Historique
 
+## 1.7.2
+
+- Découpe des vêtements : deux fois moins de mémoire, environ 0,9 Go au lieu de 1,8. Le calcul s'adapte à la mémoire libre et passe toujours après Home Assistant.
+- Si une photo échoue, les suivantes continuent, et la vraie raison s'affiche.
+- Meilleure séparation d'un haut et d'un pantalon foncés.
+
 ## 1.7.1
 
 - iPhone : la page défile de nouveau jusqu'en bas.
