@@ -7,9 +7,10 @@ const d = {}; ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Farid'].forEach((no
 [['Pull', 'pull', '#334466'], ['Jean', 'bas', '#335577'], ['Baskets', 'chaussures', '#dddddd'], ['Veste', 'veste', '#556655'], ['Chemise', 'haut', '#eeeecc'], ['Bonnet', 'accessoire', '#883333']].forEach(([nom, cat, teinte], i) => d['pieces/' + cat] = {nom, cat, teinte, photo: '', couleur: 'x', chaleur: 2, notes: '', dispo: true, cree: i + 1});
 fs.writeFileSync(T + '/comptes/essai/base.json', JSON.stringify(d));
 spawn('node', ['serveur.mjs'], {cwd: 'mon_qg', env: {...process.env, QG_DATA: T, QG_LOCAL: '1', QG_PORT: '8099'}, stdio: 'inherit'});
-spawn('safaridriver', ['-p', '4444'], {stdio: 'inherit'}); await new Promise(r => setTimeout(r, 4000));
+spawn('safaridriver', ['-p', '4444'], {stdio: 'inherit'}); for (let i = 0; i < 60; i++) { try { await fetch('http://127.0.0.1:4444/status'); break; } catch { await new Promise(r => setTimeout(r, 1000)); } }
 const W = async (m, u, b) => { const r = await fetch('http://127.0.0.1:4444' + u, {method: m, body: b ? JSON.stringify(b) : undefined}), j = await r.json(); if (!r.ok) throw Error(JSON.stringify(j.value)); return j.value; };
-const s = await W('POST', '/session', {capabilities: {alwaysMatch: {browserName: 'safari', platformName: 'ios', 'safari:useSimulator': true, 'safari:deviceUDID': process.env.UDID}}}), S = '/session/' + s.sessionId;
+let s; for (let i = 0; !s; i++) try { s = await W('POST', '/session', {capabilities: {alwaysMatch: {browserName: 'safari', platformName: 'ios', 'safari:useSimulator': true, 'safari:deviceUDID': process.env.UDID}}}); } catch (e) { console.log('Error session', e.message); if (i > 3) process.exit(1); await new Promise(r => setTimeout(r, 8000)); }
+const S = '/session/' + s.sessionId;
 const js = (script, ...args) => W('POST', S + '/execute/sync', {script, args}), pause = n => new Promise(r => setTimeout(r, n)); let ko = 0;
 const photo = n => { execSync(`xcrun simctl io ${process.env.UDID} screenshot --type=png /tmp/${n}.png && sips -Z 700 -s format jpeg -s formatOptions 45 /tmp/${n}.png --out /tmp/${n}.jpg`, {stdio: 'ignore'}); console.log(`IMG ${n} ${fs.readFileSync(`/tmp/${n}.jpg`).toString('base64')}`); };
 const verifie = (t, v) => { console.log((v ? 'OK ' : 'KO ') + t); if (!v) ko++; };
