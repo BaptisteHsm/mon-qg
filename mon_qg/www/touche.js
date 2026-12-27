@@ -45,3 +45,5 @@ const vv=visualViewport,champ=e=>e?.matches?.('input:not([type=range],[type=chec
 const clavier=()=>{const k=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,o=k>90;document.documentElement.style.setProperty('--clavier',(o?k:0)+'px');b.classList.toggle('clavier',o);if(o&&champ(document.activeElement))setTimeout(()=>{const a=document.activeElement,q=a?.getBoundingClientRect();if(champ(a)&&(q.bottom>innerHeight-k-12||q.top<60))a.scrollIntoView({block:'center'})},60)};
 vv?.addEventListener('resize',clavier);vv?.addEventListener('scroll',clavier);
 }
+// Au lancement, l'écran apparaît quand les données sont là, pas morceau par morceau
+{const e=document.getElementById('ecran'),va=()=>e.classList.remove('attend');setTimeout(va,1500);window.claude?.use('db').then(()=>setTimeout(va,60),va)}

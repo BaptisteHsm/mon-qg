@@ -130,7 +130,7 @@ function vue(n){
   for(const v of['home','cadeaux','look','dressing','looks'])$('v-'+v).hidden=v!=n;
   const groupe=['look','dressing','looks'].includes(n);if(groupe)dernier=onglet;$('sous').hidden=!groupe;
   for(const b of document.querySelectorAll('#nav button,#sous button'))(b.id=='ngr'?groupe:b.dataset.v==onglet)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  if((location.hash.slice(1)||'home')!=n)try{location.hash=n}catch{}
+  try{sessionStorage.setItem('qg-vue',n)}catch{}
   if(change||n!='cadeaux')QG.haut(y);if(n=='home')QG.maj()
 }
 // Recos du jour (reglages/idees) : pour chaque style, des articles à acheter qui vont avec ses vêtements. Souhaits : reglages/souhaits
@@ -619,7 +619,7 @@ $('fa').onsubmit=e=>{e.preventDefault();sendAvis()};
 for(const[i,n]of[['jo',1],['jx',-1]])$(i).onclick=()=>noteTest(n);$('fj').onsubmit=e=>{e.preventDefault();sendTest()};
 $('gs').onclick=()=>{drawTri();$('dg').showModal()};$('gocc').onchange=drawTri;$('fg').onsubmit=e=>e.preventDefault();
 $('ngr').onclick=()=>vue(dernier);for(const b of document.querySelectorAll('#nav [data-v],#sous [data-v]'))b.onclick=()=>{if(b.dataset.v=='look'&&retour!=null){retour=null;cur=null;drawLook()}if(b.dataset.v=='cadeaux'&&ici=='cadeaux')QG.cadeaux.accueil();vue(b.dataset.v)};
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!=ici)vue(h)});
+
 $('plusv').onclick=()=>$('da').showModal();
 $('filt').onclick=()=>{filtre=!filtre;$('filt').setAttribute('aria-expanded',filtre);if(!filtre)$('q').value=$('cat').value='';drawGrid();if(filtre)$('q').focus()};
 // En intérieur, le temps ne compte pas
@@ -648,7 +648,7 @@ const regler=(n,v)=>{const r=[...document.querySelectorAll(`input[name=${n}]`)].
 QG.dressing={vue,outfit,etat:()=>({pieces:pieces.filter(p=>p.etat!='vendu'),looks,charge,jour:today(),OCC,TEMP,LIEU}),ajoute:()=>$('da').showModal(),neuf:()=>{retour=null;cur=null;drawLook()},montre:k=>{retour=null;cur={...k};drawLook();vue('look')},
   compose:o=>{retour=null;cur=null;setFrom([]);drawLook();regler('occ',o.style);regler('lieu',o.lieu);regler('temp',o.temps);lieuVu();drawVitrine();$('wish').value=String(o.envie||'').slice(0,200);$('plus').open=!!$('wish').value;propose()}};
 QG.outil={get pieces(){return pieces},get looks(){return looks},get edit(){return edit},get cur(){return cur},get sample(){return sample},get assets(){return assets},get bilan(){return bilan},OCC,get,pic,cutout,outfit,why,run,twice,shrink,mask,envoie,getBlob,tag,uid,jour,showBg,drawLook,cutAll,redessine(){drawGrid();if(cur)drawLook(true);drawSaved()}};
-QG.garde.pret();drawLook();drawGrid();vue(location.hash.slice(1));
+QG.garde.pret();drawLook();drawGrid();{let v=location.hash.slice(1);try{v=v||sessionStorage.getItem('qg-vue')||''}catch{}vue(v)}
 (async()=>{
   const u=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
   u('sample')?.then(s=>{sample=s;drawGrid()});u('assets')?.then(a=>{assets=a;cutAll()});

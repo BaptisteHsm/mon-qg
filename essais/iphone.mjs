@@ -17,6 +17,7 @@ const verifie = (t, v) => { console.log((v ? 'OK ' : 'KO ') + t); if (!v) ko++; 
 await W('POST', S + '/url', {url: 'http://127.0.0.1:8099/'}); await pause(4000);
 const etat = () => js(`const e=document.getElementById('ecran'),v=[...document.querySelectorAll('#ecran>main,#ecran>section,#ecran>div')].filter(x=>x.offsetHeight&&x.id!=='etat').at(-1).getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();return{haut:e.scrollTop,max:e.scrollHeight-e.clientHeight,bas:v.bottom,nav:n.top,ecran:innerHeight,page:document.documentElement.scrollHeight,y:scrollY,erreur:document.getElementById('msg').textContent}`);
 photo('accueil');
+await js(`window.temoin=1`);
 for (const v of ['home', 'cadeaux', 'dressing', 'look']) {
   await js(`QG.dressing.vue(arguments[0]);document.querySelectorAll('details').forEach(d=>d.open=true)`, v); await pause(700);
   const c = await js(`const o=document.getElementById('sous').getBoundingClientRect(),t=[...document.querySelectorAll('#ecran h1,#ecran h2')].find(x=>x.offsetHeight).getBoundingClientRect();return[o.height?o.bottom:0,t.top]`); verifie(v + ' : rien ne chevauche le titre ' + c, c[1] >= c[0]); photo('haut-' + v);
@@ -27,4 +28,5 @@ await js(`QG.dressing.vue('cadeaux');document.querySelector('.gift').click()`); 
 await js(`document.querySelector('[data-a=home]').click();document.querySelector('[data-a=plus]').click()`); await pause(1200); photo('feuille');
 const f = await js(`const r=document.getElementById('dplus').getBoundingClientRect();return[r.top,r.bottom,innerHeight,visualViewport.height]`); console.log('feuille', f); verifie('feuille visible', f[0] >= 0 && f[0] < f[2] - 100);
 await js(`document.getElementById('dplus').close();QG.dressing.montre({titre:'Essai',ids:['pull','bas','chaussures'],ctx:'Tous les jours',pourquoi:'Un essai.'})`); await pause(900); photo('look');
+verifie('changer d\'onglet ne recharge pas la page', await js(`return window.temoin`) === 1);
 await W('DELETE', S); process.exit(ko ? 1 : 0);

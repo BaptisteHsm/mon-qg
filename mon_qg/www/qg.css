@@ -221,4 +221,5 @@ body{position:absolute;bottom:auto;height:var(--h,100%)}#nav,#toast,body::before
 #grid button>span{display:block;margin-top:7px;font-size:15px;font-weight:500}
 @media(max-width:640px){dialog{margin-bottom:calc(var(--clavier,0px) - var(--manque,0px))!important}}
 h1,h2{text-wrap:balance}@media(max-width:640px){#title{font-size:28px}}
+#ecran{transition:opacity .18s ease}#ecran.attend{opacity:0}
 :root{--haut:env(safe-area-inset-top,0px);--bas:env(safe-area-inset-bottom,0px)}:root.cadre{--haut:0px;--bas:0px}

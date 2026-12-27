@@ -2,6 +2,7 @@
 
 ## 1.7.4
 
+- iPhone, depuis l'écran d'accueil : changer d'onglet ne recharge plus toute la page.
 - iPhone, depuis l'écran d'accueil : l'application occupe tout l'écran, jusqu'en bas, et les onglets du dressing sortent de la zone floue.
 
 ## 1.7.3
