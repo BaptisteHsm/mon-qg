@@ -1,0 +1,75 @@
+# Mon QG
+
+Assistant personnel : proches et cadeaux, dressing et looks, relié à Claude. Les données restent dans cette application.
+
+## Installer
+
+1. Dans l'App store de Home Assistant, menu ⋮, **Dépôts**, ajoute `https://github.com/BaptisteHsm/mon-qg`.
+2. Ouvre **Mon QG**, puis **Installer**. Compte plusieurs minutes : l'installation télécharge Claude Code et les outils de découpe.
+3. Active **Afficher dans la barre latérale**.
+
+## Mettre à jour
+
+Home Assistant annonce chaque nouvelle version. Touche **Mettre à jour**, ou active la mise à jour automatique. Les données sont gardées.
+
+## Relier Claude à ton abonnement
+
+Sur un ordinateur, une seule fois :
+
+1. Installe Claude Code. Windows (PowerShell) : `irm https://claude.ai/install.ps1 | iex`. Mac ou Linux : `curl -fsSL https://claude.ai/install.sh | bash`.
+2. Lance `claude setup-token`, connecte-toi avec ton compte Claude, puis copie le jeton affiché.
+3. Colle-le dans l'onglet **Configuration**, champ **Jeton Claude**, enregistre, puis redémarre l'application.
+
+Ce jeton donne accès à l'utilisation de ton abonnement : ne le partage pas, même dans une conversation. Il est réservé à ton usage personnel.
+
+## Une clé API pour les autres comptes
+
+Crée une clé sur platform.claude.com, avec des crédits et la recharge automatique désactivée, puis colle-la dans **Clé API Claude**. Elle sert seulement aux comptes qui n'ont pas de jeton. Un compte relié à un abonnement n'utilise jamais la clé, même quand sa limite est atteinte : l'application te prévient. « Mes données » affiche la dépense estimée du mois ; le montant exact est sur la page Billing de la Console.
+
+## Reprendre tes données
+
+Dans la page « Mon QG » de Claude, en bas de l'accueil : **Mes données > Exporter**. Ici, dans **Réglages et données** : **Importer un fichier**. Un nouvel import remplace les fiches déjà importées et garde les autres.
+
+## Plusieurs personnes
+
+Chaque compte Home Assistant a ses proches, ses vêtements, ses photos et ses looks. Une personne ne voit pas ceux d'une autre dans l'application. Un administrateur de Home Assistant garde un accès technique aux fichiers et aux sauvegardes.
+
+- **Compte principal** : à la première ouverture, réponds « Oui, c'est moi ». Ce compte reprend les données déjà enregistrées et utilise le jeton principal.
+- **Une autre personne** : l'application marche sans Claude (fiches, listes, rangement). Pour les suggestions et les looks, ajoute son jeton dans **Configuration > Jetons des autres comptes**, avec son identifiant affiché dans « Mes données ». Ce jeton vient de son propre abonnement Claude. Sans jeton, elle utilise la clé API de la maison, si elle est remplie.
+
+## Calendrier et partage
+
+- **Ajouter un proche** : tape un prénom, les anniversaires correspondants du calendrier Home Assistant apparaissent, puis **Importer**. **Tout afficher** montre la liste entière. L’application lit le calendrier, elle ne le modifie pas.
+- **Partager** : pour chaque proche et chaque compte, choisis « Pas partagé », « La fiche » (chacun garde ses cadeaux et ses budgets) ou « Fiche et cadeaux ». Une fiche partagée peut être modifiée par les deux. Seul son propriétaire peut la supprimer. La personne doit avoir ouvert l'application au moins une fois.
+
+## En plein écran, sans le bandeau
+
+1. Chez toi, ouvre `http://adresse-de-Home-Assistant:8099` et connecte-toi avec ton compte Home Assistant.
+2. iPhone : Safari, **Partager > Sur l'écran d'accueil**. Mac : Safari, **Fichier > Ajouter au Dock**. L'application ouverte depuis l'icône peut redemander une connexion, une seule fois.
+
+L'adresse marche sur le réseau de la maison ou par VPN. N'ouvre pas ce port sur Internet : la connexion n'y est pas chiffrée. Pour couper cet accès, vide le port 8099 dans **Configuration > Réseau**. La connexion se fait dans Home Assistant, l'application ne voit jamais ton mot de passe.
+
+## Couples, groupes et dîners
+
+- **Proches > Ajouter > Un couple ou un groupe** : coche les personnes. Le couple a sa fiche, ses cadeaux et sa date. Chacun garde la sienne.
+- **Noter un dîner** : date, lieu, menu, vins, cadeaux et remarques. Une date à venir l'affiche sur l'accueil.
+- Un dîner apparaît sur la fiche de toutes les personnes présentes. Il est partagé avec la fiche où il est noté.
+- **Idées de menu** : Claude tient compte des allergies, des goûts et des derniers menus. Vérifie toujours les étiquettes en cas d'allergie.
+
+## Dressing
+
+- **Lien d'un article** : jusqu'à dix photos sont gardées. Touche une photo dans la fiche, puis **Mettre en principale**. Pour un vêtement déjà ajouté par lien : **Chercher les autres photos de l'article**.
+- **Photo portée par un mannequin** : l'application garde seulement le vêtement. Le calcul se fait sur ton appareil Home Assistant et demande environ 2 Go de mémoire libre pendant quelques secondes. S'il en manque, il est remis à plus tard. Si un bord est mal coupé : **Photo et article > Retoucher le détourage**.
+- **Température** : elle vient de Home Assistant. Bouge le curseur pour prévoir un autre moment, **Reprendre la météo** pour revenir.
+- **Collections** : dans Vêtements, **Gérer**. Classe tes vêtements d'été et d'hiver, avec leur lieu de rangement. Au changement de saison, coche ce que tu sors et ce que tu ranges. Un vêtement hors saison n'est plus proposé dans les looks.
+- **Vente** : dans la fiche, état **À vendre** puis **Vendu**. Les ventes restent dans l'onglet **Vendus**.
+- **Décor** et **Ma tête** : sous le look affiché. Si la tête tombe mal sur un vêtement, ouvre sa fiche : **Type, marque, couleur > Col**.
+
+## Bon à savoir
+
+- **Couleur** : en bas de l'accueil, **Réglages et données**. Chaque compte a la sienne.
+- **Modèle** : Haiku consomme le moins, Opus le plus. Les limites sont partagées avec tes conversations Claude.
+- **Boutique qui bloque** : si elle refuse la lecture automatique, ajoute les photos à la main.
+- **Sauvegarde** : les données font partie des sauvegardes de Home Assistant.
+- **Accès** : tous les comptes Home Assistant peuvent ouvrir l'application, chacun avec ses données.
+- **Problème** : regarde l'onglet **Journal** de l'application.

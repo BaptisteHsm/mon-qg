@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Mon QG</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon QG">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="qg.css">
+<script src="couleur.js"></script>
+</head><body>
+<nav id="nav" aria-label="Pages">
+<button data-v="home" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg>Accueil</button>
+<button data-v="cadeaux"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 1.500 4.500 4 8 7M12 7c3-5.500 7.500-3 4 0"/></svg>Proches</button>
+<button id="ngr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 4 6.500 5.500 11 8 10v10h8V10l2.500 1L20 6.500 15.500 4a3.600 3.600 0 0 1-7 0Z"/></svg>Dressing</button>
+</nav>
+<nav id="sous" aria-label="Dressing" hidden><button data-v="look">Look</button><button data-v="dressing">Vêtements</button><button data-v="looks">Mes looks<span id="nl"></span></button></nav>
+<div id="etat"><p id="msg" role="alert"></p><p id="prog" class="soft" aria-live="polite"></p></div>
+
+<main id="v-home">
+<header class="row sp"><h1 id="salut">Bonjour</h1><p id="date" class="soft"></p></header>
+<section id="cadran" aria-label="Les anniversaires sur l'année"></section>
+<div id="cote">
+<form id="cmd"><label for="cmdi">Que veux-tu faire ?</label><div><input id="cmdi" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Une tenue pour sortir…"><button class="main" id="cmdb">Envoyer</button></div><p id="cmdo" role="status"></p></form>
+<section><h2>À venir</h2><div id="venir"></div></section>
+<section><h2>Dressing</h2><div id="tenue"></div></section>
+<details id="donnees"><summary>Réglages et données</summary><div role="group" aria-labelledby="tont"><h3 id="tont" style="margin-bottom:8px">Couleur</h3><div id="tons"></div><p id="tonm" role="alert"></p></div><h3>Mes données</h3><p id="doc" class="soft"></p><p class="soft">Un seul fichier avec tes proches, tes vêtements, tes looks et tes photos.</p><div class="row"><button type="button" id="dox">Exporter</button><button type="button" id="doi" hidden>Importer un fichier</button></div><input type="file" id="dof" accept=".json,application/json" hidden><p id="dom" role="status"></p></details>
+</div>
+</main>
+
+<div id="v-cadeaux" hidden><div id="gmsg" role="status" hidden></div><div id="app"></div></div>
+<div id="toast" role="status" hidden><span></span><button id="undo">Annuler</button></div>
+<script>
+// Partagé par les modules : état repris après une mise à jour (snaps, boots) et ce que chacun montre à l'accueil
+window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f){QG.boots[n]=f}})};
+</script>
+<script src="pont.js"></script>
+<main id="v-look" hidden>
+
+
+<button type="button" id="vitrine" hidden></button>
+<section id="stage" class="band">
+  <div id="fit"></div>
+  <div><div class="row sp" style="flex-wrap:nowrap;align-items:start"><h1 id="title">On met quoi aujourd'hui ?</h1><button type="button" id="styleb" style="flex:none">Mon style</button></div>
+  <ul id="names"></ul>
+  <div id="say" aria-live="polite"><p id="why"></p><p id="tip"></p></div>
+  <div class="row" id="lookact" style="margin-top:16px" hidden>
+    <button id="worn" class="main">Je le porte aujourd'hui</button><button id="again"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.500M20 5v6h-6"/></svg><span>Un autre</span></button><button id="keep" class="lien"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4Z"/></svg>Garder</button><button id="later" class="lien"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></svg>À tester</button><button id="shut" aria-label="Fermer le look">×</button>
+  </div>
+  <div id="avis" hidden>
+    <div class="row"><span style="font-weight:500">Ton avis</span><button type="button" id="oui" aria-pressed="false">J'aime</button><button type="button" id="non" aria-pressed="false">J'aime pas</button><button type="button" id="dou" aria-pressed="false">J'ai un doute</button></div>
+    <form id="fa" hidden><fieldset class="chips" id="rais"><legend id="rl"></legend></fieldset>
+      <label>Un détail à ajouter (facultatif)<input id="at" maxlength="200" placeholder="Le jean est trop clair avec ce haut…"></label>
+      <div class="row"><button class="main" id="as">Envoyer</button></div></form>
+    <div id="chat" aria-live="polite"></div>
+    <form id="fd" hidden><label><span id="dl0" style="margin:0;font-weight:500">Qu'est-ce qui te fait douter ?</span><input id="dt" maxlength="300" required placeholder="Le marron avec le gris, ça passe ?"></label>
+      <div class="row"><button class="main" id="ds1">Demander au styliste</button></div></form>
+    <p id="ok" aria-live="polite" style="margin-top:10px"></p>
+  </div></div>
+</section>
+
+
+<section id="ask" class="band">
+  <fieldset class="chips" id="occ"><legend>Pour quoi faire ?</legend></fieldset>
+  <fieldset class="chips" id="lieu"><legend>Tu seras où ?</legend></fieldset>
+  <fieldset class="chips" id="temp"><legend>Quelle température dehors ?</legend></fieldset>
+  <button type="button" id="choix"><span aria-hidden="true">+</span> Choisir des vêtements</button><p id="from" class="row" hidden><span></span><button id="unfrom">Retirer</button></p>
+  <details id="plus"><summary>Préciser une envie</summary><input id="wish" aria-label="Une envie particulière" maxlength="200" placeholder="Avec mes Dunks, plutôt sombre…"></details>
+  <div class="row"><button id="go" class="main">Propose-moi un look</button></div>
+</section>
+</main>
+
+
+<section class="band" id="v-dressing" hidden>
+  <div class="row sp"><h2>Mes vêtements <span id="n" class="soft"></span></h2><div class="row"><button id="retry" hidden></button><button id="filt" aria-expanded="false" class="lien">Filtrer</button><button id="plusv" class="main">Ajouter</button></div></div>
+  <input id="file" type="file" accept="image/*" multiple hidden>
+  <div id="sais" hidden></div>
+  <div id="tabs" class="row" role="group" aria-label="Type de vêtement" hidden></div>
+  <div id="tools" hidden><input id="q" type="search" aria-label="Chercher un vêtement" placeholder="Chercher"><select id="cat" aria-label="Style"></select><button id="gs" class="lien">Ranger par style</button></div>
+  <p id="bilanv" role="status"></p>
+  <div id="grid"></div>
+  <p id="empty" class="soft" style="max-width:60ch;margin-top:16px">Un vêtement par photo, à plat ou sur cintre, avec une bonne lumière. Tu peux en choisir plusieurs d'un coup : le nom, la couleur et la catégorie se remplissent tout seuls. Tu peux aussi coller le lien d'un article acheté en ligne.</p>
+</section>
+<div id="v-looks" hidden>
+<section class="band" id="vide"><h2>Mes looks</h2><p class="soft" style="margin-top:10px">Les looks que tu gardes, que tu portes ou que tu veux tester arrivent ici.</p></section>
+<section class="band" id="todo" hidden><h2>À tester <span id="nt" class="soft"></span></h2><div id="tests" class="cards"></div></section>
+<section class="band" id="hist" hidden><h2>Mes looks</h2><div id="saved" class="cards"></div></section>
+</div>
+
+<dialog id="da" aria-labelledby="dat"><button type="button" class="croix" aria-label="Fermer">×</button><form>
+  <h2 id="dat">Ajouter un vêtement</h2>
+  <button type="button" id="add" class="main">Avec des photos</button>
+  <button type="button" id="addl">Avec le lien d'un article</button>
+</form></dialog>
+<dialog id="dv" aria-labelledby="vt"><button type="button" class="croix" aria-label="Fermer">×</button><form method="dialog"><h2 id="vt">Quels vêtements&nbsp;?</h2><p class="soft" id="vm" role="status"></p><div id="gv"></div><div class="row" id="vb"><button class="main">Valider</button><button type="button" class="lien" id="vr">Tout retirer</button></div></form></dialog>
+<dialog id="dm" aria-labelledby="mt"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fm">
+  <h2 id="mt">Quelle marque ?</h2><p class="soft" id="ms"></p>
+  <div id="ml"></div><datalist id="mq"></datalist><input id="bfile" type="file" accept="image/*" hidden>
+  <div class="row"><button class="main">Ajouter</button></div>
+</form></dialog>
+<dialog id="dp" aria-label="Modifier le vêtement"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fp">
+  <img id="ph" alt=""><button type="button" id="pv" hidden></button>
+  <div id="pgal"><div id="pgl"></div><div class="row" id="pgb" hidden><button type="button" id="pgp">Mettre en principale</button><button type="button" class="lien" id="pgx">Retirer</button></div><button type="button" id="pvl" class="lien" style="justify-self:start">Chercher les autres photos de l'article</button><p id="pgm" class="soft" role="status"></p><input type="file" id="pgf" accept="image/*" multiple hidden></div>
+  <details id="dph"><summary>Photo et article</summary><div class="corps"><div class="row"><button type="button" id="pi">Changer la photo</button><button type="button" id="pto" hidden>Tourner</button><button type="button" id="pdb"></button><button type="button" id="pb" hidden></button><button type="button" id="pr" hidden>Retoucher le détourage</button><a id="pl" target="_blank" rel="noopener noreferrer">Voir l'article</a></div>
+  <p class="soft" id="ph0">Dessin fait d'après le lien. Avec la vraie photo, la couleur se corrige toute seule : sur la page de l'article, clic droit sur l'image, « Copier l'image », puis colle-la ici avec Ctrl+V. Sur téléphone, enregistre l'image et choisis-la.</p></div></details>
+  <input id="pfile" type="file" accept="image/*" hidden><input id="dfile" type="file" accept="image/*" hidden>
+  <div class="two"><label>Nom<input id="pn" required maxlength="80"></label><label>État<select id="pd"><option value="1">Disponible</option><option value="0">Au lavage</option><option value="vendre">À vendre</option><option value="vendu">Vendu</option></select></label></div>
+  <label id="pvd" hidden>Prix souhaité (€)<input id="pvs" inputmode="decimal" maxlength="9"></label>
+  <div class="two" id="pvu" hidden><label>Vendu à (€)<input id="pvp" inputmode="decimal" maxlength="9"></label><label>Le<input id="pvj" type="date"></label></div>
+  <div class="two"><label>Collection<select id="psa"><option value="">Toute l'année</option><option value="ete">Été</option><option value="hiver">Hiver</option></select></label><label id="pli0">Hors saison, rangé<input id="pli" maxlength="80" list="lieux" placeholder="Au sous-sol"></label></div><p id="ploc" class="soft"></p>
+  <fieldset class="chips" id="po"><legend>Styles : proposé seulement pour</legend></fieldset>
+  <details id="dde"><summary>Type, marque, couleur</summary><div class="corps">
+    <div class="two"><label>Catégorie<select id="pc"></select></label><label>Couleur<input id="pk" maxlength="60"></label></div>
+    <div class="two"><label>Chaleur<select id="pw"><option value="1">Léger</option><option value="2">Mi-saison</option><option value="3">Chaud</option></select></label><label>Notes<input id="pt" maxlength="160" placeholder="Coupe, matière…"></label></div>
+    <div class="two" id="pmr"><label>Marque<input id="pm" maxlength="40" list="mq" autocomplete="off"></label><button type="button" id="ps">Retrouver l'article</button></div><p id="pmm" class="soft" role="status"></p>
+    <div id="pcol"><label>Col, pour poser ta tête<select id="pco"><option value="">Automatique</option><option value="devant">Rond ou en V</option><option value="derriere">Montant ou chemise</option><option value="capuche">Capuche relevée</option></select></label><label id="pcy0" hidden>Hauteur du col<input id="pcy" type="range" min="0" max="45" step="1"></label></div>
+  </div></details>
+  <div class="row"><button class="main">Enregistrer</button><button type="button" id="pf">Un look avec</button><button type="button" id="px" class="lien">Supprimer</button></div>
+</form></dialog>
+<dialog id="dl" aria-label="Ajouter par lien"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fl">
+  <h2>Ajouter par lien</h2>
+  <label>Lien de l'article<textarea id="lk" rows="3" placeholder="https://…"></textarea></label>
+  <div><b style="font-weight:500">Photo (si la boutique bloque)</b>
+    <img id="li" alt="Photo à ajouter" hidden style="display:block;max-width:100%;max-height:200px;border-radius:6px;margin-top:6px">
+    <p class="soft">La photo est prise sur la page de l'article. Si la boutique refuse, enregistre l'image et choisis-la ici.</p>
+    <div class="row" style="margin-top:8px"><button type="button" id="lb">Choisir une photo</button><button type="button" id="lx" hidden>Retirer la photo</button></div></div>
+  <input id="lfile" type="file" accept="image/*" hidden>
+  <p class="soft">Tu peux coller plusieurs liens, un par ligne.</p>
+  <p id="lmsg" role="alert" style="color:var(--err)"></p>
+  <div class="row"><button class="main">Ajouter</button></div>
+</form></dialog>
+<dialog id="dr" aria-label="Retoucher le détourage"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fr">
+  <h2>Retoucher le détourage</h2>
+  <p class="soft">Peins sur la photo. Les parties pâles sont celles qui sont enlevées.</p>
+  <canvas id="rc"></canvas>
+  <div class="row"><button type="button" id="ra" aria-pressed="true">Remettre</button><button type="button" id="re" aria-pressed="false">Enlever</button><button type="button" id="ru">Annuler</button></div>
+  <label>Taille du pinceau<input id="rs" type="range" min="4" max="60" value="18"></label>
+  <p id="rm" role="alert" style="color:var(--err)"></p>
+  <div class="row"><button class="main" id="rk">Enregistrer</button></div>
+</form></dialog>
+<dialog id="dg" aria-labelledby="gt"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fg">
+  <h2 id="gt">Ranger par style</h2>
+  <fieldset class="chips" id="gocc"><legend>Choisis un style, puis touche les vêtements qui lui vont</legend></fieldset>
+  <p id="gm" role="alert" style="color:var(--err)"></p>
+  <div id="gg"></div>
+  <div class="row"><button type="button" class="main" data-close>Terminé</button></div>
+</form></dialog>
+<dialog id="dj" aria-labelledby="jt"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fj">
+  <h2 id="jt">Alors, tu as aimé ?</h2>
+  <div class="pics" id="jp"></div><b id="jn" style="font-weight:600"></b>
+  <div class="row"><button type="button" id="jo" aria-pressed="false">J'ai aimé</button><button type="button" id="jx" aria-pressed="false">J'ai pas aimé</button></div>
+  <div id="jd" hidden><fieldset class="chips" id="jr"><legend id="jl"></legend></fieldset>
+    <label>Un détail à ajouter (facultatif)<input id="ja" maxlength="200"></label></div>
+  <p id="jm" role="alert" style="color:var(--err)"></p>
+  <div class="row"><button class="main" id="js" disabled>Enregistrer</button></div>
+</form></dialog>
+<dialog id="di" aria-labelledby="it"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="it"></h2><div class="pics" id="ip"></div><p id="iw"></p>
+  <h3>À acheter</h3><div id="iar"></div><p id="is" role="status" style="font-size:14px"></p>
+  <div id="ih"><h3 style="margin-bottom:8px">Avec tes vêtements</h3><ul id="iav"></ul></div>
+  <p id="ia" class="soft"></p><p id="im" class="soft" style="font-size:14px"></p>
+  <div class="row"><button type="button" id="ib"></button></div>
+</form></dialog>
+<dialog id="dw" aria-labelledby="wt"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="wt"></h2><img id="wi" alt=""><p id="wd"></p><p id="wm" role="alert" style="color:var(--err)"></p>
+  <a id="wl" target="_blank" rel="noopener noreferrer"></a>
+  <div class="row"><button type="button" id="wa">Je l'ai acheté</button><button type="button" id="wr" class="lien">Retirer</button></div>
+</form></dialog>
+<dialog id="ds" aria-label="Mon style"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fs">
+  <label>Looks pour<select id="sg"><option value="">Sans préciser</option><option value="femme">Une femme</option><option value="homme">Un homme</option></select></label>
+  <label>Mon style, pris en compte dans chaque look<textarea id="st" rows="5" maxlength="600" placeholder="Coupes amples, tons clairs, baskets, rien de moulant…"></textarea></label>
+  <div id="avl" hidden><b style="font-weight:500">Mes avis et mes doutes</b><ul id="lav"></ul></div>
+  <div class="row"><button class="main">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dsai" aria-labelledby="sat"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="sat">Collections</h2>
+  <div class="row"><b id="sac"></b><button type="button" id="sab"></button></div>
+  <p id="sam" class="soft" role="status"></p>
+  <div id="sal"></div>
+  <details id="sad"><summary>Choisir les vêtements d'été et d'hiver</summary><div class="corps">
+    <fieldset class="chips" id="sas"><legend>Choisis une collection, puis touche les vêtements</legend></fieldset>
+    <label>Où les ranger hors saison<input id="sai" maxlength="80" list="lieux"></label>
+    <div id="sag" class="gv"></div></div></details>
+</form></dialog><datalist id="lieux"></datalist>
+<dialog id="dou1" aria-labelledby="ouvt"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="ouvt"></h2><p id="ouvp"></p><div class="row"><button type="button" class="main" id="ouvo">C'est fait</button><button type="button" id="ouvn">Plus tard</button></div>
+</form></dialog>
+<dialog id="ddc" aria-labelledby="dct"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="dct">Décor</h2><p class="soft">« Automatique » suit le style et le lieu du look.</p>
+  <div id="dcl"></div><p id="dcm" role="alert"></p>
+  <div class="row"><button type="button" id="dca">Ajouter une photo</button></div><input type="file" id="dcf" accept="image/*" hidden>
+  <div id="dcp" hidden><label>Cette photo sert de décor automatique pour<select id="dcs"></select></label><button type="button" class="lien" id="dcx">Supprimer cette photo</button></div>
+</form></dialog>
+<dialog id="dte" aria-labelledby="tet"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="tet">Ma tête</h2>
+  <div id="tel"></div><p id="tem" role="alert"></p>
+  <div id="ter"><div class="pics" id="tep"></div>
+    <label>Taille<input type="range" id="tes" min="0.7" max="1.4" step="0.01"></label>
+    <label>Hauteur<input type="range" id="tey" min="-10" max="10" step="0.25"></label>
+    <label>Gauche ou droite<input type="range" id="tex" min="-8" max="8" step="0.25"></label>
+    <div class="row"><button type="button" id="teb">Retoucher</button><button type="button" class="lien" id="ted">Supprimer</button></div></div>
+  <div class="row"><button type="button" id="tea">Ajouter une photo</button></div><input type="file" id="tef" accept="image/*" hidden>
+  <p class="soft">De face, cou dégagé, sur un fond simple. Un Memoji marche aussi. La photo reste dans cette application, sur ton compte.</p>
+</form></dialog>
+<dialog id="ded" aria-labelledby="edt"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="edt"></h2><p class="soft" id="edh"></p>
+  <canvas id="edc"></canvas>
+  <div class="row seg" id="edo"><button type="button" data-o="cou">Cou</button><button type="button" data-o="plus">Remettre</button><button type="button" data-o="moins">Enlever</button><button type="button" id="edu">Annuler</button></div>
+  <label><span id="edl"></span><input type="range" id="eds"></label>
+  <p id="edm" role="alert"></p>
+  <div class="row"><button type="button" class="main" id="edk"></button></div>
+</form></dialog>
+<dialog id="dpar" aria-labelledby="part"><button type="button" class="croix" aria-label="Fermer">×</button><form>
+  <h2 id="part">Partager des proches</h2>
+  <label id="parq">Avec<select id="pars"></select></label>
+  <p class="soft"><b>La fiche</b> : goûts, tailles, listes d'envies, notes et dîners. Chacun garde ses cadeaux et ses budgets.<br><b>Fiche et cadeaux</b> : vous partagez aussi les idées, les budgets et l'historique.</p>
+  <p id="parm" role="status"></p><div id="parl"></div>
+</form></dialog>
+<dialog id="dplus" aria-labelledby="plt"><button type="button" class="croix" aria-label="Fermer">×</button><form class="st" autocomplete="off">
+  <h2 id="plt">Ajouter un proche</h2>
+  <div id="calz"><input id="calq" type="search" maxlength="60" enterkeyhint="search" autocapitalize="words" placeholder="Prénom à chercher dans le calendrier" aria-label="Prénom à chercher dans le calendrier" aria-controls="call"></div>
+  <p id="calm" class="soft" role="status"></p><div id="call"></div>
+  <button type="button" id="calt" class="lien" hidden></button>
+  <button type="button" id="pl1">Créer une fiche</button><button type="button" id="pl2">Créer un couple ou un groupe</button>
+  <label id="calc" hidden>Calendrier<select id="cals"></select></label>
+</form></dialog>
+<dialog id="dgr" aria-labelledby="grt"><button type="button" class="croix" aria-label="Fermer">×</button><form>
+  <h2 id="grt">Couple ou groupe</h2><p class="soft">Coche deux personnes pour un couple, davantage pour un groupe.</p>
+  <input id="grq" type="search" placeholder="Chercher" aria-label="Chercher une personne"><div id="grl" class="choix"></div>
+  <label>Nom<input id="grn" maxlength="60" autocomplete="off"></label><p id="grm" role="alert"></p><button class="main" id="gro">Créer</button>
+</form></dialog>
+<dialog id="drep" aria-labelledby="ret"><button type="button" class="croix" aria-label="Fermer">×</button><form autocomplete="off">
+  <h2 id="ret">Noter un dîner</h2>
+  <label>Avec<select id="re-f"></select></label><p id="re-al" class="alerte"></p>
+  <details id="re-d"><summary>Ajouter d'autres invités</summary><div class="corps"><div id="re-a" class="choix"></div><label>Invités sans fiche<input id="re-autres" maxlength="200" placeholder="Prénoms"></label></div></details>
+  <div class="two"><label>Date<input id="re-date" type="date"></label><label>Où<select id="re-lieu"><option>Chez nous</option><option>Chez eux</option><option>Restaurant</option><option>Ailleurs</option></select></label></div>
+  <label>Apéritif, entrée<input id="re-entree" maxlength="300"></label><label>Plat<input id="re-plat" maxlength="300"></label><label>Dessert<input id="re-dessert" maxlength="300"></label><label>Vins et boissons<input id="re-vins" maxlength="300"></label>
+  <label>Cadeau reçu<input id="re-recu" maxlength="300" placeholder="Ce qu'ils ont apporté"></label><label>Cadeau offert<input id="re-offert" maxlength="300" placeholder="Ce qu'on leur a apporté"></label>
+  <label>À retenir<textarea id="re-note" rows="3" maxlength="1500" placeholder="Ils ont adoré le tiramisu, Paul ne finit pas son fromage…"></textarea></label>
+  <p id="re-m" role="alert"></p><div class="row"><button class="main">Enregistrer</button><button type="button" id="re-x">Supprimer</button></div>
+</form></dialog>
+<dialog id="dmen" aria-labelledby="met"><button type="button" class="croix" aria-label="Fermer">×</button><form autocomplete="off">
+  <h2 id="met">Idées de menu</h2><p id="me-al" class="alerte"></p>
+  <label>Envie ou contrainte (facultatif)<input id="me-e" maxlength="200" placeholder="Rapide, à préparer la veille…"></label><label>Nombre de personnes à table<input id="me-n" inputmode="numeric" maxlength="2"></label>
+  <button class="main" id="me-o">Proposer des menus</button><p id="me-m" class="soft" role="status"></p><div id="me-l"></div>
+</form></dialog>
+<script src="foyer.js"></script>
+<script src="table.js"></script>
+<script src="coupe.js"></script>
+<script src="garde.js"></script>
+<script src="dressing.js"></script>
+<script src="cadeaux.js"></script>
+<script src="donnees.js"></script>
+<script src="accueil.js"></script>
+<script src="touche.js"></script>
+</body></html>

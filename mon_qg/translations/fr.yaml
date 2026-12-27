@@ -1,0 +1,24 @@
+configuration:
+  jeton_claude:
+    name: Jeton Claude du compte principal
+    description: Le jeton obtenu avec la commande « claude setup-token ». Il ne sert qu'au compte principal, choisi dans la page, et passe avant la clé API.
+  cle_api:
+    name: Clé API Claude (comptes sans jeton)
+    description: Utilisée seulement par les comptes qui n'ont pas de jeton. Facturée à l'usage.
+  modele:
+    name: Modèle avec un abonnement
+    description: Haiku est le plus économe, Sonnet le plus équilibré, Opus le plus gourmand.
+  modele_api:
+    name: Modèle avec la clé API
+    description: Haiku coûte le moins cher.
+  meteo:
+    name: Entité météo (facultatif)
+    description: Par exemple weather.maison. Vide, l'application prend la première entité météo trouvée.
+  autres_comptes:
+    name: Jetons des autres comptes
+    description: Pour chaque personne, son identifiant Home Assistant et le jeton de son propre abonnement Claude.
+  adresse_ha:
+    name: Adresse de Home Assistant (facultatif)
+    description: À remplir seulement si l'accès direct n'ouvre pas la bonne page de connexion, par exemple http://192.168.1.20:8123.
+network:
+  8099/tcp: Accès direct sur le réseau de la maison, sans le bandeau de Home Assistant

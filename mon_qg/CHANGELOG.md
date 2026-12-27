@@ -1,0 +1,56 @@
+# Historique
+
+## 1.7.0
+
+- Photos portées : seul le vêtement est gardé, sans le mannequin, ses mains ni ses autres vêtements.
+- Charte des tailles : chaque vêtement est mesuré puis affiché à l'échelle du corps. Les vêtements déjà ajoutés sont repris automatiquement.
+- Fiche d'un proche : suggestions, idées retenues et historique derrière des boutons. Sa liste d'envies sert de note à Claude et n'est plus affichée ; une nouvelle lecture remplace l'ancienne.
+- Couleur au choix : bleu, menthe, lavande ou rose, pour chaque compte.
+- Ajouter un proche : recherche par prénom dans le calendrier, import d'une touche.
+- La tête se place dans l'encolure du vêtement.
+- Nouveau dessin : police du système, barre flottante translucide, feuilles qu'on tire vers le bas pour fermer, retour dès l'appui.
+
+## 1.6.0
+
+- Claude : le jeton d'abonnement de chacun passe avant la clé API, sans jamais basculer de l'un à l'autre. Un modèle pour chaque accès.
+- Vêtement par lien : toutes les photos de l'article sont gardées, avec une photo principale au choix.
+- Look : règle de température reliée à la météo de Home Assistant, icônes de style et de lieu.
+- États « À vendre » et « Vendu », avec prix, date et total des ventes.
+- Collections été et hiver : lieu de rangement, liste de ce qu'il faut sortir et ranger.
+- Décors pour les looks, dessinés ou avec tes photos.
+- Ma tête : une ou plusieurs par compte, modifiables à tout moment.
+- Proches : liens « Femme » et « Mari ».
+
+## 1.5.0
+
+- Accès direct sur le réseau de la maison, en plein écran, avec le compte Home Assistant de chacun.
+- Couples et groupes, avec leur propre fiche, leurs cadeaux et leur date.
+- Carnet des dîners : menu, vins, cadeaux, remarques, et dîners prévus sur l'accueil.
+- Goûts à table, allergies et régimes. Idées de menu qui en tiennent compte.
+
+## 1.4.0
+
+- Proches : import depuis un calendrier de Home Assistant.
+- Proches : partage au choix avec les autres comptes, fiche seule ou fiche et cadeaux.
+
+## 1.3.0
+
+- La clé API, si elle est remplie, sert à tous les comptes, avant les jetons.
+- Mes données : dépense estimée du mois, pour la maison et pour toi.
+
+## 1.2.0
+
+- Accueil : le prénom de la personne connectée.
+- Look, Vêtements et Mes looks réunis dans l'onglet Dressing.
+
+## 1.1.0
+
+- Chaque compte Home Assistant a ses propres données, photos et looks.
+- Chaque personne utilise son propre jeton Claude, ou la clé API commune.
+- Au premier lancement, un administrateur choisit le compte principal, qui reprend les données déjà enregistrées.
+- Dressing : robes et combinaisons, et choix « femme » ou « homme » dans Mon style.
+- L'application est visible par les comptes non administrateurs.
+
+## 1.0.0
+
+- Première version : proches et cadeaux, dressing, import par lien avec photo, Claude par abonnement.

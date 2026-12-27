@@ -1,0 +1,34 @@
+name: Mon QG
+version: "1.7.0"
+slug: mon_qg
+url: https://github.com/BaptisteHsm/mon-qg
+description: Assistant personnel avec proches, cadeaux et dressing, relié à Claude
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+ports:
+  8099/tcp: 8099
+ports_description:
+  8099/tcp: Accès direct sur le réseau de la maison, sans le bandeau
+panel_icon: mdi:radar
+panel_title: Mon QG
+panel_admin: false
+homeassistant_api: true
+options:
+  modele: sonnet
+  modele_api: haiku
+  autres_comptes: []
+schema:
+  adresse_ha: url?
+  jeton_claude: "password?"
+  cle_api: "password?"
+  modele: list(haiku|sonnet|opus)
+  modele_api: list(haiku|sonnet|opus)
+  meteo: str?
+  autres_comptes:
+    - utilisateur: str
+      jeton_claude: password
