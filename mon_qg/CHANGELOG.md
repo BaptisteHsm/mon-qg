@@ -1,5 +1,9 @@
 # Historique
 
+## 1.7.3
+
+- iPhone : les onglets du dressing ne recouvrent plus le titre, et la barre du bas est à sa place, dans Home Assistant comme depuis l'écran d'accueil.
+
 ## 1.7.2
 
 - Découpe des vêtements : deux fois moins de mémoire, environ 0,9 Go au lieu de 1,8. Le calcul s'adapte à la mémoire libre et passe toujours après Home Assistant.

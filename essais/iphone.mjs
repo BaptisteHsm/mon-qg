@@ -18,7 +18,9 @@ await W('POST', S + '/url', {url: 'http://127.0.0.1:8099/'}); await pause(4000);
 const etat = () => js(`const e=document.getElementById('ecran'),v=[...document.querySelectorAll('#ecran>main,#ecran>section,#ecran>div')].filter(x=>x.offsetHeight&&x.id!=='etat').at(-1).getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();return{haut:e.scrollTop,max:e.scrollHeight-e.clientHeight,bas:v.bottom,nav:n.top,ecran:innerHeight,page:document.documentElement.scrollHeight,y:scrollY,erreur:document.getElementById('msg').textContent}`);
 photo('accueil');
 for (const v of ['home', 'cadeaux', 'dressing', 'look']) {
-  await js(`QG.dressing.vue(arguments[0]);document.querySelectorAll('details').forEach(d=>d.open=true)`, v); await pause(700); await js(`document.getElementById('ecran').scrollTop=1e6`); await pause(700);
+  await js(`QG.dressing.vue(arguments[0]);document.querySelectorAll('details').forEach(d=>d.open=true)`, v); await pause(700);
+  const c = await js(`const o=document.getElementById('sous').getBoundingClientRect(),t=[...document.querySelectorAll('#ecran h1,#ecran h2')].find(x=>x.offsetHeight).getBoundingClientRect();return[o.height?o.bottom:0,t.top]`); verifie(v + ' : rien ne chevauche le titre ' + c, c[1] >= c[0]); photo('haut-' + v);
+  await js(`document.getElementById('ecran').scrollTop=1e6`); await pause(700);
   const e = await etat(); console.log(v, JSON.stringify(e)); verifie(v + ' : le bas du contenu passe au-dessus de la barre', e.bas <= e.nav + 2); verifie(v + ' : la page ne bouge pas', e.y === 0); photo('bas-' + v);
 }
 await js(`QG.dressing.vue('cadeaux');document.querySelector('.gift').click()`); await pause(700); photo('fiche');

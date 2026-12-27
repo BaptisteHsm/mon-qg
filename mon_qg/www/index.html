@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon QG">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="qg.css">
 <script src="couleur.js"></script>
@@ -18,8 +18,8 @@
 <button data-v="cadeaux"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 1.500 4.500 4 8 7M12 7c3-5.500 7.500-3 4 0"/></svg>Proches</button>
 <button id="ngr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 4 6.500 5.500 11 8 10v10h8V10l2.500 1L20 6.500 15.500 4a3.600 3.600 0 0 1-7 0Z"/></svg>Dressing</button>
 </nav>
-<div id="ecran">
 <nav id="sous" aria-label="Dressing" hidden><button data-v="look">Look</button><button data-v="dressing">Vêtements</button><button data-v="looks">Mes looks<span id="nl"></span></button></nav>
+<div id="ecran">
 <div id="etat"><p id="msg" role="alert"></p><p id="prog" class="soft" aria-live="polite"></p></div>
 
 <main id="v-home">
@@ -45,7 +45,7 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <button type="button" id="vitrine" hidden></button>
 <section id="stage" class="band">
   <div id="fit"></div>
-  <div><div class="row sp" style="flex-wrap:nowrap;align-items:start"><h1 id="title">On met quoi aujourd'hui ?</h1><button type="button" id="styleb" style="flex:none">Mon style</button></div>
+  <div><div class="row sp" style="flex-wrap:nowrap;align-items:start"><h1 id="title">On met quoi aujourd'hui ?</h1><button type="button" id="styleb" style="flex:none">Mon style</button></div>
   <ul id="names"></ul>
   <div id="say" aria-live="polite"><p id="why"></p><p id="tip"></p></div>
   <div class="row" id="lookact" style="margin-top:16px" hidden>

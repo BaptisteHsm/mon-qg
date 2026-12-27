@@ -109,7 +109,7 @@ async function sendAvis(){
 }
 function drawLook(soft){
   const on=!!cur;$('lookact').hidden=$('avis').hidden=!on;$('ask').hidden=on;if(!soft){setNote(0);$('dt').value='';drawChat();const a=on&&avisOf(cur.ids);if(a)setNote(a.note,a)}$('stage').classList.toggle('on',on);$('styleb').hidden=$('teteb').hidden=on;
-  if(!on){$('fit').replaceChildren();$('fit').classList.remove('scene');$('names').replaceChildren();$('title').textContent="On met quoi aujourd'hui ?";$('why').textContent=conf||(charge&&!pieces.length?'Commence par ajouter quelques vêtements dans « Vêtements ».':'');$('tip').textContent='';return}
+  if(!on){$('fit').replaceChildren();$('fit').classList.remove('scene');$('names').replaceChildren();$('title').textContent="On met quoi aujourd'hui ?";$('why').textContent=conf||(charge&&!pieces.length?'Commence par ajouter quelques vêtements dans « Vêtements ».':'');$('tip').textContent='';return}
   conf='';
   $('fit').replaceChildren(outfit(cur.ids));QG.garde.scene($('fit'),cur);$('names').replaceChildren(...cur.ids.map(get).filter(Boolean).sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat)).map(p=>el('li',{},pic(p),p.nom)));
   $('title').textContent=cur.titre;$('why').textContent=cur.pourquoi||'';$('tip').textContent=cur.astuce||'';
