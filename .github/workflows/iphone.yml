@@ -1,0 +1,23 @@
+name: iPhone
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Démarrer un iPhone
+        run: |
+          sudo safaridriver --enable
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[(k,x['name'],x['udid']) for k in d if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')];l.sort(key=lambda x:x[0]);p=[x for x in l if 'Pro' in x[1]] or l;print(p[-1][2]);print(p[-1],file=sys.stderr)")
+          echo "UDID=$U" >> "$GITHUB_ENV"
+          xcrun simctl boot "$U" && xcrun simctl bootstatus "$U" -b
+      - name: Essai dans Safari
+        run: node essais/iphone.mjs
