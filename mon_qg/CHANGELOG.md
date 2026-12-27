@@ -1,5 +1,10 @@
 # Historique
 
+## 1.7.1
+
+- iPhone : la page défile de nouveau jusqu'en bas.
+- Vraie structure d'application mobile : écran fixe, onglets toujours visibles, pas de zoom, barre masquée pendant la saisie.
+
 ## 1.7.0
 
 - Photos portées : seul le vêtement est gardé, sans le mannequin, ses mains ni ses autres vêtements.

@@ -53,7 +53,7 @@ function drawChat(){
     const l=[el('p',{className:'q',textContent:'Toi : '+m.q}),el('p',{textContent:({raison:'Tu as raison. ',bien:'Le look tient bien. ',nuance:'Ça se discute. '}[m.verdict]||'')+m.r})];
     if(i==c.length-1&&m.ids?.every(get)&&!same(m.ids,cur.ids)){
       const neuf=m.ids.filter(x=>!cur.ids.includes(x)).map(x=>get(x).nom),b=el('button',{type:'button',textContent:neuf.length?'Essayer avec : '+neuf.join(', '):'Essayer sans : '+cur.ids.filter(x=>!m.ids.includes(x)).map(x=>get(x)?.nom).join(', ')});
-      b.onclick=()=>{refused.push(m.ids);cur={titre:cur.titre,ids:m.ids,pourquoi:m.r,astuce:'',ctx:cur.ctx,chat:c};drawLook();scrollTo(0,0)};l.push(el('div',{},b))}
+      b.onclick=()=>{refused.push(m.ids);cur={titre:cur.titre,ids:m.ids,pourquoi:m.r,astuce:'',ctx:cur.ctx,chat:c};drawLook();QG.haut(0)};l.push(el('div',{},b))}
     return l}));
   $('dl0').textContent=c.length?'Une autre question ?':"Qu'est-ce qui te fait douter ?";
 }
@@ -120,7 +120,7 @@ function drawLook(soft){
 let retour=null,ici='',mot='';const effMot=()=>{if(mot&&$('prog').textContent==mot)$('prog').textContent='';mot=''};
 function shut(t){
   if(retour!=null){if(t)retour=0;vue('looks');if(t){$('prog').textContent=mot=t;setTimeout(()=>{if(mot==t)effMot()},7000)}return}
-  cur=null;conf=t||'';drawLook();scrollTo(0,0)}
+  cur=null;conf=t||'';drawLook();QG.haut(0)}
 // Trois pages : look, dressing, looks
 let conf='',charge=false,filtre=false;
 let dernier='look';
@@ -131,7 +131,7 @@ function vue(n){
   const groupe=['look','dressing','looks'].includes(n);if(groupe)dernier=onglet;$('sous').hidden=!groupe;
   for(const b of document.querySelectorAll('#nav button,#sous button'))(b.id=='ngr'?groupe:b.dataset.v==onglet)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   if((location.hash.slice(1)||'home')!=n)try{location.hash=n}catch{}
-  if(change||n!='cadeaux')scrollTo(0,y);if(n=='home')QG.maj()
+  if(change||n!='cadeaux')QG.haut(y);if(n=='home')QG.maj()
 }
 // Recos du jour (reglages/idees) : pour chaque style, des articles à acheter qui vont avec ses vêtements. Souhaits : reglages/souhaits
 let idees=[],idee=0,majIdees='',souhaits=[],voeu=null;
@@ -203,7 +203,7 @@ async function sendTest(){
   }catch(e){$('jm').textContent=why(e);$('js').disabled=false}
 }
 function card(k){
-  const bt=(t,fn)=>{const b=el('button',{type:'button',textContent:t});b.onclick=()=>fn(b);return b},voir=()=>{retour=scrollY;cur={...k};drawLook();vue('look')};
+  const bt=(t,fn)=>{const b=el('button',{type:'button',textContent:t});b.onclick=()=>fn(b);return b},voir=()=>{retour=document.getElementById('ecran').scrollTop;cur={...k};drawLook();vue('look')};
   const del=bt('Retirer',b=>twice(b,()=>db.doc('looks/'+k.id).delete())),ok=bt("Je l'ai testé",()=>openTest(k));del.className='lien';
   const pics=bt('',voir);pics.className='pics';pics.setAttribute('aria-label','Revoir « '+k.titre+' »');pics.append(outfit(k.ids));
   const fav=bt(k.fav?'★':'☆',()=>run(()=>db.doc('looks/'+k.id).update({fav:!k.fav})));fav.className='fav';fav.setAttribute('aria-pressed',!!k.fav);fav.setAttribute('aria-label','Favori : '+k.titre);

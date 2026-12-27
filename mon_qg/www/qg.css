@@ -149,7 +149,7 @@ summary{border-radius:10px}summary::before{content:"";width:9px;height:9px;margi
 #nav button{z-index:1;min-height:52px;padding:5px 0;border-radius:980px;background:none!important;color:#d9e0e4;font-size:11px;font-weight:500;letter-spacing:.01em}#nav [aria-current]{color:var(--acc);font-weight:600}#nav [aria-current]::after{display:none}
 .curseur{position:absolute;z-index:0;left:0;top:5px;bottom:5px;border-radius:980px;background:#ffffff1f;transition:transform .5s var(--ressort),width .5s var(--ressort),opacity .2s;pointer-events:none}
 #sous{position:relative;gap:0;max-width:min(520px,calc(100vw - 32px));margin:14px auto 0;padding:3px;border-radius:980px;background:var(--fill)}#sous button{z-index:1;min-height:38px;padding:4px 8px;border-radius:980px;background:none!important;color:var(--ink);font-size:15px;font-weight:500}#sous [aria-current]{color:#fff;font-weight:600}#sous .curseur{top:3px;bottom:3px;background:#5b646c;box-shadow:0 2px 8px #0006}#nl:not(:empty){font-size:13px;line-height:20px}
-main,#v-dressing,#v-looks,#v-cadeaux{animation:vient .32s var(--calme)}@keyframes vient{from{opacity:0}}
+
 /* Accueil */
 #cadran text{fill:var(--soft);font-weight:500}#coeur b{font:700 clamp(52px,15vw,78px)/1 ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:-.04em;text-shadow:none}#coeur strong{font-weight:600}#coeur:active{transform:scale(.95)}
 #cote{gap:28px}#cote>section>h2{padding:0 4px}
@@ -200,3 +200,15 @@ fieldset.chips label,.choix label,dialog .choix label{border:0}dialog .choix lab
 :root{--halo:#12303d;--acc2:#86dcff}body{background:radial-gradient(120vw 520px at 50% -180px,var(--halo),transparent) no-repeat var(--bg)}@media(hover:hover){button.main:hover,button.pri:hover,.btn.pri:hover,#wl:hover{background:var(--acc2)}}
 [stroke="#64d2ff"]{stroke:var(--acc)}[fill="#64d2ff"]{fill:var(--acc)}[stroke="#3d5a68"]{stroke:color-mix(in srgb,var(--acc) 38%,#14191d)}
 #tons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tons button{flex-direction:column;gap:7px;padding:8px 0;background:none;font-size:13px;font-weight:500;color:var(--soft)}#tons i{width:40px;height:40px;border-radius:50%}#tons [aria-pressed=true]{color:var(--ink);font-weight:600}#tons [aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 5.500px currentColor}#tonm:empty{display:none}
+/* Écran fixe : seul #ecran défile */
+html{height:100%;overflow:hidden;background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y;overscroll-behavior:none}
+body{position:fixed;inset:0;min-height:0;height:auto;overflow:hidden;padding:0;touch-action:pan-x pan-y;overscroll-behavior:none;background:#000;-webkit-touch-callout:none}
+#ecran{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(112px + env(safe-area-inset-bottom,0px) + var(--clavier,0px));background:radial-gradient(120vw 520px at 50% -180px,var(--halo),transparent) no-repeat #000}#ecran::-webkit-scrollbar{display:none}
+h1,h2,h3,label,legend,nav,summary,.lab,.gift,.lig,figure,img,svg{-webkit-user-select:none;user-select:none}img{-webkit-user-drag:none}
+/* Haut et bas : simple dégradé, sans flou sur le texte */
+body::before{-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask:none;mask:none;height:calc(env(safe-area-inset-top,0px) + 14px);background:linear-gradient(#000 40%,#0000)}body::after{height:calc(env(safe-area-inset-bottom,0px) + 92px)}
+#sous{position:sticky;top:8px;z-index:4;background:var(--verre);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px #ffffff1f}
+@supports(top:max(8px,env(safe-area-inset-top))){#sous{top:max(8px,env(safe-area-inset-top))}}
+#nav,#toast{transition:transform .35s var(--calme),opacity .2s}.clavier #nav,.clavier::after{opacity:0;pointer-events:none}.clavier #nav{transform:translateY(120px)}
+@media(max-width:640px){dialog{margin-bottom:var(--clavier,0px)!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 14px - var(--clavier,0px))}.clavier dialog{padding-bottom:20px}
+ h1{font-size:32px}#v-home,#v-cadeaux{padding-top:14px}.band{padding-top:18px}#cadran{max-width:min(100%,46dvh)}}

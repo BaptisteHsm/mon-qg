@@ -34,5 +34,14 @@ function suit(nav){
 }
 for(const i of['nav','sous'])suit(document.getElementById(i));
 // Bords de défilement : l'en-tête ne s'estompe que si du contenu passe dessous
-const b=document.body,h=()=>b.classList.toggle('defile',scrollY>8);addEventListener('scroll',h,{passive:true});h();
+const b=document.body,ec=document.getElementById('ecran'),h=()=>b.classList.toggle('defile',ec.scrollTop>8);ec.addEventListener('scroll',h,{passive:true});h();
+// Pas de zoom de page web : ni pincement, ni double appui
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('canvas'))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
+// La page elle-même ne doit jamais bouger, même quand le clavier s'ouvre
+addEventListener('scroll',()=>{if(scrollY||scrollX)scrollTo(0,0)},{passive:true});
+const vv=visualViewport,champ=e=>e?.matches?.('input:not([type=range],[type=checkbox],[type=radio],[type=file]),textarea,select');
+const clavier=()=>{const k=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,o=k>90;document.documentElement.style.setProperty('--clavier',(o?k:0)+'px');b.classList.toggle('clavier',o);if(o&&champ(document.activeElement))setTimeout(()=>{const a=document.activeElement,q=a?.getBoundingClientRect();if(champ(a)&&(q.bottom>innerHeight-k-12||q.top<60))a.scrollIntoView({block:'center'})},60)};
+vv?.addEventListener('resize',clavier);vv?.addEventListener('scroll',clavier);
 }

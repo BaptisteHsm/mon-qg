@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Mon QG</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-192.png">
@@ -18,6 +18,7 @@
 <button data-v="cadeaux"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 1.500 4.500 4 8 7M12 7c3-5.500 7.500-3 4 0"/></svg>Proches</button>
 <button id="ngr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 4 6.500 5.500 11 8 10v10h8V10l2.500 1L20 6.500 15.500 4a3.600 3.600 0 0 1-7 0Z"/></svg>Dressing</button>
 </nav>
+<div id="ecran">
 <nav id="sous" aria-label="Dressing" hidden><button data-v="look">Look</button><button data-v="dressing">Vêtements</button><button data-v="looks">Mes looks<span id="nl"></span></button></nav>
 <div id="etat"><p id="msg" role="alert"></p><p id="prog" class="soft" aria-live="polite"></p></div>
 
@@ -33,7 +34,6 @@
 </main>
 
 <div id="v-cadeaux" hidden><div id="gmsg" role="status" hidden></div><div id="app"></div></div>
-<div id="toast" role="status" hidden><span></span><button id="undo">Annuler</button></div>
 <script>
 // Partagé par les modules : état repris après une mise à jour (snaps, boots) et ce que chacun montre à l'accueil
 window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f){QG.boots[n]=f}})};
@@ -91,6 +91,8 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <section class="band" id="hist" hidden><h2>Mes looks</h2><div id="saved" class="cards"></div></section>
 </div>
 
+</div>
+<div id="toast" role="status" hidden><span></span><button id="undo">Annuler</button></div>
 <dialog id="da" aria-labelledby="dat"><button type="button" class="croix" aria-label="Fermer">×</button><form>
   <h2 id="dat">Ajouter un vêtement</h2>
   <button type="button" id="add" class="main">Avec des photos</button>

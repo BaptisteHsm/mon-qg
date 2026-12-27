@@ -1,7 +1,7 @@
 name: iPhone
 on:
   push:
-    branches: [main]
+    branches: [main, essai]
 permissions:
   contents: read
 jobs:
