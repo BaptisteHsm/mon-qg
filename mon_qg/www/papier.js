@@ -81,8 +81,10 @@ const montre=(s,cl='')=>{let c=s.c;if(c.parentNode){const[d,x]=toile(c.width,c.h
 // ---- Mise en page d'un look. u = 1 cm environ
 const U=8.2,capuche=p=>/capuche|hood/i.test((p.nom||'')+' '+(p.notes||''));
 const HT=p=>(O().cutout(p)&&QG.coupe.charte(p))||{bas:104,robe:128}[p.cat]||(capuche(p)?92:70);
+// La tête d'un look : celle du compte, sauf si la une en demande une autre
+const teteDe=k=>k.tete==='non'?null:QG.garde.tete(k.tete);
 function pose0(k){
-  const ps=k.ids.map(i=>typeof i==='object'?i:O().get(i)).filter(Boolean),of=c=>ps.filter(p=>p.cat===c),h=hasard(graine(ps.map(p=>p.id||p.nom).join())),t=QG.garde.tete(),A=n=>(h()-.5)*2*n,L=[];
+  const ps=k.ids.map(i=>typeof i==='object'?i:O().get(i)).filter(Boolean),of=c=>ps.filter(p=>p.cat===c),h=hasard(graine(ps.map(p=>p.id||p.nom).join())),t=teteDe(k),A=n=>(h()-.5)*2*n,L=[];
   const robe=of('robe')[0],top=robe||of('pull')[0]||of('haut')[0]||of('veste')[0],cote=[...of('veste'),...(robe?of('pull'):[]),...of('haut')].filter(p=>p!==top),acc=of('accessoire'),bij=of('bijou');
   const cx=cote.length?395:acc.length?450:500,y0=(t?215:110)-(top&&capuche(top)?100:0);
   const pose=(p,x,y,o)=>L.push({cle:p.id||p.nom,p,u:O().src(p),x,y,r:0,s:1,z:1,...o});
@@ -109,7 +111,7 @@ const peintFond=(c,k,l,photo)=>{const x=c.getContext('2d'),e=c.width/1000,H=HB(k
 const ruban=(x,q)=>{const[a,b,r]=q.scotch;x.save();x.translate((a-.5)*q.W,(b-.5)*q.H);x.rotate(r*Math.PI/180);x.fillStyle='#f0e1b0b8';x.fillRect(-82,-23,164,46);x.restore()};
 
 // ---- Look en petit : une seule image, dessinée quand elle arrive à l'écran
-const empreinte=k=>{const t=QG.garde.tete();return JSON.stringify([k.ids.map(i=>{const p=typeof i==='object'?i:O().get(i);return p?[p.id||p.nom,O().src(p).slice(-60),p.cat,p.seule,p.mes?.r]:0}),k.pose||0,k.decor||'',k.titre||'',t&&[t.img,t.t,t.dx,t.dy]])};
+const empreinte=k=>{const t=teteDe(k);return JSON.stringify([k.ids.map(i=>{const p=typeof i==='object'?i:O().get(i);return p?[p.id||p.nom,O().src(p).slice(-60),p.cat,p.seule,p.mes?.r]:0}),k.pose||0,k.decor||'',k.titre||'',t&&[t.img,t.t,t.dx,t.dy]])};
 const petites=new Map(),guet='IntersectionObserver'in window?new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){guet.unobserve(e.target);e.target.dessine?.()}},{rootMargin:'300px'}):null;
 function vignette(k){
   k={...k,ids:k.ids||[]};const d=el('div',{className:'vign'});d.style.aspectRatio='1000/'+HB(k);
@@ -121,35 +123,102 @@ function vignette(k){
   guet?guet.observe(d):requestAnimationFrame(d.dessine);return d
 }
 
-// ---- Look en grand : chaque pièce se déplace au doigt
+// ---- Pièces posées sur une page, déplaçables au doigt
+const place=(q,H)=>{const y=q.e.style;y.left=q.x/10+'%';y.top=q.y/H*100+'%';y.zIndex=q.z;y.transform=`translate(-50%,-50%) rotate(${q.r}deg) scale(${q.s})`};
+function pieceDom(q,H,i=0){
+  const n=q.nom||q.p.nom,g=el('div',{className:'chute'},montre(q.d));q.e=el('div',{className:'piece'});q.e.style.width=q.W/10+'%';q.e.setAttribute('role','img');q.e.setAttribute('aria-label',n);g.style.animationDelay=i*.11+'s';
+  if(q.scotch){const r=el('i',{className:'ruban'});r.style.cssText=`left:${q.scotch[0]*100}%;top:${q.scotch[1]*100}%;width:${164/q.W*100}%;rotate:${q.scotch[2]}deg`;g.append(r)}q.e.append(g);place(q,H);return q.e
+}
+const releve=l=>Object.fromEntries(l.map(q=>[q.cle,{x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10,r:Math.round(q.r*10)/10,s:Math.round(q.s*1000)/1000,z:q.z}]));
+// bd : cadre fixe ; couche : ce qui zoome ; o.garde : enregistre ; o.vue : la barre change ; o.zoom : pincer agrandit tout, sauf si la pièce est déjà choisie
+function manip(bd,couche,l,H,o){
+  let sel=null,act=null,cible=null,choisie=false,base=null,bouge=false,av=null,dernier=0;const Z={z:1,x:0,y:0},P=new Map(),pl=q=>place(q,H),grand=()=>Z.z>1.01;
+  const choisit=q=>{sel?.e.classList.remove('choisi');sel=q;q?.e.classList.add('choisi');o.vue(sel,grand())};
+  const ec=e=>{const b=bd.getBoundingClientRect(),c=1000/b.width;return[(e.clientX-b.left)*c,(e.clientY-b.top)*c]},sc=([x,y])=>[(x-Z.x)/Z.z,(y-Z.y)/Z.z];
+  const cadre=(z,x,y)=>{const a=grand();Z.z=Math.min(4,Math.max(1,z));Z.x=Math.min(0,Math.max(1000*(1-Z.z),x));Z.y=Math.min(0,Math.max(H*(1-Z.z),y));couche.style.transform=grand()?`translate(${Z.x/10}%,${Z.y/H*100}%) scale(${Z.z})`:'';bd.classList.toggle('zoome',grand());if(a!==grand())o.vue(sel,grand());if(Z.z>1.5)o.net?.()};
+  const normal=()=>{couche.classList.add('revient');setTimeout(()=>couche.classList.remove('revient'),400);cadre(1,0,0)};
+  const dans=([x,y],pts)=>{let r=false;for(const l of pts){let i=false;for(let a=0,b=l.length-1;a<l.length;b=a++)if(l[a][1]>y!==l[b][1]>y&&x<(l[b][0]-l[a][0])*(y-l[a][1])/(l[b][1]-l[a][1])+l[a][0])i=!i;r||=i}return r};
+  const touche=([x,y])=>[...l].sort((a,b)=>b.z-a.z||l.indexOf(b)-l.indexOf(a)).find(q=>{const a=-q.r*Math.PI/180,X=x-q.x,Y=y-q.y,u=(X*Math.cos(a)-Y*Math.sin(a))/q.s/q.W+.5,v=(X*Math.sin(a)+Y*Math.cos(a))/q.s/q.H+.5;return q.W*q.s<260?u>0&&u<1&&v>0&&v<1:dans([u,v],q.d.pts)});
+  const repart=()=>{const p=[...P.values()].slice(0,2);base={...(act?{x:act.x,y:act.y,r:act.r,s:act.s}:{}),p:p.map(a=>act?sc(a):[...a]),Z:{...Z}}};
+  bd.addEventListener('touchstart',e=>{if(act||e.touches.length>1&&o.zoom||grand()||touche(sc(ec(e.changedTouches[0]))))e.preventDefault()},{passive:false}); // sinon, le doigt fait défiler la page
+  bd.addEventListener('pointerdown',e=>{
+    if(e.button||P.size>1)return;const p=ec(e);
+    if(!P.size){cible=touche(sc(p))||null;choisie=!!cible&&cible===sel;bouge=false;act=cible&&(!grand()||choisie)?cible:null;if(act){av={x:act.x,y:act.y,z:act.z};const m=Math.max(...l.filter(q=>q!==act).map(q=>q.z));if(act.z<=m)act.z=m+1;pl(act);act.e.classList.add('pris')}}
+    else if(o.zoom&&!(act&&choisie)){if(act){Object.assign(act,av);pl(act);act.e.classList.remove('pris');act=null}bouge=true}
+    P.set(e.pointerId,p);try{bd.setPointerCapture(e.pointerId)}catch{}repart()});
+  const milieu=l=>[(l[0][0]+l[1][0])/2,(l[0][1]+l[1][1])/2],ecart=l=>Math.hypot(l[1][0]-l[0][0],l[1][1]-l[0][1])||1,angle=l=>Math.atan2(l[1][1]-l[0][1],l[1][0]-l[0][0]);
+  bd.addEventListener('pointermove',e=>{
+    if(!P.has(e.pointerId))return;P.set(e.pointerId,ec(e));const b=base,brut=[...P.values()],p=act?brut.map(sc):brut,deux=p.length>1&&b.p.length>1;
+    if(!act){
+      if(deux&&o.zoom){const c0=milieu(b.p),c1=milieu(p),z=Math.min(4,Math.max(1,b.Z.z*ecart(p)/ecart(b.p))),g=z/b.Z.z;cadre(z,c1[0]-(c0[0]-b.Z.x)*g,c1[1]-(c0[1]-b.Z.y)*g)}
+      else if(grand()){const X=p[0][0]-b.p[0][0],Y=p[0][1]-b.p[0][1];if(!bouge&&Math.hypot(X,Y)<12)return;bouge=true;cadre(Z.z,b.Z.x+X,b.Z.y+Y)}
+      return
+    }
+    if(deux){const c0=milieu(b.p),c1=milieu(p),s=Math.min(2.6,Math.max(.35,b.s*ecart(p)/ecart(b.p))),a=angle(p)-angle(b.p),g=s/b.s,X=b.x-c0[0],Y=b.y-c0[1];act.s=s;act.r=(b.r+a*180/Math.PI+540)%360-180;act.x=c1[0]+(X*Math.cos(a)-Y*Math.sin(a))*g;act.y=c1[1]+(X*Math.sin(a)+Y*Math.cos(a))*g;bouge=true}
+    else{const X=p[0][0]-b.p[0][0],Y=p[0][1]-b.p[0][1];if(!bouge&&Math.hypot(X,Y)<9/Z.z)return;bouge=true;act.x=b.x+X;act.y=b.y+Y}
+    act.x=Math.min(990,Math.max(10,act.x));act.y=Math.min(H-10,Math.max(10,act.y));pl(act)});
+  const lache=e=>{
+    if(!P.delete(e.pointerId))return;if(P.size)return repart();const q=act;act=null;if(q){q.e.classList.remove('pris');if(bouge||q.z!==av.z)o.garde()}
+    if(e.type==='pointercancel')return;if(bouge){if(q)choisit(q);return}
+    const t=Date.now(),double=t-dernier<330;dernier=double?0:t;if(double&&grand()){choisit(null);return normal()}choisit(cible)};
+  bd.addEventListener('pointerup',lache);bd.addEventListener('pointercancel',lache);
+  if(o.zoom)bd.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const[x,y]=ec(e),z=Math.min(4,Math.max(1,Z.z*Math.exp(-e.deltaY*.01))),g=z/Z.z;cadre(z,x-(x-Z.x)*g,y-(y-Z.y)*g)},{passive:false});
+  for(const q of l)q.e.tabIndex=0;
+  bd.addEventListener('keydown',e=>{const q=l.find(q=>q.e===document.activeElement),d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(!q||!d)return;e.preventDefault();q.x+=d[0];q.y+=d[1];pl(q);o.garde();if(sel!==q)choisit(q)});
+  o.vue(null,false);
+  return{normal,derriere(){if(!sel)return;sel.z=Math.min(...l.map(q=>q.z))-1;pl(sel);o.garde();choisit(null)},remet(ref){for(const q of l){const v=ref.find(a=>a.cle===q.cle);if(v)Object.assign(q,{x:v.x,y:v.y,r:v.r,s:v.s,z:v.z});pl(q)}bd.classList.add('glisse');setTimeout(()=>bd.classList.remove('glisse'),500);choisit(null)}}
+}
+const bt=(t,o,c='')=>el('button',{type:'button',textContent:t,onclick:o,className:c});
+
+// ---- Look en grand
 let sig='',tour=0;
 const vide=z=>{sig='';tour++;z.replaceChildren()};
 async function monte(z,k,discret){
   const s=empreinte({...k,pose:0});if(s===sig&&z.firstChild)return;const neuf=!discret||!sig;sig=s;const t=++tour;
   const{l,photo}=await charge(k,760);if(t!==tour)return;
-  const H=HB(k),bd=el('div',{className:'collage'+(neuf&&!doux.matches?' tombe':'')}),[f]=toile(10,10);f.className='fond';bd.append(f);bd.style.aspectRatio='1000/'+H;bd.style.setProperty('--rap',1000/H);
-  const pl=q=>{const y=q.e.style;y.left=q.x/10+'%';y.top=q.y/H*100+'%';y.zIndex=q.z;y.transform=`translate(-50%,-50%) rotate(${q.r}deg) scale(${q.s})`};
-  l.sort((a,b)=>a.z-b.z).forEach((q,i)=>{const n=q.nom||q.p.nom;q.e=el('div',{className:'piece',tabIndex:0,role:'img',ariaLabel:n+'. Se déplace avec le doigt ou les flèches'});q.e.style.width=q.W/10+'%';const g=el('div',{className:'chute'},montre(q.d));g.style.animationDelay=i*.11+'s';if(q.scotch){const r=el('i',{className:'ruban'});r.style.cssText=`left:${q.scotch[0]*100}%;top:${q.scotch[1]*100}%;width:${164/q.W*100}%;rotate:${q.scotch[2]}deg`;g.append(r)}q.e.append(g);pl(q);bd.append(q.e)});
-  let large=0;new ResizeObserver(()=>{const w=Math.round(bd.clientWidth*Math.min(2,devicePixelRatio||1));if(!w||Math.abs(w-large)<3)return;large=w;f.width=w;f.height=Math.round(w*H/1000);peintFond(f,k,l,photo)}).observe(bd);
-  // Barre du bas : réglages, ou actions sur la pièce touchée
-  const barre=el('div',{className:'outils'}),bt=(t,o,c='')=>el('button',{type:'button',textContent:t,onclick:o,className:c});let sel=null;
-  const range=()=>barre.replaceChildren(...(sel?[bt('Mettre derrière',()=>{const m=Math.min(...l.map(q=>q.z));sel.z=m-1;pl(sel);garde();choisit(null)}),bt('Remettre en place',()=>{k.pose=null;const o=pose0(k);for(const q of l){const v=o.find(a=>a.cle===q.cle);if(v)Object.assign(q,{x:v.x,y:v.y,r:v.r,s:v.s,z:v.z});pl(q)}bd.classList.add('glisse');setTimeout(()=>bd.classList.remove('glisse'),500);garde(true);choisit(null)})]:[bt('Papier',()=>QG.garde.ouvreDecor(k)),bt('Ma tête',()=>QG.garde.ouvreTete())]));
-  const choisit=q=>{sel?.e.classList.remove('choisi');sel=q;q?.e.classList.add('choisi');range()};range();
-  let attente;const garde=(aucune)=>{if(!aucune)k.pose=Object.fromEntries(l.map(q=>[q.cle,{x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10,r:Math.round(q.r*10)/10,s:Math.round(q.s*1000)/1000,z:q.z}]));clearTimeout(attente);attente=setTimeout(()=>QG.garde.gardePose(k),500)};
-  const ou=e=>{const b=bd.getBoundingClientRect(),c=1000/b.width;return[(e.clientX-b.left)*c,(e.clientY-b.top)*c]};
-  const dans=([x,y],pts)=>{let r=false;for(const l of pts){let i=false;for(let a=0,b=l.length-1;a<l.length;b=a++)if(l[a][1]>y!==l[b][1]>y&&x<(l[b][0]-l[a][0])*(y-l[a][1])/(l[b][1]-l[a][1])+l[a][0])i=!i;r||=i}return r};
-  const touche=([x,y])=>[...l].sort((a,b)=>b.z-a.z||l.indexOf(b)-l.indexOf(a)).find(q=>{const a=-q.r*Math.PI/180,X=x-q.x,Y=y-q.y,u=(X*Math.cos(a)-Y*Math.sin(a))/q.s/q.W+.5,v=(X*Math.sin(a)+Y*Math.cos(a))/q.s/q.H+.5;return q.W*q.s<260?u>0&&u<1&&v>0&&v<1:dans([u,v],q.d.pts)});
-  const P=new Map();let act=null,base=null,bouge=false,z0=0;
-  const repart=()=>{const p=[...P.values()].slice(0,2);base={x:act.x,y:act.y,r:act.r,s:act.s,p:p.map(a=>[...a])}};
-  bd.addEventListener('touchstart',e=>{if(act||touche(ou(e.changedTouches[0])))e.preventDefault()},{passive:false}); // le doigt sur un papier ne fait pas défiler la page
-  bd.addEventListener('pointerdown',e=>{if(e.button)return;const p=ou(e);if(!act){const q=touche(p);if(!q)return choisit(null);act=q;bouge=false;z0=q.z;const m=Math.max(...l.filter(o=>o!==q).map(o=>o.z));if(q.z<=m)q.z=m+1;pl(q);q.e.classList.add('pris')}else if(P.size>1)return;P.set(e.pointerId,p);try{bd.setPointerCapture(e.pointerId)}catch{}repart()});
-  bd.addEventListener('pointermove',e=>{if(!act||!P.has(e.pointerId))return;P.set(e.pointerId,ou(e));const p=[...P.values()],b=base;
-    if(p.length>1&&b.p.length>1){const m=l=>[(l[0][0]+l[1][0])/2,(l[0][1]+l[1][1])/2],d=l=>Math.hypot(l[1][0]-l[0][0],l[1][1]-l[0][1]),an=l=>Math.atan2(l[1][1]-l[0][1],l[1][0]-l[0][0]),c0=m(b.p),c1=m(p),s=Math.min(2.6,Math.max(.35,b.s*d(p)/(d(b.p)||1))),a=an(p)-an(b.p),g=s/b.s,X=b.x-c0[0],Y=b.y-c0[1];act.s=s;act.r=(b.r+a*180/Math.PI+540)%360-180;act.x=c1[0]+(X*Math.cos(a)-Y*Math.sin(a))*g;act.y=c1[1]+(X*Math.sin(a)+Y*Math.cos(a))*g;bouge=true}
-    else{const X=p[0][0]-b.p[0][0],Y=p[0][1]-b.p[0][1];if(!bouge&&Math.hypot(X,Y)<9)return;bouge=true;act.x=b.x+X;act.y=b.y+Y}
-    act.x=Math.min(990,Math.max(10,act.x));act.y=Math.min(H-10,Math.max(10,act.y));pl(act)});
-  const lache=e=>{if(!P.delete(e.pointerId)||!act)return;if(P.size)return repart();const q=act;act=null;q.e.classList.remove('pris');if(bouge||q.z!==z0)garde();choisit(q)};bd.addEventListener('pointerup',lache);bd.addEventListener('pointercancel',lache);
-  bd.addEventListener('keydown',e=>{const q=l.find(q=>q.e===document.activeElement),d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(!q||!d)return;e.preventDefault();q.x+=d[0];q.y+=d[1];pl(q);garde();if(sel!==q)choisit(q)});
+  const H=HB(k),couche=el('div',{className:'couche'}),bd=el('div',{className:'collage'+(neuf&&!doux.matches?' tombe':'')},couche),[f]=toile(10,10);f.className='fond';couche.append(f);bd.style.aspectRatio='1000/'+H;bd.style.setProperty('--rap',1000/H);
+  l.sort((a,b)=>a.z-b.z).forEach((q,i)=>couche.append(pieceDom(q,H,i)));
+  let large=0,net=false;const peint=w=>{f.width=w;f.height=Math.round(w*H/1000);peintFond(f,k,l,photo)};
+  new ResizeObserver(()=>{const w=net?1700:Math.round(bd.clientWidth*Math.min(2,devicePixelRatio||1));if(!w||Math.abs(w-large)<3)return;large=w;peint(w)}).observe(bd);
+  const barre=el('div',{className:'outils'});let attente;const garde=()=>{clearTimeout(attente);attente=setTimeout(()=>QG.garde.gardePose(k),500)};
+  const m=manip(bd,couche,l,H,{zoom:true,garde(){k.pose=releve(l);garde()},
+    vue(sel,grand){barre.replaceChildren(...(sel?[bt('Mettre derrière',()=>m.derriere()),bt('Remettre en place',()=>{k.pose=null;m.remet(pose0(k));garde()})]:[...(grand?[bt('Taille normale',()=>m.normal())]:[]),bt('Papier',()=>QG.garde.ouvreDecor(k)),bt('Ma tête',()=>QG.garde.ouvreTete())]))},
+    async net(){if(net)return;net=true;large=1700;peint(1700);for(const q of l)try{const d=await decoupe(q.u,1400);reserve.delete(1400+q.u);if(!bd.isConnected)return;q.e.querySelector('canvas').replaceWith(montre(d))}catch{}}}); // photos plus fines dès qu'on zoome
   z.replaceChildren(bd,barre)
+}
+
+// ---- La une : tête, vêtements et mise en page au choix, ou automatique
+const VU=['pull','haut','robe','veste','bas'],base1=()=>Math.max(1140,HP);
+function choixUne(){
+  const u=QG.garde.une()||{},v=vedette(),auto=(v?.ids||[]).filter(i=>VU.includes(O().get(i)?.cat)),ok=(u.ids||[]).filter(i=>{const p=O().get(i);return p&&p.etat!=='vendu'}),main=!!u.ids&&(ok.length>0||!u.ids.length);
+  return{ids:main?ok:auto,tete:u.tete||undefined,pose:u.pose||null,main}
+}
+async function listeUne(c,H,pose=c.pose){
+  const l=pose0({ids:c.ids,tete:c.tete}),S=H/1290,o=[];for(const q of l)try{q.d=await decoupe(q.u,760);mesure(q,q.d);o.push(q)}catch{}
+  const cx=o.find(q=>q.tete)?.x??o[0]?.x??500;for(const q of o){q.x=500+(q.x-cx)*1.08*S;q.y=Math.min(H-60,118+q.y*S);q.W*=1.08*S;q.H*=1.08*S;q.scotch=null;const v=pose?.[q.cle];if(v){q.x=v.x;q.y=v.y*H/1500;q.r=v.r;q.s=v.s;q.z=v.z}}
+  return o.sort((a,b)=>a.z-b.z)
+}
+function fondUne(e,w,H,lien){ // tout sauf les pièces
+  const k=w/1000,h=hasard(graine('une')),[f,x]=toile(w,w*H/1000);f.className='fond';x.save();x.scale(k,k);x.fillStyle='#d65434';x.fillRect(0,0,1000,H);dechire(x,k,[[-60,H*.62],[1060,H*.54],[1060,H+60],[-60,H+60]],'#f0be46',h,['#dc9a2c',H*.6,H*1.2]);x.restore();couvre(x,1000,H,k);
+  const vis=O().pieces.filter(p=>!QG.garde.vente(p)).length,m=new Date(),nom=el('div',{className:'une'},el('span',{textContent:'Le magazine de ton placard'}),el('span',{textContent:`N° ${m.getMonth()+1} · ${m.toLocaleDateString('fr-FR',{month:'long'})}`})),T=titreP('DRESSING',BL,930);T.className='masthead';
+  const[L,y]=toile(w,w*.3);y.scale(k,k);lettres(y,k,`${vis} pièce${vis>1?'s':''}`,34,6,470,130,'n'+vis);lettres(y,k,'0 excuse',34,136,450,130,'excuse');L.className='mots';L.style.top=(H-330)/H*100+'%';
+  const top=[...new Set(pages.map(p=>p.cat).filter(Boolean))].map(c=>pages.find(p=>p.cat===c)).filter(p=>p.cat!=='vendre').sort((a,b)=>b.tot-a.tot).slice(0,2);
+  e.replaceChildren(f,nom,T,L,...top.map((q,i)=>{const b=etiq(q.n,'Les '+NOMS[q.cat].toLowerCase(),q.tot+(q.cat==='chaussures'?' paire':' pièce')+(q.tot>1?'s':''),COUL[q.cat],i?500:530,H-(i?155:285),i?2:-2,lien?ev=>{ev.stopPropagation();va(pages.indexOf(q))}:null);b.style.top=(H-(i?155:285))/H*100+'%';return b}))
+}
+let U1=null,tourU=0;
+async function ouvreUne(){U1=choixUne();$('unm').textContent='';if(!$('dun').open)$('dun').showModal();optionsUne();await apercuUne()}
+let attU;const gardeUne=()=>{clearTimeout(attU);const v={ids:U1.main?U1.ids:null,tete:U1.tete||'',pose:U1.pose||null};attU=setTimeout(()=>QG.garde.gardeUne(v).catch(e=>{$('unm').textContent=O().why(e)}),350)};
+async function apercuUne(){
+  const t=++tourU,H=base1(),l=await listeUne(U1,H);if(t!==tourU)return;await polices;const bd=el('div',{className:'page collage'}),couche=el('div',{className:'couche'}),z=$('unp');bd.style.aspectRatio='1000/'+H;bd.append(couche);z.replaceChildren(bd);
+  fondUne(couche,Math.round(bd.clientWidth*Math.min(2,devicePixelRatio||1))||600,H,false);l.forEach(q=>couche.append(pieceDom(q,H)));
+  const m=manip(bd,couche,l,H,{garde(){U1.pose=Object.fromEntries(Object.entries(releve(l)).map(([k,v])=>[k,{...v,y:Math.round(v.y*1500/H*10)/10}]));gardeUne()},vue(sel){$('unb').replaceChildren(bt('Mettre derrière',()=>m.derriere()),bt('Remettre en place',async()=>{U1.pose=null;m.remet(await listeUne(U1,H,null));gardeUne()}));$('unb').firstChild.disabled=!sel}})
+}
+function optionsUne(){
+  const R=()=>{gardeUne();optionsUne();apercuUne()},T=(nom,img,v)=>{const b=el('button',{type:'button'},img?el('img',{src:'_blob/'+encodeURIComponent(img),alt:''}):el('span',{className:'rien'}),el('span',{textContent:nom}));b.setAttribute('aria-pressed',(U1.tete||'')===v);b.onclick=()=>{U1.tete=v||undefined;R()};return b},a=QG.garde.tete();
+  $('unt').replaceChildren(T('Habituelle',a?.img,''),...QG.garde.tetes().map(t=>T(t.nom,t.img,t.id)),T('Aucune',null,'non'));
+  $('unauto').setAttribute('aria-pressed',!U1.main);$('unauto').onclick=()=>{U1.main=false;U1.pose=null;U1.ids=(vedette()?.ids||[]).filter(i=>VU.includes(O().get(i)?.cat));R()};
+  const L=O().looks.filter(k=>!k.test&&k.ids.some(i=>O().get(i)));$('unlo').hidden=!L.length;$('unl').replaceChildren(el('option',{value:'',textContent:'Choisir un look'}),...L.map(k=>el('option',{value:k.id,textContent:k.titre||'Look'})));$('unl').onchange=()=>{const k=O().looks.find(k=>k.id===$('unl').value);if(!k)return;U1.main=true;U1.pose=null;U1.ids=k.ids.filter(i=>O().get(i));R()};
+  const pos=$('unv').scrollLeft,rang=Object.keys(NOMS);$('unv').replaceChildren(...O().pieces.filter(p=>p.etat!=='vendu'&&NOMS[p.cat]).sort((a,b)=>rang.indexOf(a.cat)-rang.indexOf(b.cat)).map(p=>{const b=el('button',{type:'button'},O().pic(p),el('span',{textContent:p.nom}));b.setAttribute('aria-pressed',U1.ids.includes(p.id));b.onclick=()=>{U1.main=true;U1.ids=U1.ids.includes(p.id)?U1.ids.filter(i=>i!==p.id):[...U1.ids,p.id];$('unm').textContent=U1.ids.length>6?'Beaucoup de pièces sur la une : elles vont se cacher entre elles.':'';R()};return b}));$('unv').scrollLeft=pos
 }
 
 // ---- Magazine : une couverture, puis une rubrique par type de vêtement
@@ -166,7 +235,7 @@ function sommaire(){
 function magazine(){
   const z=$('mag');if(!z)return;const plein=O().pieces.length>0,on=plein&&!liste;$('v-dressing').classList.toggle('enmag',on);$('vuem').hidden=!plein;$('vuem').textContent=liste?'Magazine':'Liste';z.hidden=!on;if(!on)return;
   if(!z.offsetParent)return;const ec=$('ecran'),cs=getComputedStyle(ec),w=pageL(),dispo=ec.clientHeight-parseFloat(cs.paddingBottom)-(z.getBoundingClientRect().top-ec.getBoundingClientRect().top+ec.scrollTop);HP=Math.round(Math.min(1.8,Math.max(1.14,dispo/w))*1000);
-  const k=vedette(),s=JSON.stringify([HP,Math.round(w),k&&empreinte(k),O().pieces.map(p=>[p.id,p.nom,p.couleur,p.cat,p.marque,p.etat,p.dispo,p.range,p.saison,p.prixv,p.enligne?.date,p.seule,O().src(p).slice(-40)]),QG.garde.saison()]);if(s===sigM)return;sigM=s;
+  const c=choixUne(),s=JSON.stringify([HP,Math.round(w),c,empreinte(c),O().pieces.map(p=>[p.id,p.nom,p.couleur,p.cat,p.marque,p.etat,p.dispo,p.range,p.saison,p.prixv,p.enligne?.date,p.seule,O().src(p).slice(-40)]),QG.garde.saison()]);if(s===sigM)return;sigM=s;
   const f=z.firstChild,av=pages[f?idx():0]?.cle;pages=sommaire();
   const fil=el('div',{className:'fil'}),on2=el('nav',{className:'onglets',ariaLabel:'Rubriques'});
   for(const p of pages){p.e=el('article',{className:'page'});p.e.style.aspectRatio='1000/'+HP;p.e.page=p;fil.append(p.e);p.fait=false}
@@ -191,14 +260,7 @@ const titreP=(t,c,max=700)=>{const[,x]=toile(1,1);x.font='100px Mag';const s=Mat
 async function compose(p){
   const e=p.e;await polices;const w=Math.round((e.clientWidth||390)*Math.min(2,devicePixelRatio||1)),[f,x]=toile(w,w*HP/1000),k=w/1000,h=hasard(graine(p.cle)),frais=()=>p.fait&&pages.includes(p);f.className='fond';x.save();x.scale(k,k);
   if(p.type==='une'){
-    x.fillStyle='#d65434';x.fillRect(0,0,1000,HP);dechire(x,k,[[-60,HP*.62],[1060,HP*.54],[1060,HP+60],[-60,HP+60]],'#f0be46',h,['#dc9a2c',HP*.6,HP*1.2]);const vis=O().pieces.filter(p=>!QG.garde.vente(p)).length;
-    x.restore();couvre(x,1000,HP,k);
-    const m=new Date(),nom=el('div',{className:'une'},el('span',{textContent:'Le magazine de ton placard'}),el('span',{textContent:`N° ${m.getMonth()+1} · ${m.toLocaleDateString('fr-FR',{month:'long'})}`})),T=titreP('DRESSING',BL,930);T.className='masthead';e.replaceChildren(f,nom,T);
-    const v=vedette(),o=[];if(v){const l=pose0({...v,pose:null}).filter(q=>q.tete||['pull','haut','robe','veste','bas'].includes(q.p.cat)),S=HP/1290;for(const q of l)try{q.d=await decoupe(q.u,760);mesure(q,q.d);o.push(q)}catch{}if(!frais())return;
-      const cx=o.find(q=>q.tete)?.x??o[0]?.x??500;for(const q of o.sort((a,b)=>a.z-b.z)){const b=el('div',{className:'mpiece'},montre(q.d));b.style.cssText=`left:${(500+(q.x-cx)*1.08*S)/10}%;top:${(118+q.y*1.0*S)/HP*100}%;width:${q.W*1.08*S/10}%;z-index:${q.z};rotate:${q.r}deg`;e.append(b)}}
-    const[L,y]=toile(w,w*.3);y.scale(k,k);lettres(y,k,`${vis} pièce${vis>1?'s':''}`,34,6,470,130,'n'+vis);lettres(y,k,'0 excuse',34,136,450,130,'excuse');L.className='mots';L.style.top=(HP-330)/HP*100+'%';e.append(L);
-    const top=[...new Set(pages.map(p=>p.cat).filter(Boolean))].map(c=>pages.find(p=>p.cat===c)).filter(p=>p.cat!=='vendre').sort((a,b)=>b.tot-a.tot).slice(0,2);
-    top.forEach((q,i)=>e.append(etiq(q.n,'Les '+NOMS[q.cat].toLowerCase(),q.tot+(q.cat==='chaussures'?' paire':' pièce')+(q.tot>1?'s':''),COUL[q.cat],i?500:530,HP-(i?155:285),i?2:-2,()=>va(pages.indexOf(q)))));return
+    const l=await listeUne(choixUne(),HP);if(!frais())return;fondUne(e,w,HP,true);l.forEach(q=>e.append(pieceDom(q,HP)));e.append(el('button',{type:'button',className:'modif',textContent:'Modifier la une'}));e.onclick=ouvreUne;return
   }
   // Page de rubrique : papier crème ou papier de la couleur de la rubrique, une fois sur deux
   const c=COUL[p.cat],vif=p.k%2===0||['chaussures','bijou','robe'].includes(p.cat)&&p.k%2===1,base=vif?c:'#eee6d4',a2=c==='#f0be46'?'#34547a':'#f0be46';x.fillStyle=base;x.fillRect(0,0,1000,HP);
@@ -217,5 +279,5 @@ async function compose(p){
 }
 $('vuem').onclick=()=>{liste=!liste;try{localStorage.setItem('qg-dressing',liste?'liste':'magazine')}catch{}sigM='';O().redessine();QG.haut(0)};
 let dl=0;const mesureP=()=>{clearTimeout(dl);dl=setTimeout(()=>{if(!document.documentElement.classList.contains('clavier')&&!document.body.classList.contains('clavier'))magazine()},200)};addEventListener('resize',mesureP);for(const i of['prog','msg'])if($(i))new ResizeObserver(mesureP).observe($(i)); // un message au-dessus change la place disponible
-QG.papier={vignette,monte,vide,magazine,PAPIERS,apercu(k,c){peintFond(c,{...k,ids:k.ids||[],titre:''},[],null)}};
+QG.papier={ouvreUne,vignette,monte,vide,magazine,PAPIERS,apercu(k,c){peintFond(c,{...k,ids:k.ids||[],titre:''},[],null)}};
 }

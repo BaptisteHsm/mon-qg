@@ -137,7 +137,8 @@ $('dca').onclick=()=>$('dcf').click();$('dcf').onchange=async e=>{const f=e.targ
 $('dcx').onclick=()=>O().twice($('dcx'),async()=>{const k=ouv.decor;await gardeDecors({photos:decors.photos.filter(p=>p.id!==k)});O().assets.delete(k).catch(()=>{});await choisit('')});
 
 // ---- Tête. Repères en fraction de l'image : cx, cy = bas du cou, hw = demi-largeur du cou, r = largeur/hauteur ; t = taille
-const tete=()=>tetes.liste.find(t=>t.id===tetes.active);
+const tete=id=>id&&tetes.liste.find(t=>t.id===id)||tetes.liste.find(t=>t.id===tetes.active);
+let une=null;const gardeUne=v=>db.doc('reglages/une').set(v).then(()=>{une=v;O().redessine()});
 const gardeTetes=v=>db.doc('reglages/tetes').set(v).then(()=>{tetes=v});
 const essai=()=>{const c=O().cur;if(c)return c.ids;const g=x=>O().pieces.find(p=>p.cat===x&&p.photo&&O().cutout(p)&&!vente(p));return[g('pull')||g('haut')||{cat:'pull',nom:'',teinte:'#d9dccf'},g('bas')||{cat:'bas',nom:'',teinte:'#3c5878'},g('chaussures')].filter(Boolean)};
 function ouvreTete(){$('tem').textContent='';dessineTete();if(!$('dte').open)$('dte').showModal()}
@@ -215,7 +216,7 @@ $('styleb').before(el('button',{type:'button',id:'teteb',textContent:'Ma tête',
 $('dox').after(el('button',{type:'button',textContent:'Ma tête',onclick:ouvreTete}));
 function branche(d){
   db=d;const suit=(n,f)=>db.doc('reglages/'+n).onSnapshot(s=>{f(s.exists?s.data():null);O().redessine()},()=>{});
-  suit('saison',v=>{sais=v||{}});suit('tetes',v=>{if($('ded').open)return;tetes=v?.liste?structuredClone(v):{active:'',liste:[]};if($('dte').open&&!$('ter').matches(':active'))dessineTete()});suit('decors',v=>{decors=v?.photos?v:{photos:[]}})
+  suit('saison',v=>{sais=v||{}});suit('tetes',v=>{if($('ded').open)return;tetes=v?.liste?structuredClone(v):{active:'',liste:[]};if($('dte').open&&!$('ter').matches(':active'))dessineTete()});suit('une',v=>{une=v||null});suit('decors',v=>{decors=v?.photos?v:{photos:[]}})
 }
-QG.garde={hors,vente,marque,barre,apres,fiche,lit,ventes,etiquette,article,aEffacer,remplace,pret,temps,meteoTexte,branche,lieu,tete,ouvreTete,ouvreDecor,gardePose,photosDecor:()=>decors.photos,saison:()=>[active(),sais.lieu],euros,prix,pousse,ic};
+QG.garde={hors,vente,marque,barre,apres,fiche,lit,ventes,etiquette,article,aEffacer,remplace,pret,temps,meteoTexte,branche,lieu,tete,tetes:()=>tetes.liste,une:()=>une,gardeUne,ouvreTete,ouvreDecor,gardePose,photosDecor:()=>decors.photos,saison:()=>[active(),sais.lieu],euros,prix,pousse,ic};
 }

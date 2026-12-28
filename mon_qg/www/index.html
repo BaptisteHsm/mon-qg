@@ -230,6 +230,13 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <dialog id="dba" aria-labelledby="bat"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fba">
   <h2 id="bat">Baisser le prix</h2><p id="bap" class="soft"></p><label>Nouveau prix (€)<input id="bai" inputmode="decimal" maxlength="9" required></label><p id="bam" role="alert"></p><div class="row"><button class="main">Enregistrer</button></div>
 </form></dialog>
+<dialog id="dun" aria-labelledby="unh"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="unh">La une</h2><p class="soft">Déplace les pièces au doigt. Deux doigts pour la taille et la rotation.</p>
+  <div id="unp"></div><div class="outils" id="unb"></div><p id="unm" role="status" class="soft"></p>
+  <h3>La tête</h3><div id="unt"></div>
+  <h3>Les vêtements</h3><div class="row"><button type="button" id="unauto">Automatique : mon dernier look</button></div>
+  <label id="unlo">Reprendre un look<select id="unl"></select></label><div id="unv"></div>
+</form></dialog>
 <dialog id="dpar" aria-labelledby="part"><button type="button" class="croix" aria-label="Fermer">×</button><form>
   <h2 id="part">Partager des proches</h2>
   <label id="parq">Avec<select id="pars"></select></label>

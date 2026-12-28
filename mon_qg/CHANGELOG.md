@@ -1,5 +1,12 @@
 # Historique
 
+## 1.9.0
+
+- La une du magazine se compose : tête, vêtements ou look gardé, pièces déplacées au doigt. « Automatique » reprend le dernier look porté.
+- Pincer un look l'agrandit, jusqu'à 4 fois. Un doigt pour se promener, double toucher pour revenir. Pour changer la taille d'une seule pièce, la toucher d'abord.
+- Détourage : un vêtement trop long passe en dernier, sans bloquer les autres.
+- Croix de fermeture bien centrées.
+
 ## 1.8.1
 
 - Le détourage des photos se fait sur Home Assistant : le téléphone n'a plus rien à télécharger. Il prend le relais seulement si la mémoire manque.

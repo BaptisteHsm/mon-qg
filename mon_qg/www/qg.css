@@ -264,3 +264,11 @@ h1,h2{text-wrap:balance}@media(max-width:640px){#title{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.tombe .chute{animation:none}}
 #v-dressing>.sp button{font-size:15px;padding-inline:9px}#v-dressing>.sp #plusv{padding-inline:15px}#v-dressing>.sp h2{font-size:20px}.rappel .row{flex-wrap:nowrap}.rappel button{padding-inline:11px;white-space:nowrap;font-size:14px}.rappel .lien{padding-inline:8px}
 .cards .pics,#tenue .pics{display:block;height:auto;width:100%}.cards{align-items:start}
+#shut,.croix{gap:0;display:flex;align-items:center;justify-content:center}
+
+/* Zoom d'un look, et la une au choix */
+.couche{position:absolute;inset:0;transform-origin:0 0}.revient{transition:transform .35s var(--calme)}.zoome{touch-action:none}
+.page>.piece{pointer-events:none}.page[data-une],.modif{cursor:pointer}.modif{position:absolute;z-index:10;left:3.6%;top:31cqw;min-height:34px;padding:4px 12px;font-size:13px;background:#1a1818c4;color:#f7f3ea;border-radius:99px}.modif::before{content:"";position:absolute;inset:-6px}
+#dun{width:min(520px,calc(100vw - 20px))}@media(max-width:640px){#dun{width:100vw}}#unp{display:grid;justify-items:center}#unp .page{flex:none;width:min(100%,290px);touch-action:pan-y}#unp .etiq{cursor:default;pointer-events:none}#unb{flex-wrap:wrap}#unb button:disabled{opacity:.4}
+#unt,#unv{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}:is(#unt,#unv)::-webkit-scrollbar{display:none}:is(#unt,#unv) button{flex:none;width:92px;display:grid;gap:6px;justify-items:center;align-content:start;padding:8px;background:var(--fill);border-radius:16px;font-size:13px}:is(#unt,#unv) :is(img,.rien){width:74px;height:84px;object-fit:contain;display:block}:is(#unt,#unv) button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(#unt,#unv) [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}#unauto[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}#unm:empty{display:none}
+dialog #unp h2{padding-right:0;min-height:0;display:block}#unp .etiq strong{font-size:3.4cqw}#unp .etiq small{font-size:2.9cqw}

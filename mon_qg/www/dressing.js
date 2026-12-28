@@ -230,7 +230,7 @@ const loadModel=()=>model??=(async()=>{
 const cv=(a,b)=>{const c=el('canvas',{width:a,height:b});return[c,c.getContext('2d',{willReadFrequently:true})]};
 // Renvoie la photo et son masque (même taille), ou null si rien de net n'est trouvé
 // Réseau du téléphone : deux nouveaux essais avant d'abandonner
-const insiste=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i==2||['not_granted','rate_limited','invalid_argument'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,1200*(i+1)))}};
+const insiste=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i==2||['not_granted','rate_limited','invalid_argument','memoire'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,1200*(i+1)))}};
 // Le calcul se fait sur Home Assistant. Le téléphone ne le fait lui-même que si le serveur ne peut pas
 async function silhouette(px,S){
   const N=S*S;let refus=null;
@@ -363,11 +363,13 @@ async function decoupe(b,p,strict){
 }
 async function cutAll(){
   if(cutting||busy||!db||!assets)return;cutting=true;
+  // Un vêtement interrompu ou trop long passe en dernier la fois suivante
+  const lents=(()=>{try{return JSON.parse(localStorage.getItem('qg-lents'))||{}}catch{return{}}})(),marque=(i,v)=>{if(v)lents[i]=v;else delete lents[i];try{localStorage.setItem('qg-lents',JSON.stringify(lents))}catch{}},limite=f=>{let t;return Promise.race([f,new Promise((_,ko)=>{t=setTimeout(()=>ko(Error('trop long, je le reprendrai en dernier')),QG.delai||150000)})]).finally(()=>clearTimeout(t))};
   const aFaire=p=>p.photo&&p.coupe==null&&!failed.has(p.photo),durs=[]; // un échec n'arrête plus les suivants
-  try{for(let p;!busy&&durs.length<5&&(p=pieces.find(aFaire));)try{
-    failed.add(p.photo);$('prog').textContent='Je détoure : '+p.nom+'…';
-    const c=await decoupe(await getBlob(p.photo),p),id=c?(await envoie(c.blob)).id:'';
-    if(get(p.id)?.photo==p.photo)await db.doc('pieces/'+p.id).update({coupe:id,boite:c?.boite||null,mes:c?.mes||null});else if(id)await assets.delete(id);frais(p.id,{coupe:id,boite:c?.boite||null},'photo',p.photo)
+  try{for(let p;!busy&&durs.length<5&&(p=pieces.filter(aFaire).sort((a,b)=>(lents[a.photo]||0)-(lents[b.photo]||0))[0]);)try{
+    failed.add(p.photo);$('prog').textContent='Je détoure : '+p.nom+'…';marque(p.photo,(lents[p.photo]||0)+1);
+    const c=await limite(getBlob(p.photo).then(b=>decoupe(b,p))),id=c?(await envoie(c.blob)).id:'';
+    if(get(p.id)?.photo==p.photo)await db.doc('pieces/'+p.id).update({coupe:id,boite:c?.boite||null,mes:c?.mes||null});else if(id)await assets.delete(id);frais(p.id,{coupe:id,boite:c?.boite||null},'photo',p.photo);marque(p.photo,0)
   }catch(e){durs.push([p.nom,e])}
   // Vêtements ajoutés avant la charte : on enlève le mannequin s'il y en a un, puis on mesure
   const vieux=p=>p.photo&&p.coupe&&!p.fond&&QG.coupe.habit(p)&&p.mes?.v!=3&&!failed.has('m'+p.coupe);
