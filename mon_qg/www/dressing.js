@@ -231,13 +231,20 @@ const cv=(a,b)=>{const c=el('canvas',{width:a,height:b});return[c,c.getContext('
 // Renvoie la photo et son masque (même taille), ou null si rien de net n'est trouvé
 // Réseau du téléphone : deux nouveaux essais avant d'abandonner
 const insiste=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i==2||['not_granted','rate_limited','invalid_argument'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,1200*(i+1)))}};
+// Le calcul se fait sur Home Assistant. Le téléphone ne le fait lui-même que si le serveur ne peut pas
+async function silhouette(px,S){
+  const N=S*S;let refus=null;
+  if(QG.silhouette)try{const b=new Uint8Array(N*3);for(let i=0;i<N;i++)for(let k=0;k<3;k++)b[i*3+k]=px[i*4+k];const m=await insiste(()=>QG.silhouette(b));if(m.length===N)return m;refus=Error('réponse incomplète')}catch(e){refus=e}
+  try{
+    const net=await loadModel(),t=new Float32Array(3*N),M=[.485,.456,.406],D=[.229,.224,.225];let top=1;for(let i=0;i<N;i++)for(let k=0;k<3;k++)top=Math.max(top,px[i*4+k]);
+    for(let i=0;i<N;i++)for(let k=0;k<3;k++)t[k*N+i]=(px[i*4+k]/top-M[k])/D[k];
+    return(await net.run({[net.inputNames[0]]:new ort.Tensor('float32',t,[1,3,S,S])}))[net.outputNames[0]].data
+  }catch(e){throw refus||e}
+}
 async function mask(blob,cat){
-  const S=320,N=S*S,net=await loadModel(),im=await createImageBitmap(blob),w=im.width,h=im.height;
+  const S=320,N=S*S,im=await createImageBitmap(blob).catch(()=>{throw Error('photo illisible, remplace-la dans la fiche')}),w=im.width,h=im.height;
   const [sc,sx]=cv(S,S);sx.imageSmoothingQuality='high';sx.drawImage(im,0,0,S,S);
-  const d=sx.getImageData(0,0,S,S),t=new Float32Array(3*N),M=[.485,.456,.406],D=[.229,.224,.225];
-  let top=1;for(let i=0;i<N;i++)for(let k=0;k<3;k++)top=Math.max(top,d.data[i*4+k]);
-  for(let i=0;i<N;i++)for(let k=0;k<3;k++)t[k*N+i]=(d.data[i*4+k]/top-M[k])/D[k];
-  const m0=(await net.run({[net.inputNames[0]]:new ort.Tensor('float32',t,[1,3,S,S])}))[net.outputNames[0]].data;
+  const d=sx.getImageData(0,0,S,S),m0=await silhouette(d.data,S);
   let lo=1,hi=0;for(let i=0;i<N;i++){lo=Math.min(lo,m0[i]);hi=Math.max(hi,m0[i])}
   if(hi-lo<.3)return null;
   const m=cat=='bas'?m0:claires(d.data,m0,lo,hi,S,cat);
@@ -352,15 +359,16 @@ let bilanPhotos='';
 async function decoupe(b,p,strict){
   const m=await mask(b,p.cat);if(!m)return null;let porte=false,rate=false;
   if(QG.coupe.habit(p)&&QG.vetement)try{const v=await QG.coupe.isole(m,p.cat);if(v?.mc){m.mc=v.mc;porte=true}}catch(e){if(strict)throw e;rate=true}
-  const c=await compose(m);if(!c)return null;return{...c,porte,mes:QG.coupe.habit(p)&&!rate?await QG.coupe.mesure(c.blob,p.cat):null}
+  const c=await compose(m);m.im.close?.();if(!c)return null;return{...c,porte,mes:QG.coupe.habit(p)&&!rate?await QG.coupe.mesure(c.blob,p.cat):null}
 }
 async function cutAll(){
   if(cutting||busy||!db||!assets)return;cutting=true;
-  try{for(let p;!busy&&(p=pieces.find(p=>p.photo&&p.coupe==null&&!failed.has(p.photo)));){
-    failed.add(p.photo);$('prog').textContent='Je détoure : '+p.nom+'… (un peu plus long la première fois)';
+  const aFaire=p=>p.photo&&p.coupe==null&&!failed.has(p.photo),durs=[]; // un échec n'arrête plus les suivants
+  try{for(let p;!busy&&durs.length<5&&(p=pieces.find(aFaire));)try{
+    failed.add(p.photo);$('prog').textContent='Je détoure : '+p.nom+'…';
     const c=await decoupe(await getBlob(p.photo),p),id=c?(await envoie(c.blob)).id:'';
     if(get(p.id)?.photo==p.photo)await db.doc('pieces/'+p.id).update({coupe:id,boite:c?.boite||null,mes:c?.mes||null});else if(id)await assets.delete(id);frais(p.id,{coupe:id,boite:c?.boite||null},'photo',p.photo)
-  }
+  }catch(e){durs.push([p.nom,e])}
   // Vêtements ajoutés avant la charte : on enlève le mannequin s'il y en a un, puis on mesure
   const vieux=p=>p.photo&&p.coupe&&!p.fond&&QG.coupe.habit(p)&&p.mes?.v!=3&&!failed.has('m'+p.coupe);
   const rates=[];const attend=()=>pieces.some(p=>p.photo&&p.coupe==null&&!failed.has(p.photo));
@@ -372,12 +380,13 @@ async function cutAll(){
     const id=(await envoie(c.blob)).id;await db.doc('pieces/'+p.id).update({coupe:id,boite:c.boite,mes:c.mes});frais(p.id,{coupe:id,boite:c.boite,mes:c.mes},'photo',p.photo);setTimeout(()=>assets.delete(old).catch(()=>{}),4000)
   }
   if(rates.length){const[n,e]=rates.at(-1);bilanPhotos=(e?.code==='memoire'?`Photos en pause : ${e.message}.`:`${rates.length>1?rates.length+' vêtements n\'ont pas pu être découpés':'« '+n+' » n\'a pas pu être découpé'} (${e?.message||'connexion coupée'}).`)+' Les anciennes images restent. Je réessaie à la prochaine ouverture.'}else bilanPhotos='';
+  if(durs.length){const e=durs.at(-1)[1];bilanPhotos=`Pas encore détouré : ${durs.map(d=>d[0]).join(', ')}. Raison : ${String(e?.message||e?.code||'connexion coupée').replace(/\.+$/,'')}. `+bilanPhotos}
   for(let p;!busy&&(p=pieces.find(p=>p.dos&&p.dosc==null&&!failed.has(p.dos)));){
     failed.add(p.dos);$('prog').textContent='Je détoure le dos : '+p.nom+'…';
     const m=await mask(await getBlob(p.dos),p.cat),c=m&&await compose(m),id=c?(await envoie(c.blob)).id:'';
     if(get(p.id)?.dos==p.dos)await db.doc('pieces/'+p.id).update({dosc:id});else if(id)await assets.delete(id);frais(p.id,{dosc:id},'dos',p.dos)
-  }}catch(e){say('Je n\'ai pas pu finir de préparer tes vêtements. Je reprends à la prochaine ouverture.')}
-  cutting=false;if(!busy){$('prog').textContent=bilanPhotos;if(pieces.some(p=>p.photo&&p.coupe==null&&!failed.has(p.photo)))cutAll()}
+  }}catch(e){bilanPhotos=`Je n'ai pas pu finir de préparer tes vêtements (${e?.message||e?.code||'connexion coupée'}). `}
+  cutting=false;if(!busy){$('prog').textContent=bilanPhotos;if(bilanPhotos)$('prog').append(' ',el('button',{type:'button',className:'lien',textContent:'Réessayer',onclick:()=>{failed.clear();bilanPhotos='';cutAll()}}));if(durs.length<5&&pieces.some(p=>p.photo&&p.coupe==null&&!failed.has(p.photo)))cutAll()}
 }
 const propre=t=>String(t||'').replace(/[\s"<>{}]+/g,' ').trim().slice(0,40);
 async function tag(vues,url,marque,coul){

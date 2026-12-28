@@ -1,5 +1,11 @@
 # Historique
 
+## 1.8.1
+
+- Le détourage des photos se fait sur Home Assistant : le téléphone n'a plus rien à télécharger. Il prend le relais seulement si la mémoire manque.
+- Une photo qui échoue n'empêche plus les suivantes de passer.
+- Le message donne les vêtements concernés, la raison, et un bouton Réessayer.
+
 ## 1.8.0
 
 - Dressing en magazine : une couverture, une rubrique par type de vêtement, des onglets de couleur. Les vêtements au sale, prêtés ou rangés ont leur tampon. La grille reste disponible avec le bouton Liste.

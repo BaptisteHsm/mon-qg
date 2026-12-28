@@ -19,5 +19,7 @@ jobs:
           sleep 5 && docker logs qg
           curl -fsS http://localhost:8099/qg.css -o /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8099/api/etat)" = 401
+          head -c 307200 /dev/urandom > /tmp/s.raw
+          test "$(docker exec -i qg node --expose-gc silhouette.mjs www/detourage < /tmp/s.raw | wc -c)" = 409600
           head -c 1769472 /dev/zero > /tmp/x.raw
           test "$(docker exec -i qg node --expose-gc vetement.mjs modele/vetements.onnx 512 < /tmp/x.raw | wc -c)" = 589824

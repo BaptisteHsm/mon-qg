@@ -276,16 +276,21 @@ setInterval(() => { const n = Date.now(); for (const [id, t] of taches) if (t.et
 // ---------- Vêtements : un calcul à la fois, dans un processus à part
 const MODELE_V = process.env.QG_VETEMENTS || path.join(ICI, 'modele', 'vetements.onnx');
 let tour = Promise.resolve();
-function vetement(px) {
-  if (px.length !== 768 * 768 * 3) throw new Refus(400, 'invalid_argument', 'image invalide');
+const SILUETA = process.env.QG_SILUETA || path.join(WWW, 'detourage');
+const CALCULS = {
+  vetement: {cote: 768, rend: 768 * 768, args: mo => [path.join(ICI, 'vetement.mjs'), MODELE_V, String(mo > 2100 ? 768 : 512)]},
+  silhouette: {cote: 320, rend: 320 * 320 * 4, args: () => [path.join(ICI, 'silhouette.mjs'), SILUETA]},
+};
+function calcul(nom, px) {
+  const K = CALCULS[nom]; if (px.length !== K.cote * K.cote * 3) throw new Refus(400, 'invalid_argument', 'image invalide');
   // La taille du calcul suit la mémoire libre : 1,5 Go en 768, 0,9 Go en 512. En dernier recours, le système arrête ce calcul avant Home Assistant
   const libre = () => Math.round((+/MemAvailable:\s+(\d+)/.exec((() => { try { return fs.readFileSync('/proc/meminfo', 'utf8'); } catch { return ''; } })())?.[1] || 9e6) / 1024);
   const fait = tour.then(() => new Promise((ok, ko) => {
-    const mo = +process.env.QG_MO || libre(), C = mo > 2100 ? 768 : 512;
-    if (mo < 600) { log('Tri des vêtements remis à plus tard : mémoire libre', mo, 'Mo'); return ko(new Refus(503, 'memoire', `il reste ${mo} Mo de mémoire libre sur Home Assistant, il en faut au moins 600`)); }
-    const l = [], p = spawn('nice', ['-n', '15', process.execPath, '--expose-gc', path.join(ICI, 'vetement.mjs'), MODELE_V, String(C)], {stdio: ['pipe', 'pipe', 'pipe'], env: {PATH: process.env.PATH, HOME: '/tmp'}}), t = setTimeout(() => p.kill('SIGKILL'), 120000); let err = '';
+    const mo = +process.env.QG_MO || libre();
+    if (mo < 600) { log('Préparation des photos remise à plus tard (' + nom + ') : mémoire libre', mo, 'Mo'); return ko(new Refus(503, 'memoire', `il reste ${mo} Mo de mémoire libre sur Home Assistant, il en faut au moins 600`)); }
+    const l = [], p = spawn('nice', ['-n', '15', process.execPath, '--expose-gc', ...K.args(mo)], {stdio: ['pipe', 'pipe', 'pipe'], env: {PATH: process.env.PATH, HOME: '/tmp'}}), t = setTimeout(() => p.kill('SIGKILL'), 120000); let err = '';
     p.stdout.on('data', d => l.push(d)); p.stderr.on('data', d => { err = (err + d).slice(-500); }); p.stdin.on('error', () => {});
-    p.on('error', ko); p.on('close', (c, sig) => { clearTimeout(t); const b = Buffer.concat(l); if (c === 0 && b.length === 768 * 768) ok(b); else { const tue = sig === 'SIGKILL' || c === 137; log('Tri des vêtements : échec', c ?? sig, 'mémoire libre au départ', mo, 'Mo', err); ko(tue ? new Refus(503, 'memoire', 'la mémoire de Home Assistant a manqué pendant le calcul') : new Refus(500, 'unavailable', "le calcul de découpe s'est arrêté")); } });
+    p.on('error', ko); p.on('close', (c, sig) => { clearTimeout(t); const b = Buffer.concat(l); if (c === 0 && b.length === K.rend) ok(b); else { const tue = sig === 'SIGKILL' || c === 137; log('Préparation des photos : échec (' + nom + ')', c ?? sig, 'mémoire libre au départ', mo, 'Mo', err); ko(tue ? new Refus(503, 'memoire', 'la mémoire de Home Assistant a manqué pendant le calcul') : new Refus(500, 'unavailable', "le calcul de découpe s'est arrêté")); } });
     p.stdin.end(px);
   }));
   tour = fait.catch(() => {}); return fait;
@@ -354,7 +359,7 @@ async function route(q, s) {
   if (p === '/api/db') { if (m === 'POST') modifie(c, await lisJson(q, 2e6)); return rend(s, 200, depuis(c, +(u.searchParams.get('rev') || 0))); }
   if (p === '/api/personnes') return rend(s, 200, Object.entries(gens).filter(([id]) => id !== c.id).map(([id, nom]) => ({id, nom})));
   if (p === '/api/partage' && m === 'POST') { partage(c, await lisJson(q, 1e5)); return rend(s, 200, depuis(c, +(u.searchParams.get('rev') || 0))); }
-  if (p === '/api/vetement' && m === 'POST') { const b = await vetement(await corps(q, 2e6)); s.writeHead(200, {'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store'}); return s.end(b); }
+  if ((p === '/api/vetement' || p === '/api/silhouette') && m === 'POST') { const b = await calcul(p.slice(5), await corps(q, 2e6)); s.writeHead(200, {'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store'}); return s.end(b); }
   if (p === '/api/meteo') return rend(s, 200, await meteo());
   if (p === '/api/calendriers') { const l = await maison('/calendars'); return rend(s, 200, (Array.isArray(l) ? l : []).map(x => ({id: x.entity_id, nom: x.name || x.entity_id}))); }
   if (p.startsWith('/api/calendriers/')) return rend(s, 200, await evenements(p.slice(17)));
