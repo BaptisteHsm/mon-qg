@@ -165,7 +165,7 @@ function sommaire(){
 }
 function magazine(){
   const z=$('mag');if(!z)return;const plein=O().pieces.length>0,on=plein&&!liste;$('v-dressing').classList.toggle('enmag',on);$('vuem').hidden=!plein;$('vuem').textContent=liste?'Magazine':'Liste';z.hidden=!on;if(!on)return;
-  if(!z.offsetParent)return;const ec=$('ecran'),cs=getComputedStyle(ec),w=pageL(),dispo=ec.clientHeight-parseFloat(cs.paddingBottom)-(z.getBoundingClientRect().top-ec.getBoundingClientRect().top+ec.scrollTop);HP=Math.round(Math.min(1.8,Math.max(1.3,dispo/w))*1000);
+  if(!z.offsetParent)return;const ec=$('ecran'),cs=getComputedStyle(ec),w=pageL(),dispo=ec.clientHeight-parseFloat(cs.paddingBottom)-(z.getBoundingClientRect().top-ec.getBoundingClientRect().top+ec.scrollTop);HP=Math.round(Math.min(1.8,Math.max(1.14,dispo/w))*1000);
   const k=vedette(),s=JSON.stringify([HP,Math.round(w),k&&empreinte(k),O().pieces.map(p=>[p.id,p.nom,p.couleur,p.cat,p.marque,p.etat,p.dispo,p.range,p.saison,p.prixv,p.enligne?.date,p.seule,O().src(p).slice(-40)]),QG.garde.saison()]);if(s===sigM)return;sigM=s;
   const f=z.firstChild,av=pages[f?idx():0]?.cle;pages=sommaire();
   const fil=el('div',{className:'fil'}),on2=el('nav',{className:'onglets',ariaLabel:'Rubriques'});
