@@ -48,18 +48,16 @@ function apres(p,avant){
 
 // ---- Fiche : état, vente, collection, col
 const jourFr=s=>s?new Date(s+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
-const etatVu=()=>{const e=$('pd').value;$('pvd').hidden=e!=='vendre';$('pvu').hidden=e!=='vendu';if(e==='vendu'){if(!$('pvp').value)$('pvp').value=$('pvs').value;if(!$('pvj').value)$('pvj').value=O().jour(Date.now())}$('pli0').hidden=!$('psa').value};
+const etatVu=()=>{const e=$('pd').value;$('pvd').hidden=e!=='vendre';$('ppr').hidden=e!=='pret';$('pvu').hidden=e!=='vendu';if(e==='vendu'){if(!$('pvp').value)$('pvp').value=$('pvs').value;if(!$('pvj').value)$('pvj').value=O().jour(Date.now())}$('pli0').hidden=!$('psa').value};
 $('pd').onchange=$('psa').onchange=()=>{etatVu();if($('psa').value&&!$('pli').value)$('pli').value=sais.lieu||DEF};
-const colVu=()=>{$('pcy0').hidden=!$('pco').value};
 function fiche(p){
-  lieux();$('pd').value=vente(p)?p.etat:p.dispo===false?'0':'1';const fr=n=>n==null?'':String(n).replace('.',',');$('pvs').value=fr(p.prixv);$('pvp').value=fr(p.vendu?.prix);$('pvj').value=p.vendu?.date||'';
+  lieux();$('pd').value=vente(p)||p.etat==='pret'?p.etat:p.dispo===false?'0':'1';const fr=n=>n==null?'':String(n).replace('.',',');$('pvs').value=fr(p.prixv);$('pvp').value=fr(p.vendu?.prix);$('pvj').value=p.vendu?.date||'';
   $('psa').value=NOM[p.saison]?p.saison:'';$('pli').value=p.lieu||'';$('ploc').textContent=marque(p)?'En ce moment : '+minuscule(marque(p))+'.':'';
-  $('pco').value=p.col||'';$('pcy').value=Math.round((p.coly??col(p).y)*100);$('pcol').hidden=!['haut','pull','veste','robe'].includes(p.cat);colVu();etatVu();galerie(p)
+  $('pret').value=p.pret||'';etatVu();QG.vente?.fiche(p);galerie(p)
 }
-$('pco').onchange=()=>{const p=O().edit;$('pcy').value=Math.round(col({...p,col:$('pco').value,coly:undefined}).y*100);colVu()};
-const lit=()=>{const e=$('pd').value,v={etat:['vendre','vendu'].includes(e)?e:'',prixv:prix($('pvs').value),vendu:e==='vendu'?{prix:prix($('pvp').value),date:$('pvj').value||O().jour(Date.now())}:null,saison:$('psa').value,lieu:$('psa').value?$('pli').value.trim()||DEF:'',col:$('pco').value,coly:$('pco').value?+$('pcy').value/100:null};if(!v.saison)v.range=false;return v};
+const lit=()=>{const e=$('pd').value,v={etat:['vendre','vendu','pret'].includes(e)?e:'',prixv:prix($('pvs').value),vendu:e==='vendu'?{prix:prix($('pvp').value),date:$('pvj').value||O().jour(Date.now())}:null,saison:$('psa').value,lieu:$('psa').value?$('pli').value.trim()||DEF:'',pret:e==='pret'?$('pret').value.trim():''};if(!v.saison)v.range=false;return v};
 const ventes=()=>{const l=O().pieces.filter(p=>p.etat==='vendu'),s=l=>l.reduce((t,p)=>t+(p.vendu?.prix||0),0),an=String(new Date().getFullYear()),c=l.filter(p=>p.vendu?.date?.startsWith(an));return`${l.length} vente${l.length>1?'s':''}, ${euros(s(l))} au total`+(c.length&&c.length<l.length?`, dont ${euros(s(c))} en ${an}`:'')+'.'};
-const etiquette=p=>p.etat==='vendre'?(p.prixv!=null?euros(p.prixv):'Prix à fixer'):p.etat==='vendu'?[p.vendu?.prix!=null&&euros(p.vendu.prix),jourFr(p.vendu?.date)].filter(Boolean).join(', '):'';
+const etiquette=p=>p.etat==='vendre'?(p.enligne?'En ligne, ':'')+(p.prixv!=null?euros(p.prixv):'prix à fixer'):p.etat==='vendu'?[p.vendu?.prix!=null&&euros(p.vendu.prix),jourFr(p.vendu?.date)].filter(Boolean).join(', '):'';
 
 // ---- Photos d'un article : toutes gardées, une principale
 const vuesDe=p=>Array.isArray(p.vues)?p.vues:[];
@@ -100,7 +98,7 @@ $('pgf').onchange=e=>{const f=[...e.target.files].slice(0,10);e.target.value='';
 $('pvl').onclick=()=>occupeG('Je lis la page de la boutique…',async p=>{
   const deja=[await pixels(await O().getBlob(p.photo))],{a,l}=await photos(p.lien,deja);if(!l.length)return"Pas d'autre photo sur cette page.";
   const g=O().sample?(await trie(l,a.nom)).l:l,v={vues:range(p)};for(const b of g)v.vues.push({id:(await O().envoie(b)).id});await pousse(p.id,v);Object.assign(p,v);return`${g.length} photo${g.length>1?'s':''} ajoutée${g.length>1?'s':''}.`});
-const aEffacer=p=>vuesDe(p).flatMap(x=>[x.id,x.coupe]).filter(Boolean),remplace=(p,vieux,neuf)=>vuesDe(p).length?{vues:p.vues.map(x=>x.id===vieux?{id:neuf}:x)}:{};
+const aEffacer=p=>[...vuesDe(p).flatMap(x=>[x.id,x.coupe]),...(p.pvente||[]).map(x=>x.id)].filter(Boolean),remplace=(p,vieux,neuf)=>vuesDe(p).length?{vues:p.vues.map(x=>x.id===vieux?{id:neuf}:x)}:{};
 
 // ---- Style, lieu et température
 const IC={'Tous les jours':'M8.500 4 4 6.500 5.500 11 8 10v10h8V10l2.500 1L20 6.500 15.500 4a3.600 3.600 0 0 1-7 0Z','Travail':'M4 8h16v11H4zM9 8V5h6v3M4 13h16','Sortie':'M5 5h14l-7 8zM12 13v7M8 20h8M8.500 9h7','Classe':'M3 8l9 4-9 4zM21 8l-9 4 9 4zM10.500 10.500h3v3h-3z','Sport':'M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10',
@@ -122,54 +120,24 @@ function pret(){
 const temps=v=>{if(MILIEU[v]!=null)poseTemps(meteo&&motDe(meteo.degre)===v?meteo.degre:MILIEU[v],true)};
 const meteoTexte=()=>`, environ ${$('tdeg').value} °C`+(!main&&/rain|pour|snow|hail|lightning/.test(meteo?.ciel||'')?`, et en ce moment : ${CIEL[meteo.ciel]}. Tiens-en compte pour les chaussures et la veste`:'');
 
-// ---- Décors : dessins de 600 x 1000, sol à partir de 800
-const R=(x,y,w,h,c,s='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"${s}/>`,C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-const sol=(c,l)=>R(0,800,600,200,c)+R(0,800,600,9,l);
-const arbre=(x,y,k,a,b)=>R(x-5*k,y-150*k,10*k,150*k,'#6b4a36')+C(x,y-190*k,72*k,a)+C(x+38*k,y-140*k,48*k,b);
-const SCENES={
- rue:['Rue',()=>'<linearGradient id="sa" x2="0" y2="1"><stop stop-color="#f3c9a0"/><stop offset="1" stop-color="#f7e6d2"/></linearGradient>'+R(0,0,600,1000,'url(#sa)')+[[-20,240,170,'#d9a988'],[150,330,130,'#e3bd9d'],[280,280,150,'#cf9c80'],[430,200,190,'#dcae8c']].map(([x,y,w,c],n)=>R(x,y,w,600,c)+Array.from({length:Math.floor((w-24)/46)*7},(_,k)=>{const m=Math.floor((w-24)/46);return R(x+18+k%m*46,y+34+Math.floor(k/m)*78,26,46,['#fff3da','#8fa3ad','#a9bac1'][(k*5+n*3+(k>>2))%3])}).join('')).join('')+sol('#b7a99c','#9c8d80')+R(58,430,7,380,'#4b4a4c')+C(61,420,20,'#fff0cf')+arbre(510,806,1,'#6f8f63','#809f70')],
- bureau:['Bureau',()=>R(0,0,600,1000,'#d5dde0')+R(40,230,520,370,'#eef6f8')+R(40,230,520,370,'#b9d4de',' opacity=".7"')+[90,170,260,350,430,500].map((x,i)=>R(x,600-[150,230,120,260,180,210][i],58,[150,230,120,260,180,210][i],i%2?'#9db7c3':'#8ca9b7')).join('')+[210,384].map(x=>R(x,230,7,370,'#fff')).join('')+R(40,408,520,6,'#fff')+sol('#a98f78','#8d7560')+R(-20,650,190,14,'#7b5a44')+R(0,664,10,146,'#5f4636')+R(148,664,10,146,'#5f4636')+R(38,574,92,62,'#27343b')+R(78,636,12,14,'#27343b')+R(500,740,60,70,'#e9e2d8')+[[-34,-60],[0,-86],[34,-58],[-16,-74],[18,-72]].map(([a,b])=>`<path d="M530 742Q${530+a*.3} ${742+b*.8} ${530+a*1.5} ${742+b*1.6}" stroke="#5c8465" stroke-width="13" stroke-linecap="round" fill="none"/>`).join('')],
- resto:['Restaurant',()=>'<radialGradient id="sb"><stop stop-color="#ffd99a"/><stop offset="1" stop-color="#ffd99a" stop-opacity="0"/></radialGradient>'+R(0,0,600,1000,'#5a3844')+sol('#7d5240','#3a222c')+R(30,320,180,290,'#2b4152')+R(116,320,8,290,'#7a5058')+R(30,462,180,8,'#7a5058')+[430,550].map((y,n)=>R(390,y,190,12,'#9a6a50')+[['#6f8f63',62],['#b4564a',74],['#d9a25c',58],['#4f6f83',70],['#d8c3a0',64]].map(([c,h],i)=>R(404+i*34,y-h+n*4,16,h-n*4,c,' rx="5"')).join('')).join('')+[[120,250],[300,200],[480,260]].map(([x,y])=>R(x-1,0,3,y,'#2b1822')+C(x,y+16,105,'url(#sb)').replace('/>',' opacity=".5"/>')+C(x,y+16,17,'#ffe7bd')).join('')],
- nature:['Nature',()=>'<linearGradient id="sc" x2="0" y2="1"><stop stop-color="#a9d3e6"/><stop offset="1" stop-color="#e9f3ea"/></linearGradient>'+R(0,0,600,1000,'url(#sc)')+C(470,330,44,'#fff3c4')+'<path d="M0 620 130 440 250 600 380 410 600 640V820H0Z" fill="#8fb0b3"/><path d="M0 700Q150 590 320 690T600 660V820H0Z" fill="#84a878"/>'+R(0,790,600,210,'#7a9c62')+'<path d="M230 1000Q260 880 300 800H330Q380 880 420 1000Z" fill="#d6c19a"/>'+arbre(80,830,1.2,'#557b53','#6b9162')+arbre(520,810,.9,'#5f8757','#79a06b')],
- soiree:['Soirée',()=>'<linearGradient id="sd" x2="0" y2="1"><stop stop-color="#1c2748"/><stop offset="1" stop-color="#574a72"/></linearGradient>'+R(0,0,600,1000,'url(#sd)')+[[70,300,130,260],[230,360,100,200],[360,280,150,280]].map(([x,y,w,h])=>R(x,y+240,w,h,'#2a2f52')).join('')+Array.from({length:42},(_,i)=>C((i*137)%600,300+(i*89)%330,3+i%4,['#ffd58a','#ffb3a0','#a9c8ff'][i%3]).replace('/>',' opacity=".7"/>')).join('')+`<path d="M0 270Q150 350 300 280T600 260" stroke="#141a33" stroke-width="3" fill="none"/>`+Array.from({length:11},(_,i)=>C(i*60,270+38*Math.sin(i*60/300*Math.PI)*(i<6?1:-.3)+14,9,'#ffe3a3')).join('')+sol('#4a4166','#31294b')+R(0,700,600,8,'#c9b98e')+Array.from({length:13},(_,i)=>R(i*50,700,5,104,'#c9b98e')).join('')],
- maison:['Maison',()=>R(0,0,600,1000,'#dfd3c3')+R(60,280,170,220,'#f8f4ec')+R(74,294,142,192,'#a8c6d2')+R(141,294,8,192,'#f8f4ec')+R(74,386,142,8,'#f8f4ec')+R(420,320,110,140,'#8a6a50')+R(430,330,90,120,'#e8c9a4')+C(475,385,26,'#c9785a')+sol('#b18a68','#8f6c4e')+'<rect x="-40" y="640" width="250" height="110" rx="24" fill="#6f8790"/><rect x="-40" y="710" width="280" height="80" rx="22" fill="#7f98a1"/>'+R(4,786,12,24,'#4c3a2e')+R(212,786,12,24,'#4c3a2e')+R(528,560,8,250,'#5a4636')+'<path d="M486 570 506 500h52l20 70Z" fill="#fbe7bd"/><ellipse cx="330" cy="900" rx="250" ry="44" fill="#c9b79c"/>']};
-const AUTO={'Tous les jours':'rue',Travail:'bureau',Sortie:'resto',Classe:'soiree',Sport:'nature'};
-const dessin=k=>{const d=el('div',{className:'decor'}),f=decors.photos.find(p=>p.id===k);if(f)d.append(el('img',{src:url(f.id),alt:''}));else{const u='s'+Math.random().toString(36).slice(2,7);d.innerHTML=`<svg viewBox="0 0 600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[k][1]().replace(/id="s/g,`id="${u}`).replace(/url\(#s/g,`url(#${u}`)}</svg>`}return d};
-const autoDe=c=>{const o=O().OCC.find(o=>(c.ctx||'').startsWith(o)),f=o&&decors.photos.find(p=>p.pour===o);return f?f.id:/intérieur/.test(c.ctx||'')&&o==='Tous les jours'?'maison':AUTO[o]||'rue'};
-const decorDe=c=>c.decor==='aucun'?'':c.decor&&(SCENES[c.decor]||decors.photos.some(p=>p.id===c.decor))?c.decor:autoDe(c);
+// ---- Papier de fond d'un look : automatique, une couleur, ou une photo à soi
 let ouv=null;
-function scene(z,c){ // appelé après le dessin d'un look
-  z.classList.remove('scene');z.querySelectorAll('.decor,.outils').forEach(e=>e.remove());if(!c)return;const k=decorDe(c);if(k){z.classList.add('scene');z.prepend(dessin(k))}
-  if(z.id==='fit')z.append(el('div',{className:'outils'},el('button',{type:'button',textContent:'Décor',onclick:()=>ouvreDecor(c)}),el('button',{type:'button',textContent:'Ma tête',onclick:ouvreTete})))
-}
-function ouvreDecor(c){ouv=c;$('dcm').textContent='';$('dcs').replaceChildren(el('option',{value:'',textContent:'Aucun style, je la choisis à la main'}),...O().OCC.map(v=>el('option',{value:v,textContent:v})));listeDecor();$('ddc').showModal()}
+function ouvreDecor(c){ouv=c;$('dcm').textContent='';listeDecor();$('ddc').showModal()}
 function listeDecor(){
-  const c=ouv.decor||'',l=[['','Automatique'],['aucun','Aucun'],...Object.entries(SCENES).map(([k,v])=>[k,v[0]]),...decors.photos.map((p,i)=>[p.id,'Ma photo '+(i+1)])];
-  $('dcl').replaceChildren(...l.map(([k,t])=>{const b=el('button',{type:'button'},k===''?dessin(autoDe(ouv)):k==='aucun'?el('div',{className:'decor'}):dessin(k),el('span',{textContent:t}));b.setAttribute('aria-pressed',c===k);b.onclick=()=>choisit(k);return b}));
-  const f=decors.photos.find(p=>p.id===c);$('dcp').hidden=!f;if(f)$('dcs').value=f.pour||''
+  const P=QG.papier.PAPIERS,c=P[ouv.decor]||decors.photos.some(p=>p.id===ouv.decor)?ouv.decor:'',l=[['','Automatique'],...Object.entries(P).map(([k,v])=>[k,v[0]]),...decors.photos.map((p,i)=>[p.id,'Ma photo '+(i+1)])];
+  $('dcl').replaceChildren(...l.map(([k,t])=>{const d=el('div',{className:'decor'}),b=el('button',{type:'button'},d,el('span',{textContent:t}));if(decors.photos.some(p=>p.id===k))d.append(el('img',{src:url(k),alt:''}));else if(k){const v=el('canvas',{width:220,height:361});QG.papier.apercu({...ouv,decor:k},v);d.append(v)}else d.append(el('i',{className:'autop'}));b.setAttribute('aria-pressed',c===k);b.onclick=()=>choisit(k);return b}));
+  $('dcp').hidden=!decors.photos.some(p=>p.id===c)
 }
-async function choisit(k){ouv.decor=k;listeDecor();O().drawLook(true);if(O().looks.some(l=>l.id===ouv.id))await db.doc('looks/'+ouv.id).update({decor:k}).catch(e=>{$('dcm').textContent=note(e)})}
+const enregistre1=async(k,v)=>{const l=k.id&&O().looks.find(l=>l.id===k.id);if(l)await db.doc('looks/'+k.id).update(v)};
+async function choisit(k){ouv.decor=k;listeDecor();O().drawLook(true);await enregistre1(ouv,{decor:k}).catch(e=>{$('dcm').textContent=note(e)})}
+// La place des pièces : « null » d'abord, pour repartir de zéro et ne pas mélanger avec l'ancienne
+const gardePose=async k=>{try{await enregistre1(k,{pose:null});if(k.pose)await enregistre1(k,{pose:k.pose})}catch(e){O().dire(note(e))}};
 const gardeDecors=v=>db.doc('reglages/decors').set(v).then(()=>{decors=v});
-$('dca').onclick=()=>$('dcf').click();$('dcf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('dcm').textContent='';$('dca').disabled=true;try{const a=await O().envoie(await O().shrink(f));await gardeDecors({photos:[...decors.photos,{id:a.id,pour:''}]});await choisit(a.id)}catch(x){$('dcm').textContent=note(x)}$('dca').disabled=false};
-$('dcs').onchange=()=>{const v=$('dcs').value,k=ouv.decor;gardeDecors({photos:decors.photos.map(p=>p.id===k?{...p,pour:v}:v&&p.pour===v?{...p,pour:''}:p)}).catch(e=>{$('dcm').textContent=note(e)})};
+$('dca').onclick=()=>$('dcf').click();$('dcf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('dcm').textContent='';$('dca').disabled=true;try{const a=await O().envoie(await O().shrink(f));await gardeDecors({photos:[...decors.photos,{id:a.id}]});await choisit(a.id)}catch(x){$('dcm').textContent=note(x)}$('dca').disabled=false};
 $('dcx').onclick=()=>O().twice($('dcx'),async()=>{const k=ouv.decor;await gardeDecors({photos:decors.photos.filter(p=>p.id!==k)});O().assets.delete(k).catch(()=>{});await choisit('')});
 
 // ---- Tête. Repères en fraction de l'image : cx, cy = bas du cou, hw = demi-largeur du cou, r = largeur/hauteur ; t = taille
-const HAUT=33,tete=()=>tetes.liste.find(t=>t.id===tetes.active);
-function col(p){ // où finit le cou dans la photo du vêtement, en fraction de sa hauteur
-  const t=(p.nom||'')+' '+(p.notes||''),k=p.col||(/capuche|hood/i.test(t)?'capuche':p.cat==='veste'||/col (montant|roul|haut|chemin|mao|zip)|roulé|zipp|chemis|polo|blazer/i.test(t)?'derriere':'devant');
-  // Encolure vide, vêtement photographié porté : le cou passe derrière et remplit le creux
-  if(!p.col&&p.mes?.c)return{devant:false,y:p.coly??p.mes.c+.035,x:p.mes.cx};
-  return{devant:k!=='derriere',y:p.coly??(k==='capuche'?.27:k==='derriere'?.05:p.cat==='robe'?.06:.105)}
-}
-function poseTete(p,t=tete()){
-  if(!t||!p||!O().cutout(p))return null;
-  const c=col(p),ch=QG.coupe.charte(p),H=ch||(/capuche|hood/i.test((p.nom||'')+' '+(p.notes||''))?92:p.cat==='robe'?128:70),ax=c.x!=null&&ch?(c.x-(p.mes.x??.5))*ch*p.mes.r:0,h=HAUT*t.t/t.cy,w=h*t.r,u=n=>`calc(var(--u)*${n.toFixed(2)})`;
-  const im=z=>{const i=el('img',{src:url(t.img),alt:''});i.style.cssText=`height:${u(h)};width:${u(w)};left:${u((t.dx||0)+ax-t.cx*w)};top:${u(t.dy||0)};z-index:${z}`;return i},d=el('div',{className:'tete'},im(c.devant?3:0));
-  // Col montant : le cou passe derrière, les cheveux longs restent devant
-  if(!c.devant&&t.cy<.93){const f=im(3),P=n=>(Math.max(0,Math.min(1,n))*100).toFixed(1)+'%',m=P(t.cy-t.hw*t.r*.9),a=P(t.cx-t.hw),b=P(t.cx+t.hw);f.style.clipPath=`polygon(0 ${m},${a} ${m},${a} 100%,${b} 100%,${b} ${m},100% ${m},100% 100%,0 100%)`;d.append(f)}
-  d.style.height=u(HAUT*t.t);d.style.marginBottom=u(-c.y*H);return d
-}
+const tete=()=>tetes.liste.find(t=>t.id===tetes.active);
 const gardeTetes=v=>db.doc('reglages/tetes').set(v).then(()=>{tetes=v});
 const essai=()=>{const c=O().cur;if(c)return c.ids;const g=x=>O().pieces.find(p=>p.cat===x&&p.photo&&O().cutout(p)&&!vente(p));return[g('pull')||g('haut')||{cat:'pull',nom:'',teinte:'#d9dccf'},g('bas')||{cat:'bas',nom:'',teinte:'#3c5878'},g('chaussures')].filter(Boolean)};
 function ouvreTete(){$('tem').textContent='';dessineTete();if(!$('dte').open)$('dte').showModal()}
@@ -249,5 +217,5 @@ function branche(d){
   db=d;const suit=(n,f)=>db.doc('reglages/'+n).onSnapshot(s=>{f(s.exists?s.data():null);O().redessine()},()=>{});
   suit('saison',v=>{sais=v||{}});suit('tetes',v=>{if($('ded').open)return;tetes=v?.liste?structuredClone(v):{active:'',liste:[]};if($('dte').open&&!$('ter').matches(':active'))dessineTete()});suit('decors',v=>{decors=v?.photos?v:{photos:[]}})
 }
-QG.garde={hors,vente,marque,barre,apres,fiche,lit,ventes,etiquette,article,aEffacer,remplace,pret,temps,meteoTexte,scene,poseTete,branche,lieu};
+QG.garde={hors,vente,marque,barre,apres,fiche,lit,ventes,etiquette,article,aEffacer,remplace,pret,temps,meteoTexte,branche,lieu,tete,ouvreTete,ouvreDecor,gardePose,photosDecor:()=>decors.photos,saison:()=>[active(),sais.lieu],euros,prix,pousse,ic};
 }

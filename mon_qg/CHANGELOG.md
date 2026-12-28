@@ -1,5 +1,12 @@
 # Historique
 
+## 1.8.0
+
+- Dressing en magazine : une couverture, une rubrique par type de vêtement, des onglets de couleur. Les vêtements au sale, prêtés ou rangés ont leur tampon. La grille reste disponible avec le bouton Liste.
+- Looks en collage de papier découpé, avec un papier assorti aux vêtements. Chaque pièce se déplace au doigt, sans bouton ; deux doigts pour la taille et la rotation. La place est gardée.
+- Vente : annonce préparée par Claude, prix conseillé avec les annonces trouvées, boutons pour copier, photos de vente à part, suivi en ligne et rappel au bout de 30 jours.
+- Nouvel état « Prêté ».
+
 ## 1.7.4
 
 - iPhone, depuis l'écran d'accueil : changer d'onglet ne recharge plus toute la page.

@@ -28,14 +28,8 @@ const get=id=>pieces.find(p=>p.id===id);
 
 // Photo d'une seule chaussure : on la double, la seconde un peu en retrait, comme sur les photos de paires
 const paire=i=>{const d=i.cloneNode();d.alt='';i.className=d.className='';return el('div',{className:'chaussures paire'},d,i)};
-// La tenue comme portée, à l'échelle (1 u = 1 cm environ) : haut sur bas, chaussures dessous, veste à gauche, accessoires à droite
-function outfit(ids){
-  let top;const ps=ids.map(x=>typeof x=='object'?x:get(x)).filter(Boolean),of=c=>ps.filter(p=>p.cat==c),im=p=>{const i=pic(p,p.nom);i.classList.add(p.cat||'haut');if(/capuche|hood/i.test(p.nom+' '+(p.notes||'')))i.classList.add('capuche');if(cutout(p))QG.coupe.taille(i,p,p.cat=='bas'?top:null);return p.cat=='chaussures'&&p.seule&&cutout(p)?paire(i):i};
-  const robe=of('robe')[0];top=robe||of('pull')[0]||of('haut')[0]||of('veste')[0];const core=[top,...(robe?[]:of('bas')),...of('chaussures')].filter(Boolean);
-  const left=[...of('veste'),...(robe?of('pull'):[]),...of('haut')].filter(p=>p!==top),right=[...of('accessoire'),...of('bijou')],side=l=>l.length?[el('div',{className:'side'},...l.map(im))]:[];
-  const te=QG.garde.poseTete(top);
-  return el('div',{className:'fit'},...side(left),el('div',{},...(te?[te]:[]),...core.map(im)),...side(right))
-}
+// Un look, en petit : un collage de papier découpé (papier.js)
+const outfit=x=>QG.papier.vignette(Array.isArray(x)?{ids:x}:x);
 // Avis : un seul par tenue, gardé dans reglages/avis
 const same=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x)),avisOf=ids=>avis.find(a=>same(a.ids,ids));
 const RAIS={1:['Les couleurs','La coupe','Les chaussures','L\'ensemble'],'-1':['Les couleurs','La coupe','Les chaussures','Trop habillé','Trop simple','Pas adapté au temps','Pas mon style']};
@@ -109,9 +103,9 @@ async function sendAvis(){
 }
 function drawLook(soft){
   const on=!!cur;$('lookact').hidden=$('avis').hidden=!on;$('ask').hidden=on;if(!soft){setNote(0);$('dt').value='';drawChat();const a=on&&avisOf(cur.ids);if(a)setNote(a.note,a)}$('stage').classList.toggle('on',on);$('styleb').hidden=$('teteb').hidden=on;
-  if(!on){$('fit').replaceChildren();$('fit').classList.remove('scene');$('names').replaceChildren();$('title').textContent="On met quoi aujourd'hui ?";$('why').textContent=conf||(charge&&!pieces.length?'Commence par ajouter quelques vêtements dans « Vêtements ».':'');$('tip').textContent='';return}
+  if(!on){QG.papier.vide($('fit'));$('names').replaceChildren();$('title').textContent="On met quoi aujourd'hui ?";$('why').textContent=conf||(charge&&!pieces.length?'Commence par ajouter quelques vêtements dans « Vêtements ».':'');$('tip').textContent='';return}
   conf='';
-  $('fit').replaceChildren(outfit(cur.ids));QG.garde.scene($('fit'),cur);$('names').replaceChildren(...cur.ids.map(get).filter(Boolean).sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat)).map(p=>el('li',{},pic(p),p.nom)));
+  QG.papier.monte($('fit'),cur,soft);$('names').replaceChildren(...cur.ids.map(get).filter(Boolean).sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat)).map(p=>el('li',{},pic(p),p.nom)));
   $('title').textContent=cur.titre;$('why').textContent=cur.pourquoi||'';$('tip').textContent=cur.astuce||'';
   if(!soft)$('keep').disabled=$('worn').disabled=$('later').disabled=false;
   $('later').hidden=!!looks.find(k=>k.test&&same(k.ids,cur.ids));
@@ -131,7 +125,7 @@ function vue(n){
   const groupe=['look','dressing','looks'].includes(n);if(groupe)dernier=onglet;$('sous').hidden=!groupe;
   for(const b of document.querySelectorAll('#nav button,#sous button'))(b.id=='ngr'?groupe:b.dataset.v==onglet)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   try{sessionStorage.setItem('qg-vue',n)}catch{}
-  if(change||n!='cadeaux')QG.haut(y);if(n=='home')QG.maj()
+  if(n=='dressing')QG.papier.magazine();if(change||n!='cadeaux')QG.haut(y);if(n=='home')QG.maj()
 }
 // Recos du jour (reglages/idees) : pour chaque style, des articles à acheter qui vont avec ses vêtements. Souhaits : reglages/souhaits
 let idees=[],idee=0,majIdees='',souhaits=[],voeu=null;
@@ -174,7 +168,8 @@ function drawGrid(){
   $('tabs').hidden=!pieces.length&&!souhaits.length;$('tabs').replaceChildren(...[['','Tout'],...Object.entries(TABS).filter(([k])=>nb(k)||k=='bijou'),...sp.map(([k,v])=>[k,v[0]])].map(([k,v])=>{const b=el('button',{type:'button',textContent:v+' '+(SP[k]?SP[k][1].length:k?nb(k):vis.length)});b.setAttribute('aria-pressed',tab==k);b.onclick=()=>{tab=k;drawGrid();$('tabs').querySelector('[aria-pressed=true]').focus()};return b}));
   const l=(SP[tab]&&tab!='souhaits'?SP[tab][1]:vis.filter(p=>!tab||p.cat==tab)).filter(p=>(!c||va(p,c))&&(p.nom+' '+p.couleur+' '+(p.notes||'')).toLowerCase().includes(q));if(!SP[tab])l.sort((a,b)=>G.hors(a)-G.hors(b));
   $('n').textContent=vis.length||'';$('tools').hidden=!pieces.length||!filtre;$('filt').hidden=!pieces.length;$('empty').hidden=!!pieces.length;$('bilanv').textContent=tab=='vendu'?G.ventes():'';
-  if(tab=='souhaits')$('grid').replaceChildren(...souhaits.map(a=>{const b=el('button',{type:'button'},pic(art(a)),a.nom,el('small',{textContent:euros(a.prix)}));b.onclick=()=>openVoeu(a);return b}));else if(!l.length&&pieces.length)$('grid').replaceChildren(el('p',{className:'soft',style:'grid-column:1/-1',textContent:tab=='bijou'&&!nb('bijou')?'Pas encore de bijou. Touche + pour ajouter une bague, une chaîne, un bracelet ou une montre.':'Aucun vêtement ici avec ces filtres.'}));else $('grid').replaceChildren(...l.map(p=>{const v=G.vente(p),b=el('button',{type:'button',ariaLabel:p.nom,className:!v&&G.hors(p)?'loin':''},pic(p),el('span',{className:p.photo&&!v?'nom':'',textContent:p.nom}),el('small',{textContent:v?G.etiquette(p):[!CATS[p.cat]&&'à compléter',G.marque(p),p.dispo===false&&'au lavage',p.occ&&!OCC.some(o=>va(p,o))&&'aucun style',!p.photo&&!p.couleur?'couleur à préciser':p.verif&&'à vérifier'].filter(Boolean).join(', ')}));b.onclick=()=>openP(p);return b}));
+  if(tab=='souhaits')$('grid').replaceChildren(...souhaits.map(a=>{const b=el('button',{type:'button'},pic(art(a)),a.nom,el('small',{textContent:euros(a.prix)}));b.onclick=()=>openVoeu(a);return b}));else if(!l.length&&pieces.length)$('grid').replaceChildren(el('p',{className:'soft',style:'grid-column:1/-1',textContent:tab=='bijou'&&!nb('bijou')?'Pas encore de bijou. Touche + pour ajouter une bague, une chaîne, un bracelet ou une montre.':'Aucun vêtement ici avec ces filtres.'}));else $('grid').replaceChildren(...l.map(p=>{const v=G.vente(p),b=el('button',{type:'button',ariaLabel:p.nom,className:!v&&G.hors(p)?'loin':''},pic(p),el('span',{className:p.photo&&!v?'nom':'',textContent:p.nom}),el('small',{textContent:v?G.etiquette(p):[!CATS[p.cat]&&'à compléter',G.marque(p),p.etat=='pret'?'prêté'+(p.pret?' à '+p.pret:''):p.dispo===false&&'au lavage',p.occ&&!OCC.some(o=>va(p,o))&&'aucun style',!p.photo&&!p.couleur?'couleur à préciser':p.verif&&'à vérifier'].filter(Boolean).join(', ')}));b.onclick=()=>openP(p);return b}));
+  QG.papier.magazine();
   const t=pieces.filter(p=>!p.cat).length;$('retry').hidden=!t||busy||!sample;$('retry').textContent=`Reconnaître ${t} photo${t>1?'s':''}`;
 }
 function drawTri(){
@@ -183,14 +178,15 @@ function drawTri(){
     b.onclick=async()=>{const on=!va(p,o),av=p.occ??null;p.occ=OCC.filter(x=>x==o?on:va(p,x));b.setAttribute('aria-pressed',on);$('gm').textContent='';
       try{await db.doc('pieces/'+p.id).update({occ:p.occ})}catch(e){p.occ=av;b.setAttribute('aria-pressed',!on);$('gm').textContent=why(e)}};return b}));
 }
+let vuLooks='';
 function drawSaved(){
   const test=looks.filter(k=>k.test),garde=looks.filter(k=>!k.test).sort((a,b)=>!!b.fav-!!a.fav);$('nl').textContent=test.length||'';$('nl').title=test.length?test.length+' à tester':'';
   $('vide').hidden=!!looks.length;$('todo').hidden=!test.length;$('nt').textContent=test.length||'';$('hist').hidden=!garde.length;
-  QG.maj();$('tests').replaceChildren(...test.map(card));$('saved').replaceChildren(...garde.slice(0,60).map(card));
+  QG.maj();const s=JSON.stringify([test,garde,avis,pieces.map(p=>[p.id,p.coupe,p.photo,p.fond,p.mes?.r]),QG.garde.tete()]);if(s===vuLooks)return;vuLooks=s;$('tests').replaceChildren(...test.map(card));$('saved').replaceChildren(...garde.slice(0,60).map(card));
 }
 // « Je l'ai testé » : demande l'avis, puis range le look dans « Mes looks »
 let T=null;
-function openTest(k){T={k,n:0};$('jp').replaceChildren(outfit(k.ids));$('jn').textContent=k.titre;$('ja').value='';$('jm').textContent='';noteTest(0);$('dj').showModal()}
+function openTest(k){T={k,n:0};$('jp').replaceChildren(outfit(k));$('jn').textContent=k.titre;$('ja').value='';$('jm').textContent='';noteTest(0);$('dj').showModal()}
 function noteTest(n){
   T.n=n;$('jo').setAttribute('aria-pressed',n==1);$('jx').setAttribute('aria-pressed',n==-1);$('jd').hidden=!n;$('js').disabled=!n;if(!n)return;
   $('jl').textContent=n==1?"Qu'est-ce qui t'a plu ?":"Qu'est-ce qui n'allait pas ?";$('jr').replaceChildren($('jl'),...RAIS[n].map((v,i)=>el('label',{},el('input',{type:'checkbox',value:v,id:'j'+i}),v)))
@@ -205,7 +201,7 @@ async function sendTest(){
 function card(k){
   const bt=(t,fn)=>{const b=el('button',{type:'button',textContent:t});b.onclick=()=>fn(b);return b},voir=()=>{retour=document.getElementById('ecran').scrollTop;cur={...k};drawLook();vue('look')};
   const del=bt('Retirer',b=>twice(b,()=>db.doc('looks/'+k.id).delete())),ok=bt("Je l'ai testé",()=>openTest(k));del.className='lien';
-  const pics=bt('',voir);pics.className='pics';pics.setAttribute('aria-label','Revoir « '+k.titre+' »');pics.append(outfit(k.ids));
+  const pics=bt('',voir);pics.className='pics';pics.setAttribute('aria-label','Revoir « '+k.titre+' »');pics.append(outfit(k));
   const fav=bt(k.fav?'★':'☆',()=>run(()=>db.doc('looks/'+k.id).update({fav:!k.fav})));fav.className='fav';fav.setAttribute('aria-pressed',!!k.fav);fav.setAttribute('aria-label','Favori : '+k.titre);
   const etat=k.test?'Depuis le '+nice(jour(k.cree)):k.porte?'Porté le '+nice(k.porte):k.teste?'Testé le '+nice(k.teste):'Gardé',n=k.test?0:avisOf(k.ids)?.note;
   return el('div',{},pics,...(k.test?[]:[fav]),el('b',{textContent:k.titre}),el('p',{className:'soft',textContent:etat+(n>0?", j'aime":n<0?", j'aime pas":'')}),el('div',{className:'row',style:'margin-top:4px;gap:4px'},...(k.test?[ok]:[]),del))
@@ -577,7 +573,7 @@ Réponds uniquement en JSON : {"titre":"2 à 5 mots","pieces":[numéros],"pourqu
 const save=(porte,test=false)=>run(async()=>{
   const c=cur,bs=['keep','worn','later'].map($),vu=looks.find(k=>k.id==c.id)||looks.find(k=>same(k.ids,c.ids));
   c.id??=vu?.id??uid();const{titre,ids,pourquoi,astuce,id}=c;bs.forEach(b=>b.disabled=true);
-  try{await db.doc('looks/'+id).set({titre,ids,pourquoi,astuce,ctx:c.ctx||vu?.ctx||'',decor:c.decor||vu?.decor||'',porte:porte||vu?.porte||'',teste:porte?porte:vu?.teste||'',fav:!!vu?.fav,test,cree:test&&!vu?.test?Date.now():vu?.cree??Date.now()})}catch(e){bs.forEach(b=>b.disabled=false);throw e}
+  try{await db.doc('looks/'+id).set({titre,ids,pourquoi,astuce,ctx:c.ctx||vu?.ctx||'',decor:c.decor||vu?.decor||'',pose:c.pose||(c.pose===null?null:vu?.pose||null),porte:porte||vu?.porte||'',teste:porte?porte:vu?.teste||'',fav:!!vu?.fav,test,cree:test&&!vu?.test?Date.now():vu?.cree??Date.now()})}catch(e){bs.forEach(b=>b.disabled=false);throw e}
   shut(porte?`C'est noté : tu portes « ${titre} » aujourd'hui. Il est rangé dans « Mes looks ».`:`« ${titre} » est rangé dans « ${test?'À tester':'Mes looks'} ».`);
 });
 function openP(p){edit=p;verso=false;showPh(p);$('dph').open=!p.photo;$('dde').open=!p.cat;$('pn').value=p.nom;$('pc').value=p.cat||'haut';$('pk').value=p.couleur;$('pw').value=p.chaleur;$('pt').value=p.notes||'';marques();$('pm').value=p.marque||'';$('pmm').textContent=etatPs()?'Je cherche encore, ça peut prendre une minute.':'';$('ph').classList.remove('grand');QG.garde.fiche(p);$('po').replaceChildren($('po').firstElementChild,...OCC.map((v,i)=>el('label',{},el('input',{type:'checkbox',value:v,id:'po'+i,checked:va(p,v)}),v)));$('dp').showModal()}
@@ -647,7 +643,7 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 const regler=(n,v)=>{const r=[...document.querySelectorAll(`input[name=${n}]`)].find(r=>r.value==v);if(r)r.checked=true;if(n=='temp')QG.garde.temps(v)};
 QG.dressing={vue,outfit,etat:()=>({pieces:pieces.filter(p=>p.etat!='vendu'),looks,charge,jour:today(),OCC,TEMP,LIEU}),ajoute:()=>$('da').showModal(),neuf:()=>{retour=null;cur=null;drawLook()},montre:k=>{retour=null;cur={...k};drawLook();vue('look')},
   compose:o=>{retour=null;cur=null;setFrom([]);drawLook();regler('occ',o.style);regler('lieu',o.lieu);regler('temp',o.temps);lieuVu();drawVitrine();$('wish').value=String(o.envie||'').slice(0,200);$('plus').open=!!$('wish').value;propose()}};
-QG.outil={get pieces(){return pieces},get looks(){return looks},get edit(){return edit},get cur(){return cur},get sample(){return sample},get assets(){return assets},get bilan(){return bilan},OCC,get,pic,cutout,outfit,why,run,twice,shrink,mask,envoie,getBlob,tag,uid,jour,showBg,drawLook,cutAll,redessine(){drawGrid();if(cur)drawLook(true);drawSaved()}};
+QG.outil={src,ouvre:openP,dire:say,get pieces(){return pieces},get looks(){return looks},get edit(){return edit},get cur(){return cur},get sample(){return sample},get assets(){return assets},get bilan(){return bilan},OCC,get,pic,cutout,outfit,why,run,twice,shrink,mask,envoie,getBlob,tag,uid,jour,showBg,drawLook,cutAll,redessine(){drawGrid();if(cur)drawLook(true);drawSaved()}};
 QG.garde.pret();drawLook();drawGrid();{let v=location.hash.slice(1);try{v=v||sessionStorage.getItem('qg-vue')||''}catch{}vue(v)}
 (async()=>{
   const u=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;

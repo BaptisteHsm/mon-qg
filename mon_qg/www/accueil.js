@@ -43,13 +43,13 @@ const bouton=(t,f,c='')=>{const b=E('button',{type:'button',textContent:t,classN
 function tenue(){
   const z=$('tenue'),d=D().etat();if(!d.charge)return z.replaceChildren(E('p',{className:'soft',textContent:'Ouverture du dressing…'}));
   if(!d.pieces.length)return z.replaceChildren(E('p',{className:'soft',textContent:'Ton dressing est vide. Ajoute quelques vêtements en photo, Claude les reconnaît et compose tes tenues.'}),E('div',{},bouton('Ajouter des vêtements',()=>{D().vue('dressing');D().ajoute()})));
-  const j=d.looks.find(k=>k.porte===d.jour),test=d.looks.filter(k=>k.test).length,V=QG.garde,lave=d.pieces.filter(p=>p.dispo===false&&!V.vente(p)).length,rg=d.pieces.filter(p=>!V.vente(p)&&V.hors(p)).length,av=d.pieces.filter(V.vente).length;
-  const infos=[`${d.pieces.length-av} vêtement${d.pieces.length-av>1?'s':''}`,rg&&`${rg} hors saison`,lave&&`${lave} au lavage`,av&&`${av} à vendre`,test&&`${test} look${test>1?'s':''} à tester`].filter(Boolean).join(', ');
-  const v=j&&E('button',{type:'button',className:'pics',ariaLabel:'Voir la tenue du jour'},D().outfit(j.ids));if(v){V.scene(v,j);v.style.cssText='width:100%;padding:16px 6px;border:0';v.onclick=()=>D().montre(j)}
+  const j=d.looks.find(k=>k.porte===d.jour),test=d.looks.filter(k=>k.test).length,V=QG.garde,lave=d.pieces.filter(p=>p.dispo===false&&p.etat!=='pret'&&!V.vente(p)).length,pr=d.pieces.filter(p=>p.etat==='pret').length,rg=d.pieces.filter(p=>!V.vente(p)&&V.hors(p)).length,av=d.pieces.filter(V.vente).length;
+  const infos=[`${d.pieces.length-av} vêtement${d.pieces.length-av>1?'s':''}`,rg&&`${rg} hors saison`,lave&&`${lave} au lavage`,pr&&`${pr} prêté${pr>1?'s':''}`,av&&`${av} à vendre`,test&&`${test} look${test>1?'s':''} à tester`].filter(Boolean).join(', ');
+  const v=j&&E('button',{type:'button',className:'pics',ariaLabel:'Voir la tenue du jour'},D().outfit(j));if(v){v.style.cssText='width:min(100%,300px);margin:0 auto;display:block;border:0';v.onclick=()=>D().montre(j)}
   z.replaceChildren(...(j?[v,E('p',{},'Tu portes ',E('b',{textContent:j.titre}),' aujourd\'hui.')]:[E('p',{textContent:"Pas encore de tenue pour aujourd'hui."})]),E('p',{className:'soft',textContent:infos}),E('div',{className:'row'},bouton(j?'Changer de tenue':'Propose-moi un look',()=>{D().neuf();D().vue('look')})))
 }
 let prevu=0;
-QG.maj=()=>{if(prevu)return;prevu=requestAnimationFrame(()=>{prevu=0;if(!C()||!D())return;const l=C().pret?dates():[];cadran(l);venir(l);tenue()})};
+QG.maj=()=>{if(prevu)return;prevu=requestAnimationFrame(()=>{prevu=0;if(!C()||!D())return;const l=C().pret?dates():[];cadran(l);venir(l);tenue();QG.vente?.rappels()})};
 let prenom='';
 function heure(){const t=new Date(),h=t.getHours();$('salut').textContent=(h<5||h>=18?'Bonsoir':'Bonjour')+(prenom?' '+prenom:'');const d=t.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});if($('date').textContent!==d){$('date').textContent=d;QG.maj()}}
 heure();setInterval(heure,60000);

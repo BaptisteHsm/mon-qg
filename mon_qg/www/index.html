@@ -28,7 +28,7 @@
 <div id="cote">
 <form id="cmd"><label for="cmdi">Que veux-tu faire ?</label><div><input id="cmdi" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Une tenue pour sortir…"><button class="main" id="cmdb">Envoyer</button></div><p id="cmdo" role="status"></p></form>
 <section><h2>À venir</h2><div id="venir"></div></section>
-<section><h2>Dressing</h2><div id="tenue"></div></section>
+<section><h2>Dressing</h2><div id="rappels" hidden></div><div id="tenue"></div></section>
 <details id="donnees"><summary>Réglages et données</summary><div role="group" aria-labelledby="tont"><h3 id="tont" style="margin-bottom:8px">Couleur</h3><div id="tons"></div><p id="tonm" role="alert"></p></div><h3>Mes données</h3><p id="doc" class="soft"></p><p class="soft">Un seul fichier avec tes proches, tes vêtements, tes looks et tes photos.</p><div class="row"><button type="button" id="dox">Exporter</button><button type="button" id="doi" hidden>Importer un fichier</button></div><input type="file" id="dof" accept=".json,application/json" hidden><p id="dom" role="status"></p></details>
 </div>
 </main>
@@ -76,12 +76,13 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 
 
 <section class="band" id="v-dressing" hidden>
-  <div class="row sp"><h2>Mes vêtements <span id="n" class="soft"></span></h2><div class="row"><button id="retry" hidden></button><button id="filt" aria-expanded="false" class="lien">Filtrer</button><button id="plusv" class="main">Ajouter</button></div></div>
+  <div class="row sp"><h2>Vêtements <span id="n" class="soft"></span></h2><div class="row"><button id="retry" hidden></button><button id="filt" aria-expanded="false" class="lien">Filtrer</button><button type="button" id="vuem" class="lien" hidden></button><button id="plusv" class="main">Ajouter</button></div></div>
   <input id="file" type="file" accept="image/*" multiple hidden>
   <div id="sais" hidden></div>
   <div id="tabs" class="row" role="group" aria-label="Type de vêtement" hidden></div>
   <div id="tools" hidden><input id="q" type="search" aria-label="Chercher un vêtement" placeholder="Chercher"><select id="cat" aria-label="Style"></select><button id="gs" class="lien">Ranger par style</button></div>
   <p id="bilanv" role="status"></p>
+  <div id="mag" hidden></div>
   <div id="grid"></div>
   <p id="empty" class="soft" style="max-width:60ch;margin-top:16px">Un vêtement par photo, à plat ou sur cintre, avec une bonne lumière. Tu peux en choisir plusieurs d'un coup : le nom, la couleur et la catégorie se remplissent tout seuls. Tu peux aussi coller le lien d'un article acheté en ligne.</p>
 </section>
@@ -110,8 +111,9 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
   <details id="dph"><summary>Photo et article</summary><div class="corps"><div class="row"><button type="button" id="pi">Changer la photo</button><button type="button" id="pto" hidden>Tourner</button><button type="button" id="pdb"></button><button type="button" id="pb" hidden></button><button type="button" id="pr" hidden>Retoucher le détourage</button><a id="pl" target="_blank" rel="noopener noreferrer">Voir l'article</a></div>
   <p class="soft" id="ph0">Dessin fait d'après le lien. Avec la vraie photo, la couleur se corrige toute seule : sur la page de l'article, clic droit sur l'image, « Copier l'image », puis colle-la ici avec Ctrl+V. Sur téléphone, enregistre l'image et choisis-la.</p></div></details>
   <input id="pfile" type="file" accept="image/*" hidden><input id="dfile" type="file" accept="image/*" hidden>
-  <div class="two"><label>Nom<input id="pn" required maxlength="80"></label><label>État<select id="pd"><option value="1">Disponible</option><option value="0">Au lavage</option><option value="vendre">À vendre</option><option value="vendu">Vendu</option></select></label></div>
-  <label id="pvd" hidden>Prix souhaité (€)<input id="pvs" inputmode="decimal" maxlength="9"></label>
+  <div class="two"><label>Nom<input id="pn" required maxlength="80"></label><label>État<select id="pd"><option value="1">Disponible</option><option value="0">Au lavage</option><option value="pret">Prêté</option><option value="vendre">À vendre</option><option value="vendu">Vendu</option></select></label></div>
+  <label id="ppr" hidden>Prêté à<input id="pret" maxlength="60" placeholder="Facultatif"></label>
+  <div id="pvd" hidden><label>Prix souhaité (€)<input id="pvs" inputmode="decimal" maxlength="9"></label><div class="row"><button type="button" id="pvb">Préparer l'annonce</button></div><p id="pvi" class="soft"></p></div>
   <div class="two" id="pvu" hidden><label>Vendu à (€)<input id="pvp" inputmode="decimal" maxlength="9"></label><label>Le<input id="pvj" type="date"></label></div>
   <div class="two"><label>Collection<select id="psa"><option value="">Toute l'année</option><option value="ete">Été</option><option value="hiver">Hiver</option></select></label><label id="pli0">Hors saison, rangé<input id="pli" maxlength="80" list="lieux" placeholder="Au sous-sol"></label></div><p id="ploc" class="soft"></p>
   <fieldset class="chips" id="po"><legend>Styles : proposé seulement pour</legend></fieldset>
@@ -119,7 +121,6 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
     <div class="two"><label>Catégorie<select id="pc"></select></label><label>Couleur<input id="pk" maxlength="60"></label></div>
     <div class="two"><label>Chaleur<select id="pw"><option value="1">Léger</option><option value="2">Mi-saison</option><option value="3">Chaud</option></select></label><label>Notes<input id="pt" maxlength="160" placeholder="Coupe, matière…"></label></div>
     <div class="two" id="pmr"><label>Marque<input id="pm" maxlength="40" list="mq" autocomplete="off"></label><button type="button" id="ps">Retrouver l'article</button></div><p id="pmm" class="soft" role="status"></p>
-    <div id="pcol"><label>Col, pour poser ta tête<select id="pco"><option value="">Automatique</option><option value="devant">Rond ou en V</option><option value="derriere">Montant ou chemise</option><option value="capuche">Capuche relevée</option></select></label><label id="pcy0" hidden>Hauteur du col<input id="pcy" type="range" min="0" max="45" step="1"></label></div>
   </div></details>
   <div class="row"><button class="main">Enregistrer</button><button type="button" id="pf">Un look avec</button><button type="button" id="px" class="lien">Supprimer</button></div>
 </form></dialog>
@@ -193,10 +194,10 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
   <h2 id="ouvt"></h2><p id="ouvp"></p><div class="row"><button type="button" class="main" id="ouvo">C'est fait</button><button type="button" id="ouvn">Plus tard</button></div>
 </form></dialog>
 <dialog id="ddc" aria-labelledby="dct"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
-  <h2 id="dct">Décor</h2><p class="soft">« Automatique » suit le style et le lieu du look.</p>
+  <h2 id="dct">Papier</h2><p class="soft">« Automatique » choisit des couleurs qui vont avec les vêtements.</p>
   <div id="dcl"></div><p id="dcm" role="alert"></p>
   <div class="row"><button type="button" id="dca">Ajouter une photo</button></div><input type="file" id="dcf" accept="image/*" hidden>
-  <div id="dcp" hidden><label>Cette photo sert de décor automatique pour<select id="dcs"></select></label><button type="button" class="lien" id="dcx">Supprimer cette photo</button></div>
+  <div id="dcp" hidden><button type="button" class="lien" id="dcx">Supprimer cette photo</button></div>
 </form></dialog>
 <dialog id="dte" aria-labelledby="tet"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
   <h2 id="tet">Ma tête</h2>
@@ -216,6 +217,18 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
   <label><span id="edl"></span><input type="range" id="eds"></label>
   <p id="edm" role="alert"></p>
   <div class="row"><button type="button" class="main" id="edk"></button></div>
+</form></dialog>
+<dialog id="dan" aria-labelledby="ant"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="ant">Vendre</h2><p id="annom" class="soft"></p>
+  <div class="two"><label>Taille<input id="anta" maxlength="30" placeholder="M, 42, W32 L30…"></label><label>État<select id="anet"><option value="">Choisir</option><option>Neuf avec étiquette</option><option>Neuf sans étiquette</option><option>Très bon état</option><option>Bon état</option><option>Satisfaisant</option></select></label></div>
+  <label>Défauts à signaler<textarea id="ande" rows="2" maxlength="400" placeholder="Petite tache sur la manche. Laisse vide s'il n'y en a pas."></textarea></label>
+  <div><h3>Tes photos</h3><p class="soft">Prends l'article lui-même : devant, dos, étiquette, défauts. Vinted refuse les photos de boutique.</p><div id="anph"></div><div class="row"><button type="button" id="anpa">Ajouter des photos</button><button type="button" id="anps" class="lien" hidden>Enregistrer sur le téléphone</button></div><input type="file" id="anpf" accept="image/*" multiple hidden></div>
+  <button type="button" class="main" id="ango">Écrire l'annonce</button><p id="anm" class="soft" role="status"></p>
+  <div id="anr" hidden></div>
+  <div id="anl"></div>
+</form></dialog>
+<dialog id="dba" aria-labelledby="bat"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fba">
+  <h2 id="bat">Baisser le prix</h2><p id="bap" class="soft"></p><label>Nouveau prix (€)<input id="bai" inputmode="decimal" maxlength="9" required></label><p id="bam" role="alert"></p><div class="row"><button class="main">Enregistrer</button></div>
 </form></dialog>
 <dialog id="dpar" aria-labelledby="part"><button type="button" class="croix" aria-label="Fermer">×</button><form>
   <h2 id="part">Partager des proches</h2>
@@ -255,7 +268,9 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <script src="table.js"></script>
 <script src="coupe.js"></script>
 <script src="garde.js"></script>
+<script src="papier.js"></script>
 <script src="dressing.js"></script>
+<script src="vente.js"></script>
 <script src="cadeaux.js"></script>
 <script src="donnees.js"></script>
 <script src="accueil.js"></script>
