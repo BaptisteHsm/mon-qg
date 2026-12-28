@@ -277,6 +277,7 @@ async function compose(p){
     const t=p.cat==='vendre'?(it.enligne?'EN LIGNE':''):sale(it),ouvre=()=>O().ouvre(O().get(it.id)||it);if(d){const b=colle(it,d,q,t&&el('em',{className:'tampon'+(t==='RANGÉ'?' gris':''),textContent:t}));b.ariaLabel=it.nom+(t?', '+t.toLowerCase():'');b.onclick=ouvre;b.style.setProperty('--i',i);if(t)b.classList.add('absent');e.append(b)}
     const de=p.cat==='vendre'?QG.garde.etiquette(it):[it.couleur,QG.garde.hors(it)?QG.garde.lieu(it):it.marque&&!it.nom.toLowerCase().includes(it.marque.toLowerCase())?it.marque:''].filter(Boolean).join(' · ')||'à compléter';e.append(etiq(p.debut+i+1,it.nom,de,[c,a2,'#34547a'][i%3]===base?N:[c,a2,'#34547a'][i%3],q.lab[0],Math.min(HP-150,q.lab[1]),A(3),ouvre))}))
 }
+$('dun').addEventListener('close',()=>{tourU++;$('unp').replaceChildren()}); // rend la mémoire des images
 $('vuem').onclick=()=>{liste=!liste;try{localStorage.setItem('qg-dressing',liste?'liste':'magazine')}catch{}sigM='';O().redessine();QG.haut(0)};
 let dl=0;const mesureP=()=>{clearTimeout(dl);dl=setTimeout(()=>{if(!document.documentElement.classList.contains('clavier')&&!document.body.classList.contains('clavier'))magazine()},200)};addEventListener('resize',mesureP);for(const i of['prog','msg'])if($(i))new ResizeObserver(mesureP).observe($(i)); // un message au-dessus change la place disponible
 QG.papier={ouvreUne,vignette,monte,vide,magazine,PAPIERS,apercu(k,c){peintFond(c,{...k,ids:k.ids||[],titre:''},[],null)}};
