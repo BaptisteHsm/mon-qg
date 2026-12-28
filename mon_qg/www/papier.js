@@ -88,7 +88,7 @@ function pose0(k){
   const pose=(p,x,y,o)=>L.push({cle:p.id||p.nom,p,u:O().src(p),x,y,r:0,s:1,z:1,...o});
   if(top){const H=HT(top)*U;of('bas').forEach(p=>robe||pose(p,cx+8,(t?215:110)+45*U+HT(p)*U/2,{h:HT(p)*U,L:560,r:A(2),z:1}));pose(top,cx,y0+H/2,{h:H,L:680,r:A(2.6),z:3,scotch:capuche(top)?[.2,.33,-38]:[.17,.12,-38]})}else of('bas').forEach(p=>pose(p,cx,760,{h:104*U,L:560,r:A(2)}));
   of('chaussures').forEach(p=>pose(p,cx+(cote.length?20:45),1385,{l:p.seule?330:390,HM:300,r:A(5),z:2}));
-  cote.forEach((p,i)=>pose(p,i?770:740,i?1130:630,{h:HT(p)*U*(i?.6:.84),L:i?400:560,r:6+A(2),z:4,scotch:[.86,.11,38]}));
+  cote.forEach((p,i)=>pose(p,i?770:740,i?1130:630,{h:HT(p)*U*(i?.6:.84),L:i?400:560,r:6+A(2),z:4,scotch:[.81,.12,38]}));
   acc.forEach((p,i)=>pose(p,845,(cote.length?1090:640)+i*270,{h:300,L:290,r:A(9),z:5}));bij.forEach((p,i)=>pose(p,[120,170,105][i%3],[1010,1210,840][i%3],{h:210,L:200,r:A(9),z:5}));
   if(t){const H=33*U*1.22*t.t/t.cy*(t.cy<.93?1.05:1);L.push({cle:'tete',tete:true,u:'_blob/'+encodeURIComponent(t.img),x:cx+(t.dx||0)*U,y:24+H/2+(t.dy||0)*U,h:H,L:460,r:A(5),s:1,z:6,nom:'Ta tête'})}
   for(const q of L){const v=k.pose?.[q.cle];if(v)for(const a of['x','y','r','s','z'])if(Number.isFinite(v[a]))q[a]=v[a]}

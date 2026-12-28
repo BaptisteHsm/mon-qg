@@ -1,0 +1,15 @@
+name: WebKit
+on:
+  push:
+    branches: [essai]
+  workflow_dispatch:
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49 && npx playwright install --with-deps webkit
+      - run: NODE_PATH=/tmp/pw/node_modules node essais/webkit.cjs
