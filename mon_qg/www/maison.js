@@ -134,6 +134,8 @@ function vueJeux(){
     let r=[],w=0,un=true;const reste=[...cols],fin=()=>{if(r.length)R.push(rayon(r,un?`${nom} · ${G.length}`:'',i++));un=false;r=[];w=0};while(reste.length){let k=reste.findIndex(c=>w+c.w<=max);if(k<0){if(!r.length)k=0;else{fin();continue}}const[c]=reste.splice(k,1);r.push(c.e);w+=c.w}fin()}
   while(R.length<3)R.push(rayon([],'',i++));z.append(...R);z.querySelectorAll('.ray button').forEach(b=>voit.observe(b))
 }
+// Un jeu ajouté sans feuille de score en reçoit une dès que son nom existe dans le compteur
+const deja=new Set();function relie(){const C=cata();for(const[id,j]of M.jeux){if(j.k||deja.has(id))continue;deja.add(id);const n=plat(j.nom),k=Object.keys(C).find(k=>plat(C[k].n)===n||k==='cinqrois'&&/^(les |le jeu des )?(cinq|5) rois$|^five crowns$/.test(n));if(k&&!tenu(k))maj('jeux',id,{k}).catch(()=>{})}}
 const VUE={livres:vueLivres,cave:vueCave,jeux:vueJeux};let large=0;
 const dessine=()=>{const v=document.body.dataset.vue;if(VUE[v])VUE[v]()};
 new ResizeObserver(()=>{const w=$('ecran').clientWidth;if(Math.abs(w-large)>8){large=w;dessine()}}).observe($('ecran'));
@@ -276,6 +278,6 @@ const resume=()=>{const l=[...M.livres.values()],c=[...M.cave.values()].filter(v
 QG.maison2={vue:v=>VUE[v]?.(),fiche,maj:change,resume,cuisine,combien:n=>{filtre.jeux=n;QG.dressing.vue('jeux')},M,bouteille,dos,boite,tranche,ajoutLivre,ajoutVin,ajoutJeu,etiq,couv,boiteP,chercheB};
 (async()=>{const c=window.claude;if(!c)return;[db,assets,sample]=await Promise.all(['db','assets','sample'].map(n=>c.use(n).catch(()=>null)));if(!db)return;
   QG.etat().then(e=>{moi=e.id||'moi';return QG.personnes()}).then(l=>{gens=l;change()}).catch(()=>{});let n=0;
-  for(const t in N)db.collection(N[t]).onSnapshot(s=>{M[t]=new Map(s.docs.map(d=>[d.id,d.data()]));if(++n>=3)pret=true;change()},()=>{})})();
+  for(const t in N)db.collection(N[t]).onSnapshot(s=>{M[t]=new Map(s.docs.map(d=>[d.id,d.data()]));if(t==='jeux')relie();if(++n>=3)pret=true;change()},()=>{})})();
 if(document.fonts?.load)document.fonts.load(`700 20px "Playfair Display"`).then(change).catch(()=>{});
 }

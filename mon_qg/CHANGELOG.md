@@ -1,5 +1,10 @@
 # Historique
 
+## 2.3.1
+
+- Jeux : Les Cinq Rois, avec sa feuille de score, ses règles et la partie express. Le nombre de cartes et l'atout de chaque manche sont affichés.
+- Un jeu ajouté sans feuille de score en reçoit une si son nom existe dans le compteur.
+
 ## 2.3.0
 
 - Jeux, « Photo du côté » : recadrer la photo principale pour en faire la tranche, choisir une photo trouvée sur internet, ou en prendre une autre. « Enlever ce côté » revient au titre.

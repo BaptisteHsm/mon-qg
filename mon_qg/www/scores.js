@@ -35,6 +35,7 @@ phase10:{n:'Phase 10',cat:'c',e:'phase',min:2,max:6,low:1,deal:1,chips:[5,10,15,
 uno:{n:'UNO',cat:'c',e:'hand',min:2,max:10,deal:1,chips:[1,2,3,4,5,6,7,8,9,20,50],hint:'Chiffre : sa valeur. +2, inversion, passe : 20. Joker et +4 : 50.',o:HANDO('g',500,[200,300,500])},
 unoflip:{n:'UNO Flip',cat:'c',e:'hand',min:2,max:10,deal:1,chips:[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60],hint:'+1 : 10. +5, inversion, passe, flip : 20. Passe à tous : 30. Joker : 40. Joker +2 : 50. Joker couleur : 60.',o:HANDO('g',500,[200,300,500])},
 unowild:{n:'UNO All Wild',cat:'c',e:'hand',min:2,max:10,deal:1,chips:[20,50],hint:'Joker simple : 20. Joker avec action : 50.',o:HANDO('g',500,[200,300,500])},
+cinqrois:{n:'Les Cinq Rois',cat:'c',al:'five crowns 5 rois cinq rois 5 couronnes',e:'pts',min:2,max:7,low:1,deal:1,ro:1,chips:[3,4,5,6,7,8,9,10,[11,'Valet'],[12,'Dame'],[13,'Roi'],[20,'Atout'],[50,'Joker']],hint:(r,g)=>{const n=r+14-(g.o.t||11);return n>13?'':`${n} cartes chacun. Atout : les ${n===11?'valets':n===12?'dames':n===13?'rois':n}, 20 points l’un. Celui qui a tout posé marque 0.`},o:[['t','Partie','',[[11,'Complète, 11 manches'],[6,'Express, 6 manches']],11]]},
 rami:{n:'Rami',cat:'c',e:'hand',min:2,max:6,deal:1,chips:[1,2,3,4,5,6,7,8,9,10,11,20],fixed:[100,200],hint:'Figures : 10. As : 1 ou 11. Joker : 20. Rien posé : 100. Rami sec : 200.',o:HANDO('c',500,[200,500,1000])},
 belote:{n:'Belote',cat:'c',min:4,max:4,team:1,deal:1,r:'Donne',fix:{v:'b'},o:[fin([501,1000,1500,2000],1000),['eg','Égalité','Quand les deux équipes ont le même total',[['l','Litige'],['d','Preneur dedans']],'l'],['an','Annonces','Tierce, cinquante, cent, carré',half,'0'],['ar','Arrondir à la dizaine','',half,'0']]},
 coinche:{n:'Coinche',cat:'c',al:'contree belote',e:'belote',min:4,max:4,team:1,deal:1,r:'Donne',fix:{v:'c'},o:[fin([501,1000,1500,2000],1000),['pt','Points marqués','Contrat seul, ou contrat plus points faits',[['f','Demandés + faits'],['d','Demandés']],'f'],['ar','Arrondir à la dizaine','',half,'0']]},
@@ -275,6 +276,30 @@ Joue une carte, puis applique son effet. Avec une seule carte en main, dis « UN
 - Échange forcé : tu échanges ta main avec un joueur.
 # Points
 Le gagnant marque 20 points par joker simple et 50 par carte à effet restés chez les autres. Premier à 500.`,
+cinqrois:`# But du jeu
+Un rami à cinq couleurs, avec l'étoile en plus. Garder le plus petit total sur onze manches.
+# Mise en place
+116 cartes : du 3 au roi en cinq couleurs, en double, et 6 jokers.
+- Manche 1 : 3 cartes chacun. Manche 2 : 4 cartes, et ainsi de suite jusqu'à 13 cartes à la manche 11.
+- Une carte retournée lance la défausse. Le donneur change à chaque manche.
+# Atout
+L'atout est la valeur égale au nombre de cartes reçues : les 3 à la manche 1, les 4 à la manche 2, puis valets avec 11 cartes, dames avec 12 et rois avec 13.
+# À ton tour
+- Prends la carte de la pioche ou celle de la défausse.
+- Défausse une carte.
+- Si toute ta main entre dans des combinaisons, pose-la.
+# Combinaisons
+- Famille : au moins 3 cartes de même valeur, de n'importe quelle couleur.
+- Suite : au moins 3 cartes qui se suivent, de la même couleur.
+- Un atout ou un joker remplace n'importe quelle carte. On peut en mettre plusieurs dans une combinaison.
+# Fin de manche
+Quand un joueur pose toute sa main, chacun des autres joue un dernier tour, puis pose ce qu'il peut.
+# Points
+- Seules les cartes non posées comptent : 3 à 10 leur valeur, valet 11, dame 12, roi 13, atout 20, joker 50.
+- Après la manche 11, le plus petit total gagne.
+- Pioche vide : mélange la défausse pour en refaire une.
+# Variante express
+On commence à 8 cartes, atout 8. La partie dure six manches.`,
 rami:`# But du jeu
 Poser toutes ses cartes en formant des combinaisons.
 # Mise en place
@@ -1315,7 +1340,7 @@ La distance et le nombre de palets varient selon les clubs.`
 };
 RULES.take5=RULES.six;
 /* Pages lues pour vérifier ces règles */
-const SOURCES={skyjoaction:'https://regles2jeux.fr/regle-du-skyjo-action/',skull:'https://en.doc.boardgamearena.com/Gamehelpskullking',flip:'https://www.regles-du-jeu.net/regles-de-flip7/',phase10:'https://regles2jeux.fr/regle-du-phase-10/',uno:'https://service.mattel.com/instruction_sheets/53641.pdf',unoflip:'https://gamerules.com/rules/uno-flip/',unowild:'https://gamerules.com/rules/uno-all-wild/',rami:'https://www.regles-du-jeu.net/les-regles-du-rami/',belote:'https://www.regles-du-jeu.net/jeux-de-cartes/regles-de-la-belote/',tarot:'https://www.pagat.com/tarot/frtarot.html',canasta:'https://www.regles-du-jeu.net/regles-du-jeu-de-la-canasta/',mito:'https://www.regles-du-jeu.net/regles-du-jeu-de-mito/',trio:'https://officialgamerules.org/game-rules/trio-card-game-rules/',pili:'https://www.regles-du-jeu.net/regles-du-pili-pili/',cabo:'https://en.wikipedia.org/wiki/Cabo_(game)',scout:'https://gamerules.com/rules/scout/',schotten:'https://www.regles-du-jeu.net/regles-du-schotten-totten/',loveletter:'https://officialgamerules.org/game-rules/love-letter/',gangoffour:'https://rulespal.com/gang-of-four/rulebook',llama:'https://www.regles-du-jeu.net/regles-du-lama/',lobo:'https://regles2jeux.fr/la-regle-de-lobo-77/',blancmanger:'https://www.regles-du-jeu.net/regles-du-blanc-manger-coco/',ttmc:'https://www.regles-du-jeu.net/regles-de-tu-te-mets-combien/',topten:'https://www.cocktailgames.com/wp-content/uploads/2020/01/Top_ten_regles_BD.pdf',burgerquiz:'https://rulespal.com/burger-quiz-2018/rulebook',hitster:'https://officialgamerules.org/game-rules/hitster/',justone:'https://www.regles-du-jeu.net/regles-just-one/',concept:'https://cdn.shopify.com/s/files/1/2546/6116/files/rules-concept.pdf',azul:'https://www.regles-du-jeu.net/?p=6988',carcassonne:'https://www.regles-du-jeu.net/regles-du-jeu-de-carcassonne/',welcome:'https://cdn.shopify.com/s/files/1/2546/6116/files/rules-welcome-to.pdf',qwinto:'https://en.doc.boardgamearena.com/Gamehelpqwinto',takenoko:'https://www.regles-du-jeu.net/regles-de-takenoko/',kingdombuilder:'https://ultraboardgames.com/kingdom-builder/game-rules.php',cascadia:'https://gamerules.com/rules/cascadia-rules/',harmonies:'https://www.regles-du-jeu.net/regles-du-jeu-harmonies/',akropolis:'https://www.regles-du-jeu.net/regles-dakropolis/',seasalt:'https://gamerules.com/rules/sea-salt-paper/',palets:'https://conseilsport.decathlon.fr/jeu-de-palets-breton-les-regles-du-jeu'};
+const SOURCES={cinqrois:'https://www.lesjouetsenbois.com/files/catalog/products/documents/gigamic-les-cinq-rois-regles-03-2018.pdf',skyjoaction:'https://regles2jeux.fr/regle-du-skyjo-action/',skull:'https://en.doc.boardgamearena.com/Gamehelpskullking',flip:'https://www.regles-du-jeu.net/regles-de-flip7/',phase10:'https://regles2jeux.fr/regle-du-phase-10/',uno:'https://service.mattel.com/instruction_sheets/53641.pdf',unoflip:'https://gamerules.com/rules/uno-flip/',unowild:'https://gamerules.com/rules/uno-all-wild/',rami:'https://www.regles-du-jeu.net/les-regles-du-rami/',belote:'https://www.regles-du-jeu.net/jeux-de-cartes/regles-de-la-belote/',tarot:'https://www.pagat.com/tarot/frtarot.html',canasta:'https://www.regles-du-jeu.net/regles-du-jeu-de-la-canasta/',mito:'https://www.regles-du-jeu.net/regles-du-jeu-de-mito/',trio:'https://officialgamerules.org/game-rules/trio-card-game-rules/',pili:'https://www.regles-du-jeu.net/regles-du-pili-pili/',cabo:'https://en.wikipedia.org/wiki/Cabo_(game)',scout:'https://gamerules.com/rules/scout/',schotten:'https://www.regles-du-jeu.net/regles-du-schotten-totten/',loveletter:'https://officialgamerules.org/game-rules/love-letter/',gangoffour:'https://rulespal.com/gang-of-four/rulebook',llama:'https://www.regles-du-jeu.net/regles-du-lama/',lobo:'https://regles2jeux.fr/la-regle-de-lobo-77/',blancmanger:'https://www.regles-du-jeu.net/regles-du-blanc-manger-coco/',ttmc:'https://www.regles-du-jeu.net/regles-de-tu-te-mets-combien/',topten:'https://www.cocktailgames.com/wp-content/uploads/2020/01/Top_ten_regles_BD.pdf',burgerquiz:'https://rulespal.com/burger-quiz-2018/rulebook',hitster:'https://officialgamerules.org/game-rules/hitster/',justone:'https://www.regles-du-jeu.net/regles-just-one/',concept:'https://cdn.shopify.com/s/files/1/2546/6116/files/rules-concept.pdf',azul:'https://www.regles-du-jeu.net/?p=6988',carcassonne:'https://www.regles-du-jeu.net/regles-du-jeu-de-carcassonne/',welcome:'https://cdn.shopify.com/s/files/1/2546/6116/files/rules-welcome-to.pdf',qwinto:'https://en.doc.boardgamearena.com/Gamehelpqwinto',takenoko:'https://www.regles-du-jeu.net/regles-de-takenoko/',kingdombuilder:'https://ultraboardgames.com/kingdom-builder/game-rules.php',cascadia:'https://gamerules.com/rules/cascadia-rules/',harmonies:'https://www.regles-du-jeu.net/regles-du-jeu-harmonies/',akropolis:'https://www.regles-du-jeu.net/regles-dakropolis/',seasalt:'https://gamerules.com/rules/sea-salt-paper/',palets:'https://conseilsport.decathlon.fr/jeu-de-palets-breton-les-regles-du-jeu'};
 
 /* Vignettes originales, une par jeu, en 48 × 48. Lumière en haut à gauche.
    Aucune ne reprend un logo, une boîte ou un personnage d'éditeur. */
@@ -1345,6 +1370,7 @@ const pin=(x,y,s)=>G(x,y,0,P('M-2.500-6c0-2-1.500-3-1.500-6a4 4 0 0 1 8 0c0 3-1.
 const steel=(x,y,r)=>C(x+1.500,y+2,r,'#0003')+C(x,y,r,'#8d98a5')+C(x-r*.18,y-r*.18,r*.78,'#b4bec9')+C(x-r*.35,y-r*.38,r*.28,'#eef3f7')+L(`M${x-r*.8} ${y+r*.3}q${r*.8} ${r*.5} ${r*1.6} 0`,'#6d7885',1);
 const V={
 skyjo:['#2374bd',grid(['#3cb371','#f6c445','#8fd4f5','#e4574c','#3cb371','#f6c445'])],
+cinqrois:['#5a1f5e',[['#d93b3b',-32,9],['#f08a3c',-16,16.500],['#f6c445',0,24],['#3cb371',16,31.500],['#4f8fe0',32,39]].map(([f,a,x],q)=>K(x,30+Math.abs(q-2)*2.300,a,'#fbf5e6',crown(0,-3,.52,f)+[heart,diam,star,spade,(x,y,s,f)=>C(x-3,y+1,3,f)+C(x+3,y+1,3,f)+C(x,y-3,3,f)+R(x-.8,y+1,1.600,5,.5,f)][q](0,6,q===4?.75:.42,f),13,21)).join('')+crown(24,10.500,.8,gold)],
 skyjoaction:['#5b2fa6',grid(['#f6c445','#8fd4f5','#3cb371','#8fd4f5','#e4574c','#f6c445'],P('M28 5L13 27h9l-4 17 17-24h-9z','#0004')+P('M27 4L12 26h9l-4 17 17-24h-9z','#fff'))],
 skull:['#1a3a6b',C(38,10,4,'#f0e2b0')+skull+crown(24,10.500,.95,gold)],
 flip:['#0f858c',K(24,24,0,cr,T('7',0,7,20,'#e4572e'),22,31)+L('M7 30A18 18 0 0 1 8 16','#ffd15c',3)+P('M4 17l5-7 4 8z','#ffd15c')+L('M41 18a18 18 0 0 1-1 14','#ffd15c',3)+P('M44 31l-5 7-4-8z','#ffd15c')],
@@ -1720,7 +1746,7 @@ play(){
   <h3>Poignée de la défense</h3>${seg('gd',tri,d.gd)}
   <h3>Chelem</h3>${seg('ch',[[0,'Non'],[200,'Réussi, non annoncé'],[400,'Annoncé, réussi'],[-200,'Annoncé, raté']],d.ch)}`;
  }
- const hint=c.hint?`<p class="sub">${c.hint}</p>`:'',names=g.p.map((q,i)=>[i,q.n]);
+ const ht=typeof c.hint==='function'?c.hint(r,g):c.hint,hint=ht?`<p class="sub">${ht}</p>`:'',names=g.p.map((q,i)=>[i,q.n]);
  const cum=()=>{const x=score({...g,r:g.r.filter((_,q)=>q<r)}).tot;return x};
  const num=(i,p,v,neg=0,mx=9999)=>`<input type="number" inputmode="${neg?'text':'numeric'}" id="h${i}" data-h="${i}" data-min="${neg?-9999:0}" data-max="${mx}" aria-label="Points de ${esc(g.p[i].n)}" style="width:92px;flex:none" value="${v||''}" placeholder="0">`;
  const chips=(i,p,l,x='')=>`<div class="chips">${l.map(q=>{const[v,t]=Array.isArray(q)?q:[q,sg(q)];return btn('inc',t,'',`data-p="${p}.${i}" data-v="${v}" ${c.neg?'data-neg="1"':''} ${c.top?`data-max="${c.top}"`:''}`)}).join('')}${c.neg?btn('flipsign','+ / −','',`data-p="${p}.${i}"`):''}${x}${btn('set','Effacer','',`data-p="${p}.${i}" data-v="0"`)}</div>`;
