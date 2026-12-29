@@ -3,6 +3,8 @@
 ## 2.5.0
 
 - Jeux : l'armoire se range à la main. « Ranger » la déverrouille, « Terminé » la verrouille. Boîtes à déplacer au doigt, à empiler, à mettre debout ou à coucher, étagères à nommer. Le rangement est commun à la maison.
+- Jeux : image au choix, à l'ajout ou dans la fiche (« Sans image », « Mettre une image »). La recherche s'arrête au bout de 2 minutes 30 par jeu et ne recommence pas toute seule.
+- Livres et jeux : couleurs fidèles sur les étagères, sans le voile clair.
 
 ## 2.4.3
 
