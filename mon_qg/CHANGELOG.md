@@ -1,5 +1,10 @@
 # Historique
 
+## 2.4.1
+
+- Skull King : mise réussie en vert, mise ratée en rouge, et plus de saisie de bonus sur une mise ratée (sauf si l'option « Toujours » est choisie).
+- Scores : « Reprendre » devient « Tour suivant ».
+
 ## 2.4.0
 
 - Sur téléphone, le bandeau du haut de Home Assistant disparaît : l'application prend tout l'écran. Un bouton sur l'accueil ouvre le menu de Home Assistant. Il faut Home Assistant 2026.2 ou plus récent, et 2026.8 pour aller jusqu'aux bords.
