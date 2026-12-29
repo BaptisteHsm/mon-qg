@@ -76,6 +76,9 @@ function decoupe(u,T){
     return{c,w:c.width/T,h:c.height/T,iw:w/T,ih:h/T,pts:pts.map(l=>l.map(([a,b])=>[(a*w+M)/c.width,(b*h+M)/c.height]))}});
   p.catch(()=>reserve.delete(cle));reserve.set(cle,p);const max=26,l=[...reserve.keys()].filter(k=>(+/^\d+/.exec(k)>500)===(T>500));if(l.length>(T>500?max:60))reserve.delete(l[0]);return p
 }
+const dans=([x,y],pts)=>{let r=false;for(const l of pts){let i=false;for(let a=0,b=l.length-1;a<l.length;b=a++)if(l[a][1]>y!==l[b][1]>y&&x<(l[b][0]-l[a][0])*(y-l[a][1])/(l[b][1]-l[a][1])+l[a][0])i=!i;r||=i}return r};
+// Le scotch se pose là où commence vraiment le vêtement, en venant du coin
+const bordScotch=(d,g)=>{for(let t=.04;t<.6;t+=.01){const x=g?t:1-t;if(dans([x,t],d.pts))return[x+(g?.012:-.012),t+.012,g?-38:38]}return null};
 const montre=(s,cl='')=>{let c=s.c;if(c.parentNode){const[d,x]=toile(c.width,c.height);x.drawImage(c,0,0);c=d}c.className=cl;return c};
 
 // ---- Mise en page d'un look. u = 1 cm environ
@@ -88,16 +91,16 @@ function pose0(k){
   const robe=of('robe')[0],top=robe||of('pull')[0]||of('haut')[0]||of('veste')[0],cote=[...of('veste'),...(robe?of('pull'):[]),...of('haut')].filter(p=>p!==top),acc=of('accessoire'),bij=of('bijou');
   const cx=cote.length?395:acc.length?450:500,y0=(t?215:110)-(top&&capuche(top)?100:0);
   const pose=(p,x,y,o)=>L.push({cle:p.id||p.nom,p,u:O().src(p),x,y,r:0,s:1,z:1,...o});
-  if(top){const H=HT(top)*U;of('bas').forEach(p=>robe||pose(p,cx+8,(t?215:110)+45*U+HT(p)*U/2,{h:HT(p)*U,L:560,r:A(2),z:1}));pose(top,cx,y0+H/2,{h:H,L:680,r:A(2.6),z:3,scotch:capuche(top)?[.2,.33,-38]:[.17,.12,-38]})}else of('bas').forEach(p=>pose(p,cx,760,{h:104*U,L:560,r:A(2)}));
+  if(top){const H=HT(top)*U;of('bas').forEach(p=>robe||pose(p,cx+8,(t?215:110)+45*U+HT(p)*U/2,{h:HT(p)*U,L:560,r:A(2),z:1}));pose(top,cx,y0+H/2,{h:H,L:680,r:A(2.6),z:3,scotch:'g'})}else of('bas').forEach(p=>pose(p,cx,760,{h:104*U,L:560,r:A(2)}));
   of('chaussures').forEach(p=>pose(p,cx+(cote.length?20:45),1385,{l:p.seule?330:390,HM:300,r:A(5),z:2}));
-  cote.forEach((p,i)=>pose(p,i?770:740,i?1130:630,{h:HT(p)*U*(i?.6:.84),L:i?400:560,r:6+A(2),z:4,scotch:[.81,.12,38]}));
+  cote.forEach((p,i)=>pose(p,i?770:740,i?1130:630,{h:HT(p)*U*(i?.6:.84),L:i?400:560,r:6+A(2),z:4,scotch:'d'}));
   acc.forEach((p,i)=>pose(p,845,(cote.length?1090:640)+i*270,{h:300,L:290,r:A(9),z:5}));bij.forEach((p,i)=>pose(p,[120,170,105][i%3],[1010,1210,840][i%3],{h:210,L:200,r:A(9),z:5}));
   if(t){const H=33*U*1.22*t.t/t.cy*(t.cy<.93?1.05:1);L.push({cle:'tete',tete:true,u:'_blob/'+encodeURIComponent(t.img),x:cx+(t.dx||0)*U,y:24+H/2+(t.dy||0)*U,h:H,L:460,r:A(5),s:1,z:6,nom:'Ta tête'})}
   for(const q of L){const v=k.pose?.[q.cle];if(v)for(const a of['x','y','r','s','z'])if(Number.isFinite(v[a]))q[a]=v[a]}
   return L
 }
 const HB=k=>k.titre?1640:1490;
-const mesure=(q,s)=>{let e=q.h?q.h/s.ih:q.l/s.iw;e=Math.min(e,(q.L||1e4)/s.iw,(q.HM||1e4)/s.ih);q.W=s.w*e;q.H=s.h*e};
+const mesure=(q,s)=>{if(typeof q.scotch==='string')q.scotch=bordScotch(s,q.scotch==='g');let e=q.h?q.h/s.ih:q.l/s.iw;e=Math.min(e,(q.L||1e4)/s.iw,(q.HM||1e4)/s.ih);q.W=s.w*e;q.H=s.h*e};
 // Papier assorti : le plus loin des couleurs des vêtements
 const moyennes=new Map();
 function moyenne(u,c){let m=moyennes.get(u);if(!m){const[a,x]=toile(12,12);x.drawImage(c,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200){r+=d[i];g+=d[i+1];b+=d[i+2];n++}m=n?[r/n,g/n,b/n]:[128,128,128];moyennes.set(u,m)}return m}
@@ -137,7 +140,6 @@ function manip(bd,couche,l,H,o){
   const ec=e=>{const b=bd.getBoundingClientRect(),c=1000/b.width;return[(e.clientX-b.left)*c,(e.clientY-b.top)*c]},sc=([x,y])=>[(x-Z.x)/Z.z,(y-Z.y)/Z.z];
   const cadre=(z,x,y)=>{const a=grand();Z.z=Math.min(4,Math.max(1,z));Z.x=Math.min(0,Math.max(1000*(1-Z.z),x));Z.y=Math.min(0,Math.max(H*(1-Z.z),y));couche.style.transform=grand()?`translate(${Z.x/10}%,${Z.y/H*100}%) scale(${Z.z})`:'';bd.classList.toggle('zoome',grand());if(a!==grand())o.vue(sel,grand());if(Z.z>1.5)o.net?.()};
   const normal=()=>{couche.classList.add('revient');setTimeout(()=>couche.classList.remove('revient'),400);cadre(1,0,0)};
-  const dans=([x,y],pts)=>{let r=false;for(const l of pts){let i=false;for(let a=0,b=l.length-1;a<l.length;b=a++)if(l[a][1]>y!==l[b][1]>y&&x<(l[b][0]-l[a][0])*(y-l[a][1])/(l[b][1]-l[a][1])+l[a][0])i=!i;r||=i}return r};
   const touche=([x,y])=>[...l].sort((a,b)=>b.z-a.z||l.indexOf(b)-l.indexOf(a)).find(q=>{const a=-q.r*Math.PI/180,X=x-q.x,Y=y-q.y,u=(X*Math.cos(a)-Y*Math.sin(a))/q.s/q.W+.5,v=(X*Math.sin(a)+Y*Math.cos(a))/q.s/q.H+.5;return q.W*q.s<260?u>0&&u<1&&v>0&&v<1:dans([u,v],q.d.pts)});
   const repart=()=>{const p=[...P.values()].slice(0,2);base={...(act?{x:act.x,y:act.y,r:act.r,s:act.s}:{}),p:p.map(a=>act?sc(a):[...a]),Z:{...Z}}};
   bd.addEventListener('touchstart',e=>{if(act||e.touches.length>1&&o.zoom||grand()||touche(sc(ec(e.changedTouches[0]))))e.preventDefault()},{passive:false}); // sinon, le doigt fait défiler la page
@@ -253,9 +255,9 @@ function suit(){
 }
 const vedette=()=>{const L=O().looks.filter(k=>k.ids.filter(i=>O().get(i)).length>1),j=O().jour(Date.now());const k=L.find(k=>k.porte===j)||[...L].filter(k=>k.porte).sort((a,b)=>b.porte.localeCompare(a.porte))[0]||L.find(k=>k.fav)||L[0];if(k)return{...k,pose:null,decor:'',titre:''};
   const g=c=>O().pieces.find(p=>p.cat===c&&!QG.garde.vente(p)&&!sale(p)&&O().cutout(p));const l=[g('robe')||g('pull')||g('haut')||g('veste'),!g('robe')&&g('bas')].filter(Boolean);return l.length?{ids:l.map(p=>p.id)}:null};
-const etiq=(n,nom,det,c,x,y,r,f)=>{const e=el('div',{className:'etiq'},el('b',{textContent:n}),el('span',{},el('strong',{textContent:nom}),el('small',{textContent:det})));e.style.cssText=`left:${x/10}%;top:${y/HP*100}%;rotate:${r}deg;--c:${c};--e:${encre(c)}`;e.onclick=f;return e};
+const etiq=(n,nom,det,c,x,y,r,f,l)=>{const e=el('div',{className:'etiq'},el('b',{textContent:n}),el('span',{},el('strong',{textContent:nom}),el('small',{textContent:det})));e.style.cssText=`left:${x/10}%;top:${y/HP*100}%;rotate:${r}deg;--c:${c};--e:${encre(c)}`;if(l){e.classList.add('haute');e.style.width=l/10+'%'}e.onclick=f;return e};
 const colle=(p,d,q,extra)=>{ // q : boîte où faire tenir la pièce
-  const e=Math.min(q.w/d.iw,q.h/d.ih),b=el('button',{type:'button',className:'mpiece'},montre(d));b.style.cssText=`left:${q.x/10}%;top:${q.y/HP*100}%;width:${d.w*e/10}%;z-index:${q.z||1};rotate:${q.r}deg`;if(q.scotch){const r=el('i',{className:'ruban'});r.style.cssText=`left:${q.scotch[0]*100}%;top:${q.scotch[1]*100}%;width:${150/(d.w*e)*100}%;rotate:${q.scotch[2]}deg`;b.append(r)}if(extra)b.append(extra);return b};
+  if(q.scotch)q.scotch=bordScotch(d,q.scotch==='g');const e=Math.min(q.w/d.iw,q.h/d.ih),b=el('button',{type:'button',className:'mpiece'},montre(d));b.style.cssText=`left:${q.x/10}%;top:${q.y/HP*100}%;width:${d.w*e/10}%;z-index:${q.z||1};rotate:${q.r}deg`;if(q.scotch){const r=el('i',{className:'ruban'});r.style.cssText=`left:${q.scotch[0]*100}%;top:${q.scotch[1]*100}%;width:${150/(d.w*e)*100}%;rotate:${q.scotch[2]}deg`;b.append(r)}if(extra)b.append(extra);return b};
 const titreP=(t,c,max=700)=>{const[,x]=toile(1,1);x.font='100px Mag';const s=Math.min(215,max/x.measureText(t).width*100),h=el('h2',{textContent:t});h.style.cssText=`font-size:${s/10}cqw;color:${c}`;return h};
 async function compose(p){
   const e=p.e;await polices;const w=Math.round((e.clientWidth||390)*Math.min(2,devicePixelRatio||1)),[f,x]=toile(w,w*HP/1000),k=w/1000,h=hasard(graine(p.cle)),frais=()=>p.fait&&pages.includes(p);f.className='fond';x.save();x.scale(k,k);
@@ -267,15 +269,17 @@ async function compose(p){
   if(vif){dechire(x,k,[[-60,HP*.3],[1060,HP*.23],[1060,HP*.62],[-60,HP*.68]],'#eee6d4',h,['#d9cdb4',HP*.25,HP*.95]);dechire(x,k,[[-60,HP*.79],[560,HP*.75],[520,HP+60],[-60,HP+60]],a2,h)}
   else{dechire(x,k,[[-60,HP*.19],[690,HP*.14],[650,HP*.6],[-60,HP*.64]],c,h,[ombree(c,.8),HP*.14,HP*.85]);dechire(x,k,[[410,HP*.63],[1060,HP*.6],[1060,HP*.95],[370,HP*.97]],p.cat==='veste'?'#d65434':p.cat==='bas'?'#34547a':'#34547a',h)}
   x.restore();couvre(x,1000,HP,k);
-  const T=titreP(NOMS[p.cat],encre(base==='#eee6d4'?KRAFT:base)),nb=el('div',{className:'nb'},el('b',{textContent:p.sur>1?`${p.k}/${p.sur}`:p.tot}),el('span',{textContent:p.sur>1?p.tot+(p.cat==='chaussures'?' paires':' pièces'):p.cat==='chaussures'?'paire'+(p.tot>1?'s':''):'pièce'+(p.tot>1?'s':'')}));nb.style.color=encre(base==='#eee6d4'?KRAFT:base);if(!vif&&p.sur<2)nb.firstChild.style.color=c==='#f0be46'?'#34547a':c;
+  const T=titreP(NOMS[p.cat],encre(base==='#eee6d4'?KRAFT:base)),nb=el('div',{className:'nb'+(p.sur>1?' suite':'')},el('b',{textContent:p.sur>1?`${p.k}/${p.sur}`:p.tot}),el('span',{textContent:p.sur>1?p.tot+(p.cat==='chaussures'?' paires':' pièces'):p.cat==='chaussures'?'paire'+(p.tot>1?'s':''):'pièce'+(p.tot>1?'s':'')}));nb.style.color=encre(base==='#eee6d4'?KRAFT:base);if(!vif&&p.sur<2)nb.firstChild.style.color=c==='#f0be46'?'#34547a':c;
   e.replaceChildren(f,T,nb,el('footer',{},el('span',{textContent:'Dressing'}),el('b',{textContent:p.n})));e.lastChild.style.color=encre(base==='#eee6d4'?KRAFT:base);
   const y0=215,zone=HP-y0-75,n=p.items.length,long=['bas','robe'].includes(p.cat),petit=PAR[p.cat],A=m=>(h()-.5)*2*m;
-  const R=n===1?[{x:455,y:y0+zone*.47,w:760,h:zone*.84,r:A(4),lab:[60,y0+zone*.9]}]:long?[{x:245,y:y0+zone*.49,w:430,h:zone*.8,r:-3+A(1),lab:[34,y0+zone*.9]},{x:655,y:y0+zone*.53,w:430,h:zone*.84,r:3+A(1),z:2,lab:[440,y0+zone*.965]}]
-    :petit?p.items.map((_,i)=>({x:[390,560,410][i],y:y0+zone/n*(i+.42),w:n>2?600:640,h:zone/n*.84,r:[5,-6,4][i]+A(1.5),z:i+1,lab:[[430,40,400][i],y0+zone/n*(i+.86)]}))
-    :[{x:385,y:y0+zone*.27,w:640,h:zone*.55,r:-5+A(1.5),lab:[36,y0+zone*.56],scotch:[.14,.13,-38]},{x:600,y:y0+zone*.715,w:600,h:zone*.55,r:5+A(1.5),z:2,lab:[36,y0+zone*.93],scotch:[.86,.12,38]}];
-  await Promise.all(p.items.map(async(it,i)=>{const q=R[i];if(q.scotch&&capuche(it))q.scotch=[i?.8:.2,.33,i?38:-38];let d;try{d=await decoupe(O().src(it),760)}catch{}if(!frais())return;
+  // Légendes en quinconce, à côté de chaque pièce : lab = [x, y, largeur]
+  const R=n===1?[{x:400,y:y0+zone*.44,w:680,h:zone*.78,r:-3+A(2),lab:petit?[560,y0+zone*.8,330]:[590,y0+zone*.84,320]}]
+    :long?[{x:185,y:y0+zone*.42,w:320,h:zone*.8,r:-2+A(1),lab:[352,y0+zone*.05,250]},{x:752,y:y0+zone*.56,w:320,h:zone*.8,r:2+A(1),z:2,lab:[340,y0+zone*.74,250]}]
+    :petit?p.items.map((_,i)=>({x:[325,625,325][i],y:y0+zone/n*(i+.47),w:n>2?540:570,h:zone/n*.86,r:[4,-5,3][i]+A(1.5),z:i+1,lab:[[622,30,622][i],y0+zone/n*(i+.3),i===1?300:290]}))
+    :[{x:325,y:y0+zone*.28,w:600,h:zone*.57,r:-4+A(1.5),lab:[628,y0+zone*.06,285],scotch:'g'},{x:625,y:y0+zone*.75,w:580,h:zone*.55,r:4+A(1.5),z:2,lab:[26,y0+zone*.66,310],scotch:'d'}];
+  await Promise.all(p.items.map(async(it,i)=>{const q=R[i];let d;try{d=await decoupe(O().src(it),760)}catch{}if(!frais())return;
     const t=p.cat==='vendre'?(it.enligne?'EN LIGNE':''):sale(it),ouvre=()=>O().ouvre(O().get(it.id)||it);if(d){const b=colle(it,d,q,t&&el('em',{className:'tampon'+(t==='RANGÉ'?' gris':''),textContent:t}));b.ariaLabel=it.nom+(t?', '+t.toLowerCase():'');b.onclick=ouvre;b.style.setProperty('--i',i);if(t)b.classList.add('absent');e.append(b)}
-    const de=p.cat==='vendre'?QG.garde.etiquette(it):[it.couleur,QG.garde.hors(it)?QG.garde.lieu(it):it.marque&&!it.nom.toLowerCase().includes(it.marque.toLowerCase())?it.marque:''].filter(Boolean).join(' · ')||'à compléter';e.append(etiq(p.debut+i+1,it.nom,de,[c,a2,'#34547a'][i%3]===base?N:[c,a2,'#34547a'][i%3],q.lab[0],Math.min(HP-150,q.lab[1]),A(3),ouvre))}))
+    const de=p.cat==='vendre'?QG.garde.etiquette(it):[it.couleur,it.taille,QG.garde.hors(it)?QG.garde.lieu(it):it.marque&&!it.nom.toLowerCase().includes(it.marque.toLowerCase())?it.marque:''].filter(Boolean).join(' · ')||'à compléter';e.append(etiq(p.debut+i+1,it.nom,de,[c,a2,'#34547a'][i%3]===base?N:[c,a2,'#34547a'][i%3],q.lab[0],Math.min(HP-215,q.lab[1]),(i%2?-1:1)*2+A(1),ouvre,q.lab[2]))}))
 }
 $('dun').addEventListener('close',()=>{tourU++;$('unp').replaceChildren()}); // rend la mémoire des images
 $('vuem').onclick=()=>{liste=!liste;try{localStorage.setItem('qg-dressing',liste?'liste':'magazine')}catch{}sigM='';O().redessine();QG.haut(0)};

@@ -8,6 +8,7 @@ import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {lireArticle, Refus} from './article.mjs';
 import {connexions} from './connexion.mjs';
+import {chercheLivre} from './livre.mjs';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const WWW = path.join(ICI, 'www');
@@ -49,7 +50,7 @@ const parHA = q => LOCAL || (q.socket.remoteAddress || '').replace('::ffff:', ''
 function compte(q, qui) { // qui : personne connectée en direct, sinon identité donnée par la passerelle
   const lit = h => Buffer.from(String(q.headers[h] || ''), 'latin1').toString('utf8').trim();
   const id = qui ? qui.id : lit('x-remote-user-id') || (LOCAL ? 'essai' : '');
-  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) throw new Refus(403, 'invalid_request', "Home Assistant n'a pas indiqué qui est connecté. Mets à jour Home Assistant, puis rouvre la page.");
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || id === FOYER) throw new Refus(403, 'invalid_request', "Home Assistant n'a pas indiqué qui est connecté. Mets à jour Home Assistant, puis rouvre la page.");
   const c = ouvreCompte(id);
   if (qui) { c.nom = qui.nom; c.identifiant = c.identifiant || qui.nom; }
   else { c.nom = lit('x-remote-user-display-name') || lit('x-remote-user-name'); c.identifiant = lit('x-remote-user-name'); }
@@ -60,6 +61,9 @@ function compte(q, qui) { // qui : personne connectée en direct, sinon identit�
   amorce(c);
   return c;
 }
+// La maison : livres, cave, jeux et parties, communs à tous les comptes. Chemins et photos commencent par « f- ».
+const FOYER = '_foyer', commun = p => typeof p === 'string' && p.startsWith('f-');
+const chacun = () => [...new Set([...comptes.keys(), ...Object.keys(gens)])].filter(i => i !== FOYER).map(ouvreCompte);
 function ouvreCompte(id) {
   let c = comptes.get(id);
   if (!c) {
@@ -97,7 +101,7 @@ function reprend(c) {
   fs.rmSync(ANCIEN + '.bak', {force: true}); fs.rmSync(ANCIENNES, {recursive: true, force: true});
   log(`Compte principal choisi, ${v.size} fiches reprises.`);
 }
-const etat = c => ({nom: c.nom, identifiant: c.identifiant || c.nom, claude: c.jeton ? 'abonnement' : cle ? 'api' : null, modele: c.jeton ? modele : modeleApi, depense: cle ? depenses(c.id) : undefined, principal: c.id === principal, aChoisir: !principal && c.admin !== false, anciennes: !principal && fs.existsSync(ANCIEN)});
+const etat = c => ({id: c.id, nom: c.nom, identifiant: c.identifiant || c.nom, claude: c.jeton ? 'abonnement' : cle ? 'api' : null, modele: c.jeton ? modele : modeleApi, depense: cle ? depenses(c.id) : undefined, principal: c.id === principal, aChoisir: !principal && c.admin !== false, anciennes: !principal && fs.existsSync(ANCIEN)});
 
 // ---------- Données : un document JSON par chemin, un fichier par compte écrit d'un bloc
 function ecrire(base, m) {
@@ -128,6 +132,7 @@ function recue(c, cle) { // fiche d'une autre personne, vue par c
   return {mode, chez, source: MOI + id, couche: 'cadeaux/' + cle, doc: {...trie(o, false), ...trie(mode === 'tout' ? o : c.docs.get('cadeaux/' + cle), true), partage: {de: gens[de] || 'un autre compte', mode}}};
 }
 function lis(c, p) {
+  if (commun(p)) return ouvreCompte(FOYER).docs.get(p);
   const k = cleDe(p); if (k) return recue(c, k)?.doc;
   const o = c.docs.get(p); if (!o || !p.startsWith(MOI)) return o;
   const avec = partages[c.id + '~' + p.slice(MOI.length)];
@@ -136,6 +141,7 @@ function lis(c, p) {
 function toutes(c) {
   const m = {}; for (const p of c.docs.keys()) if (!p.startsWith('cadeaux/')) m[p] = lis(c, p);
   for (const k in partages) { const r = recue(c, k); if (r) m[MOI + k] = r.doc; }
+  for (const [p, o] of ouvreCompte(FOYER).docs) m[p] = o;
   return m;
 }
 function touche(c, p, parti) { c.rev++; if (parti) { c.revs.delete(p); c.partis.set(p, c.rev); } else { c.revs.set(p, c.rev); c.partis.delete(p); } }
@@ -174,6 +180,7 @@ function applique(avant, op, data, retire) {
 function modifie(c, {op, path: p, data, retire}) {
   chemin(p);
   if (p.startsWith('cadeaux/')) throw new Refus(400, 'invalid_argument', 'chemin invalide');
+  const moi = c; if (commun(p)) c = ouvreCompte(FOYER);
   const {docs} = c;
   const avant = docs.get(p);
   if (op === 'delete') { if (avant === undefined && !cleDe(p)) return; }
@@ -184,7 +191,9 @@ function modifie(c, {op, path: p, data, retire}) {
   const suite = new Map(docs);
   if (op === 'delete') suite.delete(p); else { const o = {...applique(avant, op, data, retire)}; if (p.startsWith(MOI)) delete o.partage; suite.set(p, o); }
   ecrire(c.base, suite); // en mémoire seulement si le disque a suivi
-  c.docs = suite; touche(c, p, op === 'delete'); previens(c, p);
+  c.docs = suite;
+  if (moi !== c) { for (const x of new Set([moi, ...chacun()])) touche(x, p, op === 'delete'); return; }
+  touche(c, p, op === 'delete'); previens(c, p);
 }
 function depuis(c, r) {
   const {revs, partis, rev} = c;
@@ -196,6 +205,7 @@ function depuis(c, r) {
 const idOk = id => /^[A-Za-z0-9][\w.~-]{0,150}$/.test(id) && !id.includes('..');
 const typeImage = b => b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : b.subarray(0, 8).toString('latin1') === '\x89PNG\r\n\x1a\n' ? 'image/png' : b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : b.subarray(0, 4).toString() === 'GIF8' ? 'image/gif' : null;
 function rangePhoto(c, id, b) {
+  if (commun(id)) c = ouvreCompte(FOYER);
   if (!idOk(id)) throw new Refus(400, 'invalid_argument', 'identifiant invalide');
   if (!typeImage(b)) throw new Refus(415, 'unsupported_type', "ce fichier n'est pas une image");
   const f = path.join(c.photos, id); fs.writeFileSync(f + '.tmp', b); fs.renameSync(f + '.tmp', f);
@@ -349,7 +359,7 @@ async function route(q, s) {
   const c = donnees ? compte(q, qui) : null;
   if (p === '/api/deconnexion' && m === 'POST') { if (direct) await acces.quitte(q, s); return rend(s, 200, {}); }
   if (p.startsWith('/_blob/')) {
-    const id = p.slice(7), f = path.join(c.photos, id);
+    const id = p.slice(7), f = path.join((commun(id) ? ouvreCompte(FOYER) : c).photos, id);
     if (!idOk(id) || !fs.existsSync(f)) throw new Refus(404, 'not_found', 'photo introuvable');
     const h = Buffer.alloc(16), fd = fs.openSync(f, 'r'); fs.readSync(fd, h, 0, 16, 0); fs.closeSync(fd);
     return fichier(s, f, typeImage(h) || 'application/octet-stream', 'private, max-age=31536000, immutable');
@@ -363,11 +373,11 @@ async function route(q, s) {
   if (p === '/api/meteo') return rend(s, 200, await meteo());
   if (p === '/api/calendriers') { const l = await maison('/calendars'); return rend(s, 200, (Array.isArray(l) ? l : []).map(x => ({id: x.entity_id, nom: x.name || x.entity_id}))); }
   if (p.startsWith('/api/calendriers/')) return rend(s, 200, await evenements(p.slice(17)));
-  if (p === '/api/photos' && m === 'POST') return rend(s, 200, rangePhoto(c, randomBytes(16).toString('hex'), await corps(q, 15e6)));
+  if (p === '/api/photos' && m === 'POST') return rend(s, 200, rangePhoto(c, (u.searchParams.get('foyer') ? 'f-' : '') + randomBytes(16).toString('hex'), await corps(q, 15e6)));
   if (p.startsWith('/api/photos/')) {
     const id = p.slice(12); if (!idOk(id)) throw new Refus(400, 'invalid_argument', 'identifiant invalide');
     if (m === 'PUT') return rend(s, 200, rangePhoto(c, id, await corps(q, 15e6)));
-    if (m === 'DELETE') { fs.rmSync(path.join(c.photos, id), {force: true}); return rend(s, 200, {}); }
+    if (m === 'DELETE') { fs.rmSync(path.join((commun(id) ? ouvreCompte(FOYER) : c).photos, id), {force: true}); return rend(s, 200, {}); }
   }
   if (p === '/api/claude' && m === 'POST') return rend(s, 200, {id: demande(c, await lisJson(q, 40e6))});
   if (p.startsWith('/api/claude/')) {
@@ -375,11 +385,12 @@ async function route(q, s) {
     if (m === 'DELETE') { annule(t); return rend(s, 200, {}); }
     t.vu = Date.now(); return rend(s, 200, t.etat === 'fini' ? {fini: true, erreur: t.erreur, resultat: t.resultat} : {fini: false});
   }
+  if (p === '/api/livre' && m === 'POST') return rend(s, 200, await chercheLivre(await lisJson(q, 1e4)));
   if (p === '/api/article' && m === 'POST') return rend(s, 200, await lireArticle((await lisJson(q, 1e4)).url));
   if (m !== 'GET' && m !== 'HEAD') throw new Refus(405, 'invalid_request', 'méthode refusée');
   const f = path.normalize(path.join(WWW, p === '/' ? 'index.html' : p));
   if (!f.startsWith(WWW + path.sep)) throw new Refus(404, 'not_found', 'introuvable');
-  fichier(s, f, TYPES[f.split('.').pop()] || 'application/octet-stream', /detourage|\.woff2$/.test(f) ? 'private, max-age=31536000' : 'no-cache');
+  fichier(s, f, TYPES[f.split('.').pop()] || 'application/octet-stream', /detourage|[\\/]maison[\\/]|\.woff2$/.test(f) ? 'private, max-age=31536000' : 'no-cache');
 }
 http.createServer((q, s) => {
   // L'identité transmise par en-tête n'est crue que si elle vient de la passerelle de Home Assistant. Sinon, il faut une session.

@@ -1,5 +1,16 @@
 # Historique
 
+## 2.0.0
+
+- **Livres, Cave et Jeux**, communs à tous les comptes de la maison.
+- **Livres** : une bibliothèque avec les titres sur la tranche. Ajout par la couverture, le code-barres ou la photo d'une étagère entière. Lecture suivie pour chacun, livres prêtés, doublons signalés.
+- **Cave** : les bouteilles rangées par genre, avec leur vraie étiquette. Claude cherche avec quoi les servir et jusqu'à quand les garder. « Je cuisine… » choisit une bouteille de la cave.
+- **Jeux** : les vraies boîtes sur l'étagère, et un compteur de scores pour 69 jeux, avec règles, historique et statistiques.
+- Photos redressées toutes seules, coins à corriger au doigt. Seul l'intérieur du cadre est gardé.
+- Nouvelle barre : l'accueil au milieu, des icônes autour. Les cadeaux ont leur page, à part des proches.
+- Dressing : champs Coupe et Taille, légendes du magazine en quinconce.
+- Corrigé : les idées retenues et les suggestions d'un proche étaient illisibles.
+
 ## 1.9.0
 
 - La une du magazine se compose : tête, vêtements ou look gardé, pièces déplacées au doigt. « Automatique » reprend le dernier look porté.

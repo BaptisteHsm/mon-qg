@@ -1,6 +1,6 @@
 # Mon QG
 
-Assistant personnel : proches et cadeaux, dressing et looks, relié à Claude. Les données restent dans cette application.
+Assistant personnel et familial : proches et cadeaux, dressing, livres, cave à vin et jeux de société, relié à Claude. Les données restent dans cette application.
 
 ## Installer
 
@@ -56,12 +56,22 @@ L'adresse marche sur le réseau de la maison ou par VPN. N'ouvre pas ce port sur
 - Un dîner apparaît sur la fiche de toutes les personnes présentes. Il est partagé avec la fiche où il est noté.
 - **Idées de menu** : Claude tient compte des allergies, des goûts et des derniers menus. Vérifie toujours les étiquettes en cas d'allergie.
 
+## Livres, cave et jeux
+
+Ces trois pages sont **communes à tous les comptes Home Assistant** qui ouvrent l'application : chacun voit, ajoute et modifie. Les proches, les cadeaux et le dressing restent propres à chaque compte.
+
+- **Photos** : place les quatre coins si l'application ne les a pas bien trouvés, puis **Utiliser ce cadre**. Le reste de la photo n'est ni gardé, ni envoyé. Exception : la photo d'une étagère entière est lue par Claude, sans être gardée.
+- **Livres** : la couverture donne le titre, le code-barres donne l'édition exacte. Les fiches viennent du catalogue de la BnF, de Google Livres et d'Open Library. Avec une photo de la tranche, c'est elle qui apparaît sur l'étagère.
+- **Cave** : après la photo de l'étiquette, Claude cherche le vin sur le web, en une à deux minutes. Les sources sont en bas de la fiche. Les dates de garde sont des conseils. Un point orange signale une bouteille à boire cette année ou la suivante.
+- **Jeux** : cherche un jeu par son nom ou photographie sa boîte. **Scores** ouvre le compteur, aussi pour un jeu qui n'est pas sur l'étagère.
+
 ## Dressing
 
 - **Lien d'un article** : jusqu'à dix photos sont gardées. Touche une photo dans la fiche, puis **Mettre en principale**. Pour un vêtement déjà ajouté par lien : **Chercher les autres photos de l'article**.
 - **Photo portée par un mannequin** : l'application garde seulement le vêtement. Le calcul se fait sur ton appareil Home Assistant et demande environ 1 Go de mémoire libre pendant quelques secondes. S'il en manque, il est remis à plus tard. Si un bord est mal coupé : **Photo et article > Retoucher le détourage**.
 - **Température** : elle vient de Home Assistant. Bouge le curseur pour prévoir un autre moment, **Reprendre la météo** pour revenir.
 - **Collections** : dans Vêtements, **Gérer**. Classe tes vêtements d'été et d'hiver, avec leur lieu de rangement. Au changement de saison, coche ce que tu sors et ce que tu ranges. Un vêtement hors saison n'est plus proposé dans les looks.
+- **Coupe et taille** : dans la fiche d'un vêtement. Claude remplit la coupe quand elle se voit et en tient compte dans les looks.
 - **Magazine** : une couverture, puis une rubrique par type de vêtement. Glisse pour tourner la page, ou touche un onglet de couleur. Touche un vêtement pour ouvrir sa fiche, ou la couverture pour composer ta une. **Liste** affiche l'ancienne grille, avec la recherche et les filtres.
 - **Looks en collage** : pose le doigt sur une pièce et déplace-la. Pince pour agrandir tout le look, double toucher pour revenir. Pour agrandir ou tourner une seule pièce, touche-la d'abord, puis pince. La place est gardée pour chaque look. Glisse sur le fond pour faire défiler la page.
 - **Vente** : dans la fiche, état **À vendre**, puis **Préparer l'annonce**. Claude écrit le texte et conseille un prix à partir d'annonces trouvées sur le web. Tu recopies et tu publies toi-même : l'application ne se connecte jamais à Vinted ni à Leboncoin. Indique ensuite que c'est en ligne, un rappel arrive au bout de 30 jours. Les ventes restent dans **Liste**, onglet **Vendus**.

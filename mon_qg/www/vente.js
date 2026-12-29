@@ -9,7 +9,7 @@ const ecrit=async v=>{const p=P;await G().pousse(p.id,v);Object.assign(p,v)};
 function fiche(p){const e=p.enligne;$('pvb').textContent=e?'Voir la vente':p.annonce?"Voir l'annonce":"Préparer l'annonce";$('pvi').textContent=e?`En ligne sur ${OU[e.ou]||'internet'} depuis ${depuis(e.date)<1?"aujourd'hui":depuis(e.date)+' jour'+(depuis(e.date)>1?'s':'')}.`:''}
 $('pvb').onclick=()=>{const p=O().edit,prix=G().prix($('pvs').value);$('dp').close();ouvre(p,{etat:'vendre',dispo:false,prixv:prix})};
 async function ouvre(p,v){
-  P=O().get(p.id)||p;if(v)O().run(()=>ecrit(v));const a=P.annonce||{};$('annom').textContent=P.nom;$('anta').value=a.taille||'';$('anet').value=a.etat||'';$('ande').value=a.defauts||'';dit('');photos();annonce();ligne();$('dan').showModal();$('dan').scrollTop=0
+  P=O().get(p.id)||p;if(v)O().run(()=>ecrit(v));const a=P.annonce||{};$('annom').textContent=P.nom;$('anta').value=a.taille||P.taille||'';$('anet').value=a.etat||'';$('ande').value=a.defauts||'';dit('');photos();annonce();ligne();$('dan').showModal();$('dan').scrollTop=0
 }
 function photos(){
   const l=P.pvente||[];$('anps').hidden=!l.length;
@@ -28,7 +28,7 @@ async function redige(){
   try{
     const images=[];for(const x of(p.pvente||[]).slice(0,4))images.push(await O().getBlob(x.id));if(!images.length&&p.photo)images.push(await O().getBlob(p.photo));
     const q=`Prépare une petite annonce de seconde main, pour Vinted et Leboncoin, en français. Le vendeur la relit et la publie lui-même.
-Article : ${p.nom}. Type : ${p.cat}. Marque : ${p.marque||'non précisée'}.${p.modele?' Modèle : '+p.modele+'.':''} Couleur : ${p.couleur||'non précisée'}. Notes : ${p.notes||'aucune'}.${lienOk(p.lien)?' Page de l\'article neuf : '+p.lien+'.':''}
+Article : ${p.nom}. Type : ${p.cat}. Marque : ${p.marque||'non précisée'}.${p.modele?' Modèle : '+p.modele+'.':''} Couleur : ${p.couleur||'non précisée'}.${p.forme?' Coupe : '+p.forme+'.':''} Notes : ${p.notes||'aucune'}.${lienOk(p.lien)?' Page de l\'article neuf : '+p.lien+'.':''}
 Taille : ${v.taille||'non précisée'}. État déclaré : ${v.etat}. Défauts déclarés : ${v.defauts||'aucun'}.
 ${images.length?(p.pvente?.length?'Les photos montrent l\'article réel.':'La photo jointe vient de la fiche, ce n\'est peut-être pas l\'exemplaire vendu.'):''}
 Règles pour le texte : n'invente rien (ni matière, ni mesure, ni raison de vente, ni nombre de ports, ni authenticité). Cite chaque défaut déclaré tel quel, sans le minimiser. Titre : marque, type, couleur, taille si elle est connue, 60 caractères au plus. Description : 3 à 6 phrases courtes et naturelles, sans superlatif, sans émoji et sans mot-dièse.

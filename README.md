@@ -1,6 +1,6 @@
 # Mon QG
 
-Application pour Home Assistant : proches et cadeaux, dressing et looks, reliée à Claude.
+Application pour Home Assistant : proches et cadeaux, dressing, livres, cave à vin et jeux de société, reliée à Claude.
 
 Les données (fiches, photos, jeton, clé API) restent sur l'appareil qui fait tourner Home Assistant. Ce dépôt ne contient que le code.
 

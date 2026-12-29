@@ -14,9 +14,13 @@
 <script src="couleur.js"></script>
 </head><body>
 <nav id="nav" aria-label="Pages">
-<button data-v="home" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg>Accueil</button>
-<button data-v="cadeaux"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 1.500 4.500 4 8 7M12 7c3-5.500 7.500-3 4 0"/></svg>Proches</button>
-<button id="ngr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 4 6.500 5.500 11 8 10v10h8V10l2.500 1L20 6.500 15.500 4a3.600 3.600 0 0 1-7 0Z"/></svg>Dressing</button>
+<button id="ngr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 4 6.500 5.500 11 8 10v10h8V10l2.500 1L20 6.500 15.500 4a3.600 3.600 0 0 1-7 0Z"/></svg><span>Dressing</span></button>
+<button data-v="cadeaux"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 2.500-6.500 6.500-6.500s6.500 2.500 6.500 6.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14c2.500.7 4 2.900 4 6"/></svg><span>Proches</span></button>
+<button data-v="dons"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 1.500 4.500 4 8 7M12 7c3-5.500 7.500-3 4 0"/></svg><span>Cadeaux</span></button>
+<button data-v="home" class="mi" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 10.500V20a1 1 0 0 0 1 1h5.500v-6h5v6H20a1 1 0 0 0 1-1v-9.500z"/></svg><span>Accueil</span></button>
+<button data-v="livres"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM8 4h4v16H8zM13 5l3.800-1 4 15.300-3.800 1z"/></svg><span>Livres</span></button>
+<button data-v="cave"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l.5 5a5.500 5.500 0 0 1-11 0zM12 13.500V21M8.500 21h7M6.700 7.500h10.600"/></svg><span>Cave</span></button>
+<button data-v="jeux"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.700" cy="8.700" r="1.500"/><circle cx="15.300" cy="8.700" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="8.700" cy="15.300" r="1.500"/><circle cx="15.300" cy="15.300" r="1.500"/></g></svg><span>Jeux</span></button>
 </nav>
 <nav id="sous" aria-label="Dressing" hidden><button data-v="look">Look</button><button data-v="dressing">Vêtements</button><button data-v="looks">Mes looks<span id="nl"></span></button></nav>
 <div id="ecran" class="attend">
@@ -28,8 +32,9 @@
 <div id="cote">
 <form id="cmd"><label for="cmdi">Que veux-tu faire ?</label><div><input id="cmdi" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Une tenue pour sortir…"><button class="main" id="cmdb">Envoyer</button></div><p id="cmdo" role="status"></p></form>
 <section><h2>À venir</h2><div id="venir"></div></section>
+<section id="maisonh" hidden><h2>À la maison</h2><div class="ligs"></div></section>
 <section><h2>Dressing</h2><div id="rappels" hidden></div><div id="tenue"></div></section>
-<details id="donnees"><summary>Réglages et données</summary><div role="group" aria-labelledby="tont"><h3 id="tont" style="margin-bottom:8px">Couleur</h3><div id="tons"></div><p id="tonm" role="alert"></p></div><h3>Mes données</h3><p id="doc" class="soft"></p><p class="soft">Un seul fichier avec tes proches, tes vêtements, tes looks et tes photos.</p><div class="row"><button type="button" id="dox">Exporter</button><button type="button" id="doi" hidden>Importer un fichier</button></div><input type="file" id="dof" accept=".json,application/json" hidden><p id="dom" role="status"></p></details>
+<details id="donnees"><summary>Réglages et données</summary><div role="group" aria-labelledby="tont"><h3 id="tont" style="margin-bottom:8px">Couleur</h3><div id="tons"></div><p id="tonm" role="alert"></p></div><h3>Mes données</h3><p id="doc" class="soft"></p><p class="soft">Un seul fichier avec tes proches, tes vêtements, tes looks, tes photos, et les livres, vins et jeux de la maison.</p><div class="row"><button type="button" id="dox">Exporter</button><button type="button" id="doi" hidden>Importer un fichier</button></div><input type="file" id="dof" accept=".json,application/json" hidden><p id="dom" role="status"></p></details>
 </div>
 </main>
 
@@ -92,7 +97,11 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <section class="band" id="hist" hidden><h2>Mes looks</h2><div id="saved" class="cards"></div></section>
 </div>
 
+<main id="v-livres" class="col" hidden></main>
+<main id="v-cave" class="col" hidden></main>
+<main id="v-jeux" class="col" hidden></main>
 </div>
+<div id="v-scores" hidden></div>
 <div id="toast" role="status" hidden><span></span><button id="undo">Annuler</button></div>
 <dialog id="da" aria-labelledby="dat"><button type="button" class="croix" aria-label="Fermer">×</button><form>
   <h2 id="dat">Ajouter un vêtement</h2>
@@ -112,6 +121,8 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
   <p class="soft" id="ph0">Dessin fait d'après le lien. Avec la vraie photo, la couleur se corrige toute seule : sur la page de l'article, clic droit sur l'image, « Copier l'image », puis colle-la ici avec Ctrl+V. Sur téléphone, enregistre l'image et choisis-la.</p></div></details>
   <input id="pfile" type="file" accept="image/*" hidden><input id="dfile" type="file" accept="image/*" hidden>
   <div class="two"><label>Nom<input id="pn" required maxlength="80"></label><label>État<select id="pd"><option value="1">Disponible</option><option value="0">Au lavage</option><option value="pret">Prêté</option><option value="vendre">À vendre</option><option value="vendu">Vendu</option></select></label></div>
+  <div class="two"><label>Coupe<input id="pfo" maxlength="40" list="coupes" autocomplete="off" placeholder="Droite, oversize…"></label><label>Taille (facultatif)<input id="pta" maxlength="30" autocomplete="off" placeholder="M, 42, W32 L30…"></label></div>
+  <datalist id="coupes"><option value="Ajustée"><option value="Slim"><option value="Droite"><option value="Regular"><option value="Ample"><option value="Oversize"><option value="Courte"><option value="Longue"><option value="Évasée"><option value="Large"><option value="Fuselée"></datalist>
   <label id="ppr" hidden>Prêté à<input id="pret" maxlength="60" placeholder="Facultatif"></label>
   <div id="pvd" hidden><label>Prix souhaité (€)<input id="pvs" inputmode="decimal" maxlength="9"></label><div class="row"><button type="button" id="pvb">Préparer l'annonce</button></div><p id="pvi" class="soft"></p></div>
   <div class="two" id="pvu" hidden><label>Vendu à (€)<input id="pvp" inputmode="decimal" maxlength="9"></label><label>Le<input id="pvj" type="date"></label></div>
@@ -119,7 +130,7 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
   <fieldset class="chips" id="po"><legend>Styles : proposé seulement pour</legend></fieldset>
   <details id="dde"><summary>Type, marque, couleur</summary><div class="corps">
     <div class="two"><label>Catégorie<select id="pc"></select></label><label>Couleur<input id="pk" maxlength="60"></label></div>
-    <div class="two"><label>Chaleur<select id="pw"><option value="1">Léger</option><option value="2">Mi-saison</option><option value="3">Chaud</option></select></label><label>Notes<input id="pt" maxlength="160" placeholder="Coupe, matière…"></label></div>
+    <div class="two"><label>Chaleur<select id="pw"><option value="1">Léger</option><option value="2">Mi-saison</option><option value="3">Chaud</option></select></label><label>Notes<input id="pt" maxlength="160" placeholder="Matière, motif…"></label></div>
     <div class="two" id="pmr"><label>Marque<input id="pm" maxlength="40" list="mq" autocomplete="off"></label><button type="button" id="ps">Retrouver l'article</button></div><p id="pmm" class="soft" role="status"></p>
   </div></details>
   <div class="row"><button class="main">Enregistrer</button><button type="button" id="pf">Un look avec</button><button type="button" id="px" class="lien">Supprimer</button></div>
@@ -237,6 +248,18 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
   <h3>Les vêtements</h3><div class="row"><button type="button" id="unauto">Automatique : mon dernier look</button></div>
   <label id="unlo">Reprendre un look<select id="unl"></select></label><div id="unv"></div>
 </form></dialog>
+<dialog id="dcad" aria-labelledby="cah"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="cah"></h2><p id="cam" class="soft" role="status"></p><div id="caz"><canvas id="cac" aria-label="Photo avec quatre coins à placer"></canvas></div>
+  <div class="row"><button type="button" id="caa">Caler sur les bords</button><button type="button" id="cat">Tourner</button></div>
+  <button type="button" class="main" id="cao">Utiliser ce cadre</button><p class="soft">Seul l'intérieur du cadre est gardé.</p>
+</form></dialog>
+<dialog id="dfm" aria-labelledby="fmt"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <div id="fms"></div><h2 id="fmt"></h2><p id="fmm" class="soft" role="status"></p><div id="fmc"></div>
+</form></dialog>
+<dialog id="dsm" aria-labelledby="smt"><button type="button" class="croix" aria-label="Fermer">×</button><form autocomplete="off">
+  <h2 id="smt"></h2><div id="smc"></div><p id="smm" role="status"></p>
+</form></dialog>
+<input type="file" id="mfile" accept="image/*" hidden>
 <dialog id="dpar" aria-labelledby="part"><button type="button" class="croix" aria-label="Fermer">×</button><form>
   <h2 id="part">Partager des proches</h2>
   <label id="parq">Avec<select id="pars"></select></label>
@@ -279,6 +302,9 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <script src="dressing.js"></script>
 <script src="vente.js"></script>
 <script src="cadeaux.js"></script>
+<script src="cadre.js"></script>
+<script src="scores.js"></script>
+<script src="maison.js"></script>
 <script src="donnees.js"></script>
 <script src="accueil.js"></script>
 <script src="touche.js"></script>

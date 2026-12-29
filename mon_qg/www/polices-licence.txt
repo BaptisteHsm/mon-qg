@@ -1,3 +1,4 @@
+playfair.woff2 : Playfair Display, Copyright The Playfair Display Project Authors, with Reserved Font Name "Playfair Display".
 mag-titre.woff2 : extrait de Noto Serif CJK Black, Copyright Adobe et Google.
 mag-onglet.woff2 : extrait de Anton, Copyright The Anton Project Authors.
 
