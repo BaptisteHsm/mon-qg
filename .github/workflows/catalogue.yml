@@ -1,0 +1,8 @@
+name: Catalogue
+on: {push: {branches: [essai]}}
+jobs:
+  c:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node essais/catalogue.mjs
