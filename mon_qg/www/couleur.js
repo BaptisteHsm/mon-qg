@@ -9,11 +9,21 @@ const pourHA=(type,x)=>parent.postMessage({type:'home-assistant/'+type,...x},loc
 if(window.self!==window.top){
   addEventListener('message',e=>{
     const d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.type!=='home-assistant/properties')return;
-    if(!seul){if(!d.narrow)return;seul=true;document.documentElement.classList.add('seul');return pourHA('subscribe-properties',{kioskMode:true,handleSafeArea:true})}
+    if(!seul){if(!d.narrow)return;seul=true;document.documentElement.classList.add('seul');return demande()}
     const m=d.safeAreaInsets;if(m)for(const[k,v]of[['--haut',m.top],['--bas',m.bottom]])document.documentElement.style.setProperty(k,/^[\d.]+px$/.test(v)?v:'0px')
   });
   addEventListener('DOMContentLoaded',()=>{document.getElementById('versha').onclick=()=>pourHA('toggle-menu')});
-  pourHA('subscribe-properties',{})
+  const demande=()=>pourHA('subscribe-properties',{kioskMode:true,handleSafeArea:true});
+  pourHA('subscribe-properties',{});
+  // Après une veille, Home Assistant oublie la demande et remet son bandeau : on regarde s'il est revenu, et on redemande
+  const bandeau=()=>{try{return frameElement.getBoundingClientRect().top>20}catch{return false}};let rate=0;
+  const verifie=()=>{
+    if(document.hidden)return;if(!bandeau())return void(rate=0);if(rate>8)return;
+    if(!seul)return pourHA('subscribe-properties',{});
+    if(++rate%3===0)pourHA('unsubscribe-properties');demande()};
+  const reveil=()=>{rate=0;for(const t of[50,600,1500])setTimeout(verifie,t)};
+  document.addEventListener('visibilitychange',()=>document.hidden||reveil());for(const n of['pageshow','focus','online'])addEventListener(n,reveil);
+  addEventListener('resize',()=>setTimeout(verifie,60));setInterval(verifie,2000)
 }
 const R=document.documentElement,garde=v=>{try{localStorage.setItem('qg-couleur',v)}catch{}};let ton='bleu',db=null;
 function pose(v){if(!TONS[v])v='bleu';ton=v;const[,a,o,h,s]=TONS[v];for(const[k,x]of[['--acc',a],['--on',o],['--halo',h],['--acc2',s]])R.style.setProperty(k,x);garde(v);for(const b of document.querySelectorAll('#tons button'))b.setAttribute('aria-pressed',b.dataset.ton===v)}
