@@ -3,6 +3,18 @@
 const TONS={bleu:['Bleu','#64d2ff','#00212e','#12303d','#86dcff'],menthe:['Menthe','#63e6b5','#00271a','#10332a','#8bf0cb'],lavande:['Lavande','#bba8ff','#1c1040','#29224a','#cfc2ff'],rose:['Rose','#ff9fc0','#3a0a1e','#3d1a2a','#ffbad2']};
 // Dans l'application Home Assistant, la page est déjà entre l'en-tête et le bas de l'écran : ses marges ne comptent plus
 if(window.self!==window.top)document.documentElement.classList.add('cadre');
+// Sur téléphone, on demande à Home Assistant de cacher son bandeau et de nous laisser tout l'écran (prévu depuis la 2026.2).
+// Une version plus ancienne ignore la demande et garde le bandeau
+const pourHA=(type,x)=>parent.postMessage({type:'home-assistant/'+type,...x},location.origin);let seul=false;
+if(window.self!==window.top){
+  addEventListener('message',e=>{
+    const d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.type!=='home-assistant/properties')return;
+    if(!seul){if(!d.narrow)return;seul=true;document.documentElement.classList.add('seul');return pourHA('subscribe-properties',{kioskMode:true,handleSafeArea:true})}
+    const m=d.safeAreaInsets;if(m)for(const[k,v]of[['--haut',m.top],['--bas',m.bottom]])document.documentElement.style.setProperty(k,/^[\d.]+px$/.test(v)?v:'0px')
+  });
+  addEventListener('DOMContentLoaded',()=>{document.getElementById('versha').onclick=()=>pourHA('toggle-menu')});
+  pourHA('subscribe-properties',{})
+}
 const R=document.documentElement,garde=v=>{try{localStorage.setItem('qg-couleur',v)}catch{}};let ton='bleu',db=null;
 function pose(v){if(!TONS[v])v='bleu';ton=v;const[,a,o,h,s]=TONS[v];for(const[k,x]of[['--acc',a],['--on',o],['--halo',h],['--acc2',s]])R.style.setProperty(k,x);garde(v);for(const b of document.querySelectorAll('#tons button'))b.setAttribute('aria-pressed',b.dataset.ton===v)}
 try{pose(localStorage.getItem('qg-couleur')||'bleu')}catch{pose('bleu')}

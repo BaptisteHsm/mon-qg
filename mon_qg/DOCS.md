@@ -44,6 +44,8 @@ Chaque compte Home Assistant a ses proches, ses vêtements, ses photos et ses lo
 
 ## En plein écran, sans le bandeau
 
+Dans l'application Home Assistant, sur téléphone, le bandeau du haut est caché tout seul à partir de la version 2026.2. Le bouton à gauche de « Bonjour » ouvre le menu. L'accès direct ci-dessous sert à se passer de l'application Home Assistant.
+
 1. Chez toi, ouvre `http://adresse-de-Home-Assistant:8099` et connecte-toi avec ton compte Home Assistant.
 2. iPhone : Safari, **Partager > Sur l'écran d'accueil**. Mac : Safari, **Fichier > Ajouter au Dock**. L'application ouverte depuis l'icône peut redemander une connexion, une seule fois.
 

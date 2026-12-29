@@ -1,5 +1,9 @@
 # Historique
 
+## 2.4.0
+
+- Sur téléphone, le bandeau du haut de Home Assistant disparaît : l'application prend tout l'écran. Un bouton sur l'accueil ouvre le menu de Home Assistant. Il faut Home Assistant 2026.2 ou plus récent, et 2026.8 pour aller jusqu'aux bords.
+
 ## 2.3.2
 
 - Scores : l'initiale de chaque joueur s'affiche sur son symbole, avec une lettre de plus si deux prénoms commencent pareil.
