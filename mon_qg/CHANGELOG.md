@@ -1,5 +1,9 @@
 # Historique
 
+## 2.3.0
+
+- Jeux, « Photo du côté » : recadrer la photo principale pour en faire la tranche, choisir une photo trouvée sur internet, ou en prendre une autre. « Enlever ce côté » revient au titre.
+
 ## 2.2.0
 
 - Jeux : l'étagère revient aux boîtes empilées et rangées sur la tranche. La vraie tranche est utilisée si une image la montre, sinon le titre est découpé sur le couvercle. Le couvercle entier reste dans la fiche.
