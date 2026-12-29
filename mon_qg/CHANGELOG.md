@@ -1,5 +1,9 @@
 # Historique
 
+## 2.3.2
+
+- Scores : l'initiale de chaque joueur s'affiche sur son symbole, avec une lettre de plus si deux prénoms commencent pareil.
+
 ## 2.3.1
 
 - Jeux : Les Cinq Rois, avec sa feuille de score, ses règles et la partie express. Le nombre de cartes et l'atout de chaque manche sont affichés, et plusieurs joueurs peuvent tout poser.
