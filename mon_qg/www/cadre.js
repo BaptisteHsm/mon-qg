@@ -79,5 +79,7 @@ const sort=async(o)=>({blob:await new Promise(k=>o.toBlob(k,'image/jpeg',.9)),r:
 // vue : plein (l'image est la boîte), face ou biais. sur = pas besoin de vérifier
 QG.boiteSeule=async(f,vue)=>{const c=await lit(f),u=surFond(c);if(u?.droit)return{...await sort(redresse(c,u.p,false,1000)),sur:true};if(vue==='plein'&&!u)return{...await sort(redresse(c,rect(0,0,1,1),false,1000)),sur:true};
   let p=seul(bords(c),false);if(!p)return null;const a=[0,1,2,3].reduce((s,i)=>s+p[i][0]*p[(i+1)%4][1]-p[(i+1)%4][0]*p[i][1],0)/2;if(Math.abs(a)<.08)return null;return{...await sort(redresse(c,p,false,1000)),sur:false}};
+// Coins donnés en millièmes de l'image (haut gauche, haut droit, bas droit, bas gauche), puis calés sur les bords
+QG.auxCoins=async(f,C)=>{if(!Array.isArray(C)||C.length!==4||!C.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>v>=-20&&v<=1020)))return null;const c=await lit(f),q=C.map(p=>serre(p.map(v=>v/1000))),m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],aire=p=>[0,1,2,3].reduce((s,i)=>s+p[i][0]*p[(i+1)%4][1]-p[(i+1)%4][0]*p[i][1],0)/2,p=ajuste(bords(c),[...q,m(q[0],q[1]),m(q[3],q[2])],false,.02),a=aire(q),b=aire(p);if(a<.012)return null;return sort(redresse(c,b>a*.85&&b<a*1.18?p:[...q,m(q[0],q[1]),m(q[3],q[2])],false,1000))};
 QG.essaiCadre={surFond,etiq,seul,bords,ajuste,depuisMasque,redresse,lit,proportion};
 }

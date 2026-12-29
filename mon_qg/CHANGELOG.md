@@ -1,5 +1,10 @@
 # Historique
 
+## 2.1.0
+
+- Jeux : la photo de la boîte est cherchée sur internet à partir du nom, puis découpée, avec le côté quand il est visible. « Trouver les boîtes » s'occupe de tous les jeux sans photo.
+- « Autre image » : choisir une autre photo, ou coller le lien d'une page.
+
 ## 2.0.0
 
 - **Livres, Cave et Jeux**, communs à tous les comptes de la maison.
