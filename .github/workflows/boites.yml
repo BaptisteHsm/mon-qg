@@ -1,0 +1,15 @@
+name: Boites
+on:
+  push:
+    branches: [essai]
+  workflow_dispatch:
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@latest && npx playwright install --with-deps webkit
+      - run: NODE_PATH=/tmp/pw/node_modules node essais/boites.cjs

@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i),B=(a,b,t)=>a+(b-a)*t;
 let S=null; // {img,w,h,g (contrastes),p: coins puis milieux haut et bas, courbe, fini}
 async function lit(f){const u=URL.createObjectURL(f),i=new Image();try{i.src=u;await i.decode()}catch{URL.revokeObjectURL(u);throw Error("cette image ne peut pas être lue. Essaie avec une photo JPEG ou PNG")}
-  const k=Math.min(1,2200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);return c}
+  const k=Math.min(1,2200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);return c}
 // Contrastes horizontaux et verticaux, sur une petite copie
 function bords(c){const k=Math.min(1,640/Math.max(c.width,c.height)),w=Math.round(c.width*k),h=Math.round(c.height*k),t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,w,h);const d=x.getImageData(0,0,w,h).data,gx=new Float32Array(w*h),gy=new Float32Array(w*h);
   for(let y=2;y<h-2;y++)for(let i=2;i<w-2;i++){let a=0,b=0;for(let q=0;q<3;q++){let u=0,v=0;for(let e=-1;e<2;e++){u+=d[((y+e)*w+i+1)*4+q]+d[((y+e)*w+i+2)*4+q]-d[((y+e)*w+i-1)*4+q]-d[((y+e)*w+i-2)*4+q];v+=d[((y+1)*w+i+e)*4+q]+d[((y+2)*w+i+e)*4+q]-d[((y-1)*w+i+e)*4+q]-d[((y-2)*w+i+e)*4+q]}a=Math.max(a,Math.abs(u));b=Math.max(b,Math.abs(v))}gx[y*w+i]=Math.min(a,300);gy[y*w+i]=Math.min(b,300)}
@@ -69,5 +69,15 @@ $('cao').onclick=()=>{const s=S;if(!s)return;try{const o=redresse(s.img,s.p,s.co
 $('dcad').addEventListener('close',()=>{if(S){const s=S;S=null;s.ok(null)}});addEventListener('resize',()=>{if(S)taille()});
 QG.cadre=async(f,{titre,courbe=false,mince=false,max=1100}={})=>{const img=await lit(f);return new Promise(ok=>{S={img,courbe,mince,max,ok,p:rect(.1,.1,.9,.9)};$('cah').textContent=titre||'Recadrer';$('dcad').showModal();taille();devine(S)})};
 QG.reduit=async(f,m=1600)=>{const c=await lit(f),k=Math.min(1,m/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return new Promise(r=>t.toBlob(r,'image/jpeg',.85))};
-QG.essaiCadre={etiq,seul,bords,ajuste,depuisMasque,redresse,lit,proportion};
+// Image de boutique : boîte posée sur un fond uni. droit = quatre bords bien droits, la boîte est vue de face
+function surFond(c){const k=Math.min(1,480/Math.max(c.width,c.height)),w=Math.round(c.width*k),h=Math.round(c.height*k),t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,w,h);const d=x.getImageData(0,0,w,h).data,B=[];
+  for(let i=0;i<w;i++)B.push(i*4,((h-1)*w+i)*4);for(let i=0;i<h;i++)B.push(i*w*4,(i*w+w-1)*4);const f=[0,1,2].map(q=>B.map(n=>d[n+q]).sort((a,b)=>a-b)[B.length>>1]),e=n=>Math.max(Math.abs(d[n]-f[0]),Math.abs(d[n+1]-f[1]),Math.abs(d[n+2]-f[2]));
+  if(B.filter(n=>e(n)<20).length<B.length*.85)return null;const G=[],D=[],H=[],L=[];for(let y=0;y<h;y++){let a=-1,b=-1;for(let i=0;i<w;i++)if(e((y*w+i)*4)>26){if(a<0)a=i;b=i}if(b-a>w*.12){G.push(a);D.push(b)}}for(let i=0;i<w;i++){let a=-1,b=-1;for(let y=0;y<h;y++)if(e((y*w+i)*4)>26){if(a<0)a=y;b=y}if(b-a>h*.12){H.push(a);L.push(b)}}
+  if(G.length<h*.15||H.length<w*.15)return null;const med=l=>[...l].sort((a,b)=>a-b)[l.length>>1],m=[med(G),med(H),med(D),med(L)],tol=Math.max(2,Math.min(w,h)*.012),part=(l,v)=>l.filter(q=>Math.abs(q-v)<=tol).length/l.length,net=Math.min(part(G,m[0]),part(H,m[1]),part(D,m[2]),part(L,m[3]));
+  return{p:rect(m[0]/w,m[1]/h,(m[2]+1)/w,(m[3]+1)/h),droit:net>.86,net}}
+const sort=async(o)=>({blob:await new Promise(k=>o.toBlob(k,'image/jpeg',.9)),r:o.height/o.width,...couleurs(o)});
+// vue : plein (l'image est la boîte), face ou biais. sur = pas besoin de vérifier
+QG.boiteSeule=async(f,vue)=>{const c=await lit(f),u=surFond(c);if(u?.droit)return{...await sort(redresse(c,u.p,false,1000)),sur:true};if(vue==='plein'&&!u)return{...await sort(redresse(c,rect(0,0,1,1),false,1000)),sur:true};
+  let p=seul(bords(c),false);if(!p)return null;const a=[0,1,2,3].reduce((s,i)=>s+p[i][0]*p[(i+1)%4][1]-p[(i+1)%4][0]*p[i][1],0)/2;if(Math.abs(a)<.08)return null;return{...await sort(redresse(c,p,false,1000)),sur:false}};
+QG.essaiCadre={surFond,etiq,seul,bords,ajuste,depuisMasque,redresse,lit,proportion};
 }

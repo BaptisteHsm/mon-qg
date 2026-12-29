@@ -316,3 +316,5 @@ body::after{height:calc(max(10px,var(--bas) - 12px) + 90px)}#ecran{padding-botto
 /* Scores */
 #v-scores{position:absolute;inset:0;z-index:8;background:#000}
 @media(prefers-reduced-motion:reduce){.ray button:active,.eta button:active{transform:none!important}}
+
+.vignes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vignes:empty{display:none}.vignes button{padding:0;border-radius:14px;overflow:hidden;aspect-ratio:1;background:#fff}.vignes img{width:100%;height:100%;object-fit:contain;display:block}
