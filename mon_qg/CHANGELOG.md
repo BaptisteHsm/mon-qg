@@ -2,7 +2,7 @@
 
 ## 2.4.1
 
-- Skull King : mise réussie en vert, mise ratée en rouge, et plus de saisie de bonus sur une mise ratée (sauf si l'option « Toujours » est choisie).
+- Skull King : mise réussie en vert, mise ratée en rouge, et les bonus impossibles sont grisés, avec l'explication au-dessus.
 - Scores : « Reprendre » devient « Tour suivant ».
 
 ## 2.4.0
