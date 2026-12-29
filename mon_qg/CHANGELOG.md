@@ -4,6 +4,7 @@
 
 - Le bandeau de Home Assistant ne revient plus après une mise en veille du téléphone.
 - Skull King : un joueur qui n'a pas encore son nombre de plis est en rouge dès le début de la saisie.
+- Skull King : un écran résume les mises de chacun avant la saisie des plis.
 
 ## 2.4.2
 
