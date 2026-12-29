@@ -1921,8 +1921,10 @@ app.addEventListener('input',e=>{
  local();if($('#pv'))$('#pv').innerHTML=preview(g,d,V.e??g.r.length);
 });
 
-const montre=v=>{hote.hidden=false;V=v;draw();$('#app').scrollTop=0},prets=()=>games(),resume=g=>{const x=state(g);return{id:g.id,k:g.k,nom:G[g.k].n,fini:!!g.done,gagne:E(g)==='coop'?x.lead:x.lead+(x.r.filter(r=>r===1).length>1?' gagnent':G[g.k].team?' gagnent':' gagne'),score:g.done?nb(x.tot[Math.max(0,x.r.indexOf(1))]):'Reprendre',info:g.done?date(g.c)+', '+g.p.length+' joueurs':(E(g)==='fiche'||E(g)==='coop'?'En cours':G[g.k].r+' '+(g.r.length+1))+', '+g.p.map(p=>p.n).join(', ')}};
+// La fiche ou la feuille ouverte se ferme : sinon la partie se lancerait derrière
+const devant=()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();hote.hidden=false};
+const montre=v=>{devant();V=v;draw();$('#app').scrollTop=0},prets=()=>games(),resume=g=>{const x=state(g);return{id:g.id,k:g.k,nom:G[g.k].n,fini:!!g.done,gagne:E(g)==='coop'?x.lead:x.lead+(x.r.filter(r=>r===1).length>1?' gagnent':G[g.k].team?' gagnent':' gagne'),score:g.done?nb(x.tot[Math.max(0,x.r.indexOf(1))]):'Reprendre',info:g.done?date(g.c)+', '+g.p.length+' joueurs':(E(g)==='fiche'||E(g)==='coop'?'En cours':G[g.k].r+' '+(g.r.length+1))+', '+g.p.map(p=>p.n).join(', ')}};
 QG.scores={CATALOG,vignette,cherche:search,teinte:k=>VIG[k]?.[0]&&(VIG[k][0].length<5?VIG[k][0].replace(/#(.)(.)(.)/,'#$1$1$2$2$3$3'):VIG[k][0]),dessin:k=>VIG[k]?'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 48 48">'+VIG[k][1]+'</svg>'):null,
- enCours:()=>prets().filter(g=>!g.done).map(resume),dernieres:k=>prets().filter(g=>g.k===k).map(resume),ouvre:()=>{direct=false;montre({v:'home',cat:V.cat})},joue:k=>{direct=true;hote.hidden=false;A.new({dataset:{k}})},regle:k=>{direct=true;montre({v:'regle',k})},partie:id=>{const g=DB[id];if(!g)return;direct=true;montre({v:g.done?'table':'play',id})}};
+ enCours:()=>prets().filter(g=>!g.done).map(resume),dernieres:k=>prets().filter(g=>g.k===k).map(resume),ouvre:()=>{direct=false;montre({v:'home',cat:V.cat})},joue:k=>{direct=true;devant();A.new({dataset:{k}})},regle:k=>{direct=true;montre({v:'regle',k})},partie:id=>{const g=DB[id];if(!g)return;direct=true;montre({v:g.done?'table':'play',id})}};
 if(window.claude?.use)connect();
 }

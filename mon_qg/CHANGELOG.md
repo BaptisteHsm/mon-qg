@@ -1,5 +1,9 @@
 # Historique
 
+## 2.4.2
+
+- Jeux : la fiche se ferme quand on lance une partie, ouvre les règles ou reprend une partie. Avant, l'écran s'ouvrait derrière.
+
 ## 2.4.1
 
 - Skull King : mise réussie en vert, mise ratée en rouge, et les bonus impossibles sont grisés, avec l'explication au-dessus.
