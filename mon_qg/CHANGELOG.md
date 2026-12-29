@@ -1,5 +1,10 @@
 # Historique
 
+## 2.2.0
+
+- Jeux : l'étagère revient aux boîtes empilées et rangées sur la tranche. La vraie tranche est utilisée si une image la montre, sinon le titre est découpé sur le couvercle. Le couvercle entier reste dans la fiche.
+- « Habiller les tranches » s'occupe des boîtes déjà trouvées.
+
 ## 2.1.0
 
 - Jeux : la photo de la boîte est cherchée sur internet à partir du nom, puis découpée, avec le côté quand il est visible. « Trouver les boîtes » s'occupe de tous les jeux sans photo.
