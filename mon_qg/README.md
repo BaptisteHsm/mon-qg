@@ -61,7 +61,7 @@ L'adresse marche sur le réseau de la maison ou par VPN. N'ouvre pas ce port sur
 Ces trois pages sont **communes à tous les comptes Home Assistant** qui ouvrent l'application : chacun voit, ajoute et modifie. Les proches, les cadeaux et le dressing restent propres à chaque compte.
 
 - **Photos** : place les quatre coins si l'application ne les a pas bien trouvés, puis **Utiliser ce cadre**. Le reste de la photo n'est ni gardé, ni envoyé. Exception : la photo d'une étagère entière est lue par Claude, sans être gardée.
-- **Livres** : la couverture donne le titre, le code-barres donne l'édition exacte. Les fiches viennent du catalogue de la BnF, de Google Livres et d'Open Library. Avec une photo de la tranche, c'est elle qui apparaît sur l'étagère.
+- **Livres** : la couverture donne le titre, le code-barres donne l'édition exacte. Les fiches viennent du catalogue de la BnF, complété par Open Library. La recherche prend parfois une vingtaine de secondes. Avec une photo de la tranche, c'est elle qui apparaît sur l'étagère.
 - **Cave** : après la photo de l'étiquette, Claude cherche le vin sur le web, en une à deux minutes. Les sources sont en bas de la fiche. Les dates de garde sont des conseils. Un point orange signale une bouteille à boire cette année ou la suivante.
 - **Jeux** : cherche un jeu par son nom ou photographie sa boîte. **Scores** ouvre le compteur, aussi pour un jeu qui n'est pas sur l'étagère.
 

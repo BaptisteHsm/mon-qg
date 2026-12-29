@@ -1,7 +1,7 @@
-// Fiches de livres : catalogue de la BnF, puis Google Livres, puis Open Library. Lecture seule, sans compte ni clé.
+// Fiches de livres : catalogue de la BnF, complété par Open Library. Lecture seule, sans compte ni clé.
 import {Refus} from './article.mjs';
-const BNF = process.env.QG_BNF || 'https://catalogue.bnf.fr', GOOGLE = process.env.QG_GOOGLE || 'https://www.googleapis.com', OUVERTE = process.env.QG_OL || 'https://openlibrary.org';
-const lit = async (u, t) => { const r = await fetch(u, {signal: AbortSignal.timeout(12000), headers: {'User-Agent': 'MonQG/1 (application personnelle Home Assistant)', Accept: t === 'json' ? 'application/json' : 'application/xml'}}); if (!r.ok) throw Error('réponse ' + r.status); const x = await r.text(); if (x.length > 3e6) throw Error('réponse trop longue'); return t === 'json' ? JSON.parse(x) : x; };
+const BNF = process.env.QG_BNF || 'https://catalogue.bnf.fr', OUVERTE = process.env.QG_OL || 'https://openlibrary.org';
+const lit = async (u, t) => { const r = await fetch(u, {signal: AbortSignal.timeout(30000), headers: {'User-Agent': 'MonQG/1 (application personnelle Home Assistant)', Accept: t === 'json' ? 'application/json' : 'application/xml'}}); if (!r.ok) throw Error('réponse ' + r.status); const x = await r.text(); if (x.length > 3e6) throw Error('réponse trop longue'); return t === 'json' ? JSON.parse(x) : x; };
 const net = (t, n = 200) => String(t ?? '').replace(/<[^>]*>/g, ' ').replace(/&#(\d+);/g, (m, c) => String.fromCodePoint(Math.min(+c, 0x10ffff))).replace(/&#x([0-9a-f]+);/gi, (m, c) => String.fromCodePoint(Math.min(parseInt(c, 16), 0x10ffff))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').replace(/[\u0088\u0089\u0098\u009c]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 export const isbnOk = s => { const d = String(s || '').replace(/[^\dXx]/g, '').toUpperCase(); if (/^97[89]\d{10}$/.test(d)) return [...d].reduce((a, c, i) => a + c * (i % 2 ? 3 : 1), 0) % 10 === 0 ? d : null; if (/^\d{9}[\dX]$/.test(d) && [...d].reduce((a, c, i) => a + (c === 'X' ? 10 : +c) * (10 - i), 0) % 11 === 0) { const b = '978' + d.slice(0, 9); return b + (10 - [...b].reduce((a, c, i) => a + c * (i % 2 ? 3 : 1), 0) % 10) % 10; } return null; };
 const an = t => +(/\b(1[5-9]\d\d|20\d\d)\b/.exec(String(t || ''))?.[1] || 0) || null;
@@ -14,7 +14,7 @@ export function litBnf(x) {
     return {titre, auteur: [...new Set(auteurs.map(nomDe))].slice(0, 3).join(', '), editeur: (tous('publisher')[0] || '').replace(/\s*\([^)]*\)\s*$/, ''), annee: an(tous('date')[0]), pages: +(/(\d{2,4})\s*(?:-\s*\[?\w+\]?\s*)?p(?:\.|ages?\b)/i.exec(format)?.[1] || 0) || null, isbn: tous('identifier').map(i => isbnOk(/ISBN\s*([\dXx -]{10,17})/.exec(i)?.[1])).find(Boolean) || null, source: 'BnF'};
   }).filter(l => l && l.titre);
 }
-export const litGoogle = o => (Array.isArray(o?.items) ? o.items : []).map(({volumeInfo: v = {}}) => ({titre: net(v.title) + (v.subtitle ? ' : ' + net(v.subtitle) : ''), auteur: (v.authors || []).slice(0, 3).map(a => net(a, 80)).join(', '), editeur: net(v.publisher, 80), annee: an(v.publishedDate), pages: +v.pageCount || null, isbn: isbnOk((v.industryIdentifiers || []).find(i => i.type === 'ISBN_13')?.identifier || (v.industryIdentifiers || [])[0]?.identifier), source: 'Google Livres'})).filter(l => l.titre);
+export const litRecherche = o => (Array.isArray(o?.docs) ? o.docs : []).map(d => ({titre: net(d.title), auteur: (d.author_name || []).slice(0, 2).map(a => net(a, 80)).join(', '), editeur: net(d.publisher?.[0], 80), annee: an(d.first_publish_year), pages: +d.number_of_pages_median || null, isbn: isbnOk((d.isbn || []).find(i => /^97[89]2/.test(i))), source: 'Open Library'})).filter(l => l.titre && l.isbn);
 const litOuverte = (o, i) => { const v = o?.['ISBN:' + i]; return v ? [{titre: net(v.title) + (v.subtitle ? ' : ' + net(v.subtitle) : ''), auteur: (v.authors || []).slice(0, 3).map(a => net(a.name, 80)).join(', '), editeur: net(v.publishers?.[0]?.name, 80), annee: an(v.publish_date), pages: +v.number_of_pages || null, isbn: i, source: 'Open Library'}] : []; };
 const plat = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const mots = t => plat(t).split(' ').filter(m => m.length > 2).slice(0, 7).join(' ');
@@ -24,10 +24,11 @@ export async function chercheLivre({isbn, titre, auteur}) {
   const sru = q => `${BNF}/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=dublincore&maximumRecords=12&query=${encodeURIComponent(q)}`;
   const nom = mots(auteur).split(' ').pop(), l = [], pannes = [];
   const essaie = async f => { try { l.push(...await f()); } catch (e) { pannes.push(e.message); } };
-  await essaie(async () => litBnf(await lit(sru(i ? `bib.isbn adj "${i}"` : `bib.title all "${mots(titre)}"${nom ? ` and bib.author all "${nom}"` : ''} and bib.doctype any "a"`))));
-  if (i ? !l[0]?.pages : l.length < 3) await essaie(async () => litGoogle(await lit(`${GOOGLE}/books/v1/volumes?country=FR&maxResults=8&q=${encodeURIComponent(i ? 'isbn:' + i : `intitle:${mots(titre)}${nom ? ' inauthor:' + nom : ''}`)}`, 'json')));
-  if (i && !l.length) await essaie(async () => litOuverte(await lit(`${OUVERTE}/api/books?bibkeys=ISBN:${i}&format=json&jscmd=data`, 'json'), i));
-  if (!l.length && pannes.length > (i ? 2 : 1)) throw new Refus(502, 'unavailable', 'les catalogues de livres ne répondent pas');
+  // Les deux catalogues en même temps : la BnF est complète mais parfois lente
+  const bnf = essaie(async () => litBnf(await lit(sru(i ? `bib.isbn adj "${i}"` : `bib.title all "${mots(titre)}"${nom ? ` and bib.author all "${nom}"` : ''} and bib.doctype any "a"`))));
+  const autre = essaie(async () => i ? litOuverte(await lit(`${OUVERTE}/api/books?bibkeys=ISBN:${i}&format=json&jscmd=data`, 'json'), i) : litRecherche(await lit(`${OUVERTE}/search.json?limit=6&fields=title,author_name,publisher,first_publish_year,isbn,number_of_pages_median&title=${encodeURIComponent(mots(titre))}${nom ? '&author=' + encodeURIComponent(nom) : ''}`, 'json')));
+  await Promise.all([bnf, autre]); l.sort((a, b) => (a.source === 'BnF' ? 0 : 1) - (b.source === 'BnF' ? 0 : 1));
+  if (!l.length && pannes.length > 1) throw new Refus(502, 'unavailable', 'les catalogues de livres ne répondent pas');
   if (i) { // une seule fiche, complétée par les autres sources
     if (!l.length) return []; const r = {...l[0], isbn: i}; for (const x of l) for (const k in x) r[k] ||= x[k]; return [r];
   }
