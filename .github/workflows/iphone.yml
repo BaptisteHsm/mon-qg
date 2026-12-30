@@ -1,7 +1,7 @@
 name: iPhone
+# À la main seulement : le pilote de Safari coupe souvent sur les simulateurs de GitHub, sans rapport avec l'application
 on:
-  push:
-    branches: [main, essai]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
