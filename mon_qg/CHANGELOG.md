@@ -1,5 +1,10 @@
 # Historique
 
+## 2.9.0
+- Livres : la photo d'une rangée découpe la vraie tranche de chaque livre, la redresse et la pose sur le bon livre. Les livres absents sont ajoutés.
+- Livres : chaque tranche se vérifie et se recadre avant l'enregistrement. Une tranche déjà photographiée n'est pas remplacée sans ton accord.
+- Livres : affichage par genre ou par auteur, avec les couvertures. Le choix est gardé sur chaque appareil.
+
 ## 2.8.0
 - Livres : la couverture est cherchée sur internet dès l'ajout, à la main, par code-barres ou avec une étagère entière.
 - Livres : la quatrième de couverture est ajoutée quand elle existe. « Retourner » la montre.
