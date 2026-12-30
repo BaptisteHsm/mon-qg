@@ -1,5 +1,10 @@
 # Historique
 
+## 2.11.0
+- Livres : les couvertures sont posées debout sur les étagères, rangées par titre, par auteur ou par genre, avec un carton par lettre, auteur ou genre.
+- Livres : un index des lettres sur le côté. Touche une lettre, ou glisse le doigt pour parcourir la bibliothèque.
+- Livres : dans l'index, « Le », « La », « Les », « L' », « Un » et « Une » sont ignorés au début d'un titre.
+
 ## 2.10.0
 - Livres : les doublons sont mieux reconnus (sous-titre, faute de lecture, autre édition), et les tomes d'une série ne sont plus confondus. Nouveau champ « Tome ».
 - Livres : à l'ajout d'un livre déjà là, « Compléter la fiche » ajoute ce qui manque, ou tu gardes un deuxième exemplaire.
