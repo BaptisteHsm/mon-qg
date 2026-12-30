@@ -1,5 +1,11 @@
 # Historique
 
+## 2.10.0
+- Livres : les doublons sont mieux reconnus (sous-titre, faute de lecture, autre édition), et les tomes d'une série ne sont plus confondus. Nouveau champ « Tome ».
+- Livres : à l'ajout d'un livre déjà là, « Compléter la fiche » ajoute ce qui manque, ou tu gardes un deuxième exemplaire.
+- Livres : sur la photo d'une rangée, les doublons sont signalés et le choix se fait livre par livre.
+- Livres : « Doublons » retrouve ceux déjà rangés, pour les fusionner ou garder les deux. La fusion peut être annulée juste après.
+
 ## 2.9.0
 - Livres : la photo d'une rangée découpe la vraie tranche de chaque livre, la redresse et la pose sur le bon livre. Les livres absents sont ajoutés.
 - Livres : chaque tranche se vérifie et se recadre avant l'enregistrement. Une tranche déjà photographiée n'est pas remplacée sans ton accord.
