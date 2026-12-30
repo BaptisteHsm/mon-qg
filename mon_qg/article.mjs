@@ -19,7 +19,7 @@ async function sur(u) {
   let l; try { l = net.isIP(h) ? [{address: h}] : await dns.lookup(h, {all: true}); } catch { throw new Refus(502, 'boutique', "cette adresse n'existe pas"); }
   if (!l.length || l.some(x => prive(x.address))) throw new Refus(400, 'lien', "ce lien n'est pas valide");
 }
-async function va(adresse, max, accept, referer) {
+export async function va(adresse, max, accept, referer) {
   let u = new URL(adresse);
   for (let i = 0; i < 6; i++) {
     await sur(u);
@@ -81,7 +81,7 @@ export function analyse(html, base) {
   for (const x of galerie(html, nom, [...vues.values()], base)) ajoute(x);
   return {nom, marque: (de(x => texte(x.brand)) || un('product:brand') || un('og:brand')).slice(0, 60), couleur: (de(x => texte(x.color)) || un('product:color')).slice(0, 60), prix: de(offre) ?? (!devise || devise === 'EUR' ? prix(un('product:price:amount') || un('og:price:amount')) : null), vues: [...vues.values()]};
 }
-const nature = b => b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : b.subarray(1, 4).toString() === 'PNG' ? 'image/png' : b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : b.subarray(4, 12).toString().startsWith('ftypavi') ? 'image/avif' : b.subarray(0, 4).toString() === 'GIF8' ? 'image/gif' : null;
+export const nature = b => b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : b.subarray(1, 4).toString() === 'PNG' ? 'image/png' : b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : b.subarray(4, 12).toString().startsWith('ftypavi') ? 'image/avif' : b.subarray(0, 4).toString() === 'GIF8' ? 'image/gif' : null;
 export async function lireArticle(url) {
   let u; try { u = new URL(String(url)); } catch { throw new Refus(400, 'lien', "ce lien n'est pas valide"); }
   const r = await va(u, 6e6, 'text/html,application/xhtml+xml');

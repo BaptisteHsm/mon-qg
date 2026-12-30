@@ -1,5 +1,12 @@
 # Historique
 
+## 2.8.0
+- Livres : la couverture est cherchée sur internet dès l'ajout, à la main, par code-barres ou avec une étagère entière.
+- Livres : la quatrième de couverture est ajoutée quand elle existe. « Retourner » la montre.
+- Livres : « Trouver les couvertures » complète les livres déjà rangés, « Arrêter » coupe la recherche.
+- Sources : Bibliothèque nationale de France, puis Open Library. Pour un livre à la fois, Claude cherche ensuite en librairie.
+- Une couverture que tu as photographiée n'est jamais remplacée sans ton accord.
+
 ## 2.7.0
 
 - Rappels sur le téléphone, par l'application Home Assistant : anniversaires, Noël, dîners, livres et jeux prêtés. Un message par jour au plus, à l'heure choisie.

@@ -9,7 +9,7 @@ import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {lireArticle, Refus} from './article.mjs';
 import {connexions} from './connexion.mjs';
-import {chercheLivre} from './livre.mjs';
+import {chercheLivre, couvertures} from './livre.mjs';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const WWW = path.join(ICI, 'www');
@@ -408,6 +408,7 @@ async function route(q, s) {
     t.vu = Date.now(); return rend(s, 200, t.etat === 'fini' ? {fini: true, erreur: t.erreur, resultat: t.resultat} : {fini: false});
   }
   if (p === '/api/livre' && m === 'POST') return rend(s, 200, await chercheLivre(await lisJson(q, 1e4)));
+  if (p === '/api/couverture' && m === 'POST') return rend(s, 200, await couvertures(await lisJson(q, 1e4)));
   if (p === '/api/article' && m === 'POST') return rend(s, 200, await lireArticle((await lisJson(q, 1e4)).url));
   if (m !== 'GET' && m !== 'HEAD') throw new Refus(405, 'invalid_request', 'méthode refusée');
   const f = path.normalize(path.join(WWW, p === '/' ? 'index.html' : p));
