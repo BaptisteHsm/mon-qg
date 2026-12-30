@@ -4,6 +4,7 @@
 
 - Dressing, « Idées » : de vrais articles de marque, avec photo, prix, coloris et lien, cherchés d'abord sur le site officiel. Marque au choix.
 - Retouche du détourage et de la tête : zoom à deux doigts, et une loupe au-dessus du doigt.
+- Proches : Couples, Dîners et Partager en haut, avec des pictogrammes. Les couples et les groupes ont leur propre page.
 
 ## 2.5.1
 
