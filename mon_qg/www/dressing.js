@@ -148,16 +148,17 @@ function drawIdee(){
   $('ih').hidden=!mes.length;$('iav').replaceChildren(...mes.map(p=>el('li',{},pic(p),p.nom)));
   $('im').textContent=(majIdees?'Prix vus le '+nice(majIdees)+'. ':'')+'Vérifie le prix et ta taille sur le site.';$('ib').hidden=idees.length<2;$('ib').textContent='Voir la reco '+idees[(idee+1)%idees.length].style.toLowerCase();$('di').scrollTop=0
 }
+const cleV=s=>s.cle||s.lien||s.nom,prixV=a=>a.prix?euros(a.prix):'';
 async function saveSouhaits(l){if(!db)throw Error('stockage indisponible');l=l.slice(0,100);await db.doc('reglages/souhaits').set({liste:l});souhaits=l;drawGrid()}
 function openVoeu(a){
-  voeu=a;$('wt').textContent=a.nom;$('wi').src=src(art(a));$('wd').textContent=[a.detail,euros(a.prix)].filter(Boolean).join(', ');$('wm').textContent='';
-  $('wl').textContent='Voir sur '+a.site;lienOk(a.lien)?$('wl').href=a.lien:$('wl').removeAttribute('href');$('wa').disabled=$('wr').disabled=false;$('dw').showModal()
+  voeu=a;$('wt').textContent=a.nom;$('wi').src=src(art(a));$('wd').textContent=[a.detail,prixV(a)].filter(Boolean).join(', ');$('wm').textContent='';
+  $('wl').textContent=lienOk(a.lien)?'Voir sur '+a.site:'Voir les prix';$('wl').href=lienOk(a.lien)?a.lien:QG.envies.prixDe(a.cherche||a.nom);$('wa').disabled=$('wr').disabled=false;$('dw').showModal()
 }
 async function finVoeu(achete){
   const a=voeu;$('wa').disabled=$('wr').disabled=true;
   try{
-    if(achete)await db.doc('pieces/'+uid()).set({nom:a.nom,cat:CATS[a.cat]?a.cat:'haut',couleur:a.couleur||'',chaleur:a.chaleur||2,notes:a.detail||'',dispo:true,lien:a.lien,photo:a.img,coupe:a.img,seule:!!a.seule,cree:Date.now()});
-    await saveSouhaits(souhaits.filter(s=>s.lien!=a.lien));$('dw').close()
+    if(achete)await db.doc('pieces/'+uid()).set({nom:a.nom,cat:CATS[a.cat]?a.cat:'haut',couleur:a.couleur||'',chaleur:a.chaleur||2,notes:a.detail||'',dispo:true,lien:a.lien||'',teinte:a.teinte||'',photo:a.img||'',coupe:a.img||'',seule:!!a.seule,cree:Date.now()});
+    await saveSouhaits(souhaits.filter(s=>cleV(s)!=cleV(a)));$('dw').close()
   }catch(x){$('wm').textContent=why(x);$('wa').disabled=$('wr').disabled=false}
 }
 const glisse=()=>{};
@@ -170,7 +171,7 @@ function drawGrid(){
   $('tabs').hidden=!pieces.length&&!souhaits.length;$('tabs').replaceChildren(...[['','Tout'],...Object.entries(TABS).filter(([k])=>nb(k)||k=='bijou'),...sp.map(([k,v])=>[k,v[0]])].map(([k,v])=>{const b=el('button',{type:'button',textContent:v+' '+(SP[k]?SP[k][1].length:k?nb(k):vis.length)});b.setAttribute('aria-pressed',tab==k);b.onclick=()=>{tab=k;drawGrid();$('tabs').querySelector('[aria-pressed=true]').focus()};return b}));
   const l=(SP[tab]&&tab!='souhaits'?SP[tab][1]:vis.filter(p=>!tab||p.cat==tab)).filter(p=>(!c||va(p,c))&&[p.nom,p.couleur,p.notes,p.forme,p.taille].filter(Boolean).join(' ').toLowerCase().includes(q));if(!SP[tab])l.sort((a,b)=>G.hors(a)-G.hors(b));
   $('n').textContent=vis.length||'';$('tools').hidden=!pieces.length||!filtre;$('filt').hidden=!pieces.length;$('empty').hidden=!!pieces.length;$('bilanv').textContent=tab=='vendu'?G.ventes():'';
-  if(tab=='souhaits')$('grid').replaceChildren(...souhaits.map(a=>{const b=el('button',{type:'button'},pic(art(a)),a.nom,el('small',{textContent:euros(a.prix)}));b.onclick=()=>openVoeu(a);return b}));else if(!l.length&&pieces.length)$('grid').replaceChildren(el('p',{className:'soft',style:'grid-column:1/-1',textContent:tab=='bijou'&&!nb('bijou')?'Pas encore de bijou. Touche + pour ajouter une bague, une chaîne, un bracelet ou une montre.':'Aucun vêtement ici avec ces filtres.'}));else $('grid').replaceChildren(...l.map(p=>{const v=G.vente(p),b=el('button',{type:'button',ariaLabel:p.nom,className:!v&&G.hors(p)?'loin':''},pic(p),el('span',{className:p.photo&&!v?'nom':'',textContent:p.nom}),el('small',{textContent:v?G.etiquette(p):[!CATS[p.cat]&&'à compléter',G.marque(p),p.etat=='pret'?'prêté'+(p.pret?' à '+p.pret:''):p.dispo===false&&'au lavage',p.occ&&!OCC.some(o=>va(p,o))&&'aucun style',!p.photo&&!p.couleur?'couleur à préciser':p.verif&&'à vérifier'].filter(Boolean).join(', ')}));b.onclick=()=>openP(p);return b}));
+  if(tab=='souhaits')$('grid').replaceChildren(...souhaits.map(a=>{const b=el('button',{type:'button'},pic(art(a)),a.nom,el('small',{textContent:prixV(a)}));b.onclick=()=>openVoeu(a);return b}));else if(!l.length&&pieces.length)$('grid').replaceChildren(el('p',{className:'soft',style:'grid-column:1/-1',textContent:tab=='bijou'&&!nb('bijou')?'Pas encore de bijou. Touche + pour ajouter une bague, une chaîne, un bracelet ou une montre.':'Aucun vêtement ici avec ces filtres.'}));else $('grid').replaceChildren(...l.map(p=>{const v=G.vente(p),b=el('button',{type:'button',ariaLabel:p.nom,className:!v&&G.hors(p)?'loin':''},pic(p),el('span',{className:p.photo&&!v?'nom':'',textContent:p.nom}),el('small',{textContent:v?G.etiquette(p):[!CATS[p.cat]&&'à compléter',G.marque(p),p.etat=='pret'?'prêté'+(p.pret?' à '+p.pret:''):p.dispo===false&&'au lavage',p.occ&&!OCC.some(o=>va(p,o))&&'aucun style',!p.photo&&!p.couleur?'couleur à préciser':p.verif&&'à vérifier'].filter(Boolean).join(', ')}));b.onclick=()=>openP(p);return b}));
   QG.papier.magazine();
   const t=pieces.filter(p=>!p.cat).length;$('retry').hidden=!t||busy||!sample;$('retry').textContent=`Reconnaître ${t} photo${t>1?'s':''}`;
 }
@@ -656,7 +657,7 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 const regler=(n,v)=>{const r=[...document.querySelectorAll(`input[name=${n}]`)].find(r=>r.value==v);if(r)r.checked=true;if(n=='temp')QG.garde.temps(v)};
 QG.dressing={vue,outfit,etat:()=>({pieces:pieces.filter(p=>p.etat!='vendu'),looks,charge,jour:today(),OCC,TEMP,LIEU}),ajoute:()=>$('da').showModal(),neuf:()=>{retour=null;cur=null;drawLook()},montre:k=>{retour=null;cur={...k};drawLook();vue('look')},
   compose:o=>{retour=null;cur=null;setFrom([]);drawLook();regler('occ',o.style);regler('lieu',o.lieu);regler('temp',o.temps);lieuVu();drawVitrine();$('wish').value=String(o.envie||'').slice(0,200);$('plus').open=!!$('wish').value;propose()}};
-QG.outil={src,ouvre:openP,dire:say,get pieces(){return pieces},get looks(){return looks},get edit(){return edit},get cur(){return cur},get sample(){return sample},get assets(){return assets},get bilan(){return bilan},OCC,get,pic,cutout,outfit,why,run,twice,shrink,mask,envoie,getBlob,tag,uid,jour,showBg,drawLook,cutAll,redessine(){drawGrid();if(cur)drawLook(true);drawSaved()}};
+QG.outil={CATS,saveSouhaits,get profil(){return{style,genre,avis,souhaits}},src,ouvre:openP,dire:say,get pieces(){return pieces},get looks(){return looks},get edit(){return edit},get cur(){return cur},get sample(){return sample},get assets(){return assets},get bilan(){return bilan},OCC,get,pic,cutout,outfit,why,run,twice,shrink,mask,envoie,getBlob,tag,uid,jour,showBg,drawLook,cutAll,redessine(){drawGrid();if(cur)drawLook(true);drawSaved()}};
 QG.garde.pret();drawLook();drawGrid();{let v=location.hash.slice(1);try{v=v||sessionStorage.getItem('qg-vue')||''}catch{}vue(v)}
 (async()=>{
   const u=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;

@@ -329,3 +329,10 @@ body::after{height:calc(max(10px,var(--bas) - 12px) + 90px)}#ecran{padding-botto
 
 #versha{display:none}.seul #versha{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:#ffffff14;color:var(--ink)}
 .seul #v-home header h1{margin-right:auto}
+
+#idm{display:none}.enmag #idm{display:inline-flex}.enmag #idl{display:none}
+#idl{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;margin:10px 0 0;padding:12px 18px;border-radius:18px}#idl small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}#idl b{font-size:22px;font-weight:400;color:var(--soft)}
+#enl{display:grid;gap:14px}#enl:empty,#enm:empty{display:none}#enl .bilan{margin:0;font-size:17px;line-height:1.4}
+.envie{display:grid;gap:12px;padding:16px;border-radius:20px;background:var(--fill)}.envie :is(p,h3,h4){margin:0}.envie h4{font-size:15px;margin-bottom:8px}.envie .tetee{display:flex;gap:14px;align-items:center}.envie .tetee>img{flex:none;width:72px;height:72px;object-fit:contain}.envie .tetee p{font-size:15px;margin:2px 0}
+.tenue{display:flex;gap:6px;align-items:center;padding:8px;border-radius:14px;background:linear-gradient(#dfe5e8,#c3cbd0);margin-top:6px}.tenue img{flex:1 1 0;min-width:0;height:78px;object-fit:contain}
+.offr>div{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.offr>div:first-child{border:0}.offr a{flex:1;min-width:0;color:inherit}.offr small{display:block;color:var(--soft)}.offr b{white-space:nowrap}.offr .coeur{flex:none;width:44px;min-height:44px;padding:0;background:none;font-size:22px}.envie a{color:var(--acc)}.offr>div a{color:inherit}

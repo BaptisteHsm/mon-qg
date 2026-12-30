@@ -58,6 +58,10 @@ L'adresse marche sur le réseau de la maison ou par VPN. N'ouvre pas ce port sur
 - Un dîner apparaît sur la fiche de toutes les personnes présentes. Il est partagé avec la fiche où il est noté.
 - **Idées de menu** : Claude tient compte des allergies, des goûts et des derniers menus. Vérifie toujours les étiquettes en cas d'allergie.
 
+## Compléter le dressing
+
+Dans Vêtements, **Idées** demande à Claude des pièces à acheter qui vont avec les tiennes. Il montre les tenues possibles, peut chercher des offres en boutique, et range dans **Souhaits** ce que tu gardes. Rien n'est acheté à ta place.
+
 ## Livres, cave et jeux
 
 Ces trois pages sont **communes à tous les comptes Home Assistant** qui ouvrent l'application : chacun voit, ajoute et modifie. Les proches, les cadeaux et le dressing restent propres à chaque compte.

@@ -81,9 +81,10 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 
 
 <section class="band" id="v-dressing" hidden>
-  <div class="row sp"><h2>Vêtements <span id="n" class="soft"></span></h2><div class="row"><button id="retry" hidden></button><button id="filt" aria-expanded="false" class="lien">Filtrer</button><button type="button" id="vuem" class="lien" hidden></button><button id="plusv" class="main">Ajouter</button></div></div>
+  <div class="row sp"><h2>Vêtements <span id="n" class="soft"></span></h2><div class="row"><button id="retry" hidden></button><button id="filt" aria-expanded="false" class="lien">Filtrer</button><button type="button" class="lien idv" id="idm">Idées</button><button type="button" id="vuem" class="lien" hidden></button><button id="plusv" class="main">Ajouter</button></div></div>
   <input id="file" type="file" accept="image/*" multiple hidden>
   <div id="sais" hidden></div>
+  <button type="button" class="idv" id="idl"><span>Compléter mon dressing<small>Des pièces qui vont avec tes vêtements</small></span><b aria-hidden="true">›</b></button>
   <div id="tabs" class="row" role="group" aria-label="Type de vêtement" hidden></div>
   <div id="tools" hidden><input id="q" type="search" aria-label="Chercher un vêtement" placeholder="Chercher"><select id="cat" aria-label="Style"></select><button id="gs" class="lien">Ranger par style</button></div>
   <p id="bilanv" role="status"></p>
@@ -260,6 +261,13 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
   <h2 id="smt"></h2><div id="smc"></div><p id="smm" role="status"></p>
 </form></dialog>
 <input type="file" id="mfile" accept="image/*" hidden>
+<dialog id="den" aria-labelledby="ent"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="ent">Compléter mon dressing</h2><p class="soft">Des pièces à acheter qui vont avec ce que tu as déjà.</p>
+  <div class="two"><label>Quel type ?<select id="enc"></select></label><label>Pour quoi ?<select id="eno"></select></label></div>
+  <label>Budget par pièce en euros (facultatif)<input id="enb" inputmode="numeric" maxlength="5" placeholder="60"></label>
+  <button type="button" class="main" id="eng"></button><p id="enm" role="status"></p>
+  <div id="enl"></div>
+</form></dialog>
 <dialog id="dpar" aria-labelledby="part"><button type="button" class="croix" aria-label="Fermer">×</button><form>
   <h2 id="part">Partager des proches</h2>
   <label id="parq">Avec<select id="pars"></select></label>
@@ -301,6 +309,7 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <script src="papier.js"></script>
 <script src="dressing.js"></script>
 <script src="vente.js"></script>
+<script src="envies.js"></script>
 <script src="cadeaux.js"></script>
 <script src="cadre.js"></script>
 <script src="scores.js"></script>
