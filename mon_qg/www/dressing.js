@@ -132,7 +132,7 @@ function vue(n){
 // Recos du jour (reglages/idees) : pour chaque style, des articles à acheter qui vont avec ses vêtements. Souhaits : reglages/souhaits
 let idees=[],idee=0,majIdees='',souhaits=[],voeu=null;
 const euros=n=>Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}),lienOk=u=>/^https:\/\//.test(u||'');
-const art=a=>({...a,photo:a.img,coupe:a.img}),avec=i=>(i.avec||[]).map(get).filter(Boolean);
+const art=a=>({...a,photo:a.img,coupe:a.brut?null:a.img}),avec=i=>(i.avec||[]).map(get).filter(Boolean);
 function drawVitrine(){
   const o=val('occ'),k=idees.findIndex(i=>i.style==o),i=idees[k],v=$('vitrine');v.hidden=!i;if(!i)return;if(!$('di').open)idee=k;const n=i.articles.length;
   v.replaceChildren(el('span',{className:'txt'},'Reco du jour',el('b',{textContent:i.titre}),`${n} article${n>1?'s':''}, ${euros(i.articles.reduce((t,a)=>t+a.prix,0))}`),
@@ -157,7 +157,7 @@ function openVoeu(a){
 async function finVoeu(achete){
   const a=voeu;$('wa').disabled=$('wr').disabled=true;
   try{
-    if(achete)await db.doc('pieces/'+uid()).set({nom:a.nom,cat:CATS[a.cat]?a.cat:'haut',couleur:a.couleur||'',chaleur:a.chaleur||2,notes:a.detail||'',dispo:true,lien:a.lien||'',teinte:a.teinte||'',photo:a.img||'',coupe:a.img||'',seule:!!a.seule,cree:Date.now()});
+    if(achete)await db.doc('pieces/'+uid()).set({nom:a.nom,cat:CATS[a.cat]?a.cat:'haut',couleur:a.couleur||'',chaleur:a.chaleur||2,notes:a.detail||'',dispo:true,lien:a.lien||'',teinte:a.teinte||'',photo:a.img||'',...(a.brut?{}:{coupe:a.img||''}),marque:a.marque||'',seule:!!a.seule,cree:Date.now()});
     await saveSouhaits(souhaits.filter(s=>cleV(s)!=cleV(a)));$('dw').close()
   }catch(x){$('wm').textContent=why(x);$('wa').disabled=$('wr').disabled=false}
 }
@@ -333,7 +333,7 @@ async function openRet(){
     if(p.coupe&&p.boite){const c=await createImageBitmap(await getBlob(p.coupe));let x;[mc,x]=cv(im.width,im.height);x.drawImage(c,...p.boite)}
     else{const m=await mask(await getBlob(p.photo),p.cat);mc=m?.mc;if(m&&QG.coupe.habit(p)&&QG.vetement)mc=(await QG.coupe.isole(m,p.cat).catch(()=>null))?.mc||mc}
     if(!mc){const[c,x]=cv(im.width,im.height);x.fillRect(0,0,c.width,c.height);mc=c}
-    R={p,im,mc,tmp:cv(im.width,im.height),undo:[],add:true};$('rc').width=im.width;$('rc').height=im.height;mode(true);drawRet();$('dp').close();$('dr').showModal()
+    R={p,im,mc,tmp:cv(im.width,im.height),undo:[],add:true};$('rc').width=im.width;$('rc').height=im.height;mode(true);drawRet();$('dp').close();$('dr').showModal();LR.zero()
   });
   b.disabled=false;b.textContent='Retoucher le détourage';if($('msg').textContent)$('dp').close();
 }
@@ -616,6 +616,7 @@ $('pr').onclick=openRet;$('pto').onclick=tourne;$('ra').onclick=()=>mode(true);$
 $('ru').onclick=()=>{const u=R.undo.pop();if(u){R.mc.getContext('2d').putImageData(u,0,0);drawRet()}};
 $('rc').onpointerdown=e=>{e.preventDefault();$('rc').setPointerCapture(e.pointerId);const m=R.mc;R.undo.push(m.getContext('2d').getImageData(0,0,m.width,m.height));if(R.undo.length>12)R.undo.shift();R.last=null;R.on=true;paint(e)};
 $('rc').onpointermove=e=>{if(R?.on)paint(e)};$('rc').onpointerup=$('rc').onpointercancel=()=>{if(R)R.on=false};
+const LR=QG.loupe($('rc'),{actif:()=>!!R,annule:()=>$('ru').onclick(),pinceau:()=>+$('rs').value});
 $('fr').onsubmit=e=>{e.preventDefault();saveRet()};
 $('pb').onclick=()=>run(async()=>{const p=edit;verso=false;p.fond=!p.fond;showBg(p);await db.doc('pieces/'+p.id).update({fond:p.fond})});
 $('lb').onclick=()=>$('lfile').click();$('lx').onclick=()=>setShot(null);$('lfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setShot(f)};

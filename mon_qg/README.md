@@ -60,7 +60,7 @@ L'adresse marche sur le réseau de la maison ou par VPN. N'ouvre pas ce port sur
 
 ## Compléter le dressing
 
-Dans Vêtements, **Idées** demande à Claude des pièces à acheter qui vont avec les tiennes. Il montre les tenues possibles, peut chercher des offres en boutique, et range dans **Souhaits** ce que tu gardes. Rien n'est acheté à ta place.
+Dans Vêtements, **Idées** demande à Claude des articles de marque précis qui vont avec tes vêtements. Il les cherche d'abord sur le site de la marque, montre la photo, le prix et les tenues possibles, et range dans **Souhaits** ce que tu gardes. Rien n'est acheté à ta place.
 
 ## Livres, cave et jeux
 

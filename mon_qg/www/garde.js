@@ -156,7 +156,7 @@ let A=null;const cv=(w,h)=>{const c=el('canvas',{width:Math.max(1,Math.round(w))
 $('tef').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('tem').textContent='';try{const im=await createImageBitmap(f);const k=Math.max(720/im.width,900/im.height);A={etape:1,im,min:Math.min(720/im.width,900/im.height),k,x:(720-im.width*k)/2,y:0};atelier()}catch{$('tem').textContent='Photo illisible. Essaie en JPEG ou en PNG.'}};
 function atelier(){
   const un=A.etape===1;$('edt').textContent=un?'Cadre ta tête':'Règle la découpe';$('edh').textContent=un?"Fais glisser la photo et zoome : du haut des cheveux jusqu'au bas du cou.":A.cou?'Fais glisser la courbe sur le bas du cou. Puis « Remettre » rattrape des cheveux, « Enlever » efface ce qui dépasse.':'Peins pour remettre ou enlever.';
-  $('edo').hidden=un;$('edk').textContent=un?'Découper':'Utiliser cette tête';$('edm').textContent='';EC.width=un?720:A.c.width;EC.height=un?900:A.c.height;if(un)curseur('Zoom',0,100,Math.log(A.k/A.min)/Math.log(12)*100);else outil(A.cou?'cou':'plus');peint();if(!$('ded').open)$('ded').showModal();$('ded').scrollTop=0
+  $('edo').hidden=un;$('edk').textContent=un?'Découper':'Utiliser cette tête';$('edm').textContent='';EC.width=un?720:A.c.width;EC.height=un?900:A.c.height;if(un)curseur('Zoom',0,100,Math.log(A.k/A.min)/Math.log(12)*100);else outil(A.cou?'cou':'plus');peint();if(!$('ded').open)$('ded').showModal();$('ded').scrollTop=0;LT.zero()
 }
 function curseur(t,min,max,v){$('edl').textContent=t;Object.assign($('eds'),{min,max,step:1});$('eds').value=v}
 function outil(o){A.o=o;for(const b of $('edo').querySelectorAll('[data-o]')){b.setAttribute('aria-pressed',b.dataset.o===o);if(b.dataset.o==='cou')b.hidden=!A.cou}if(o==='cou')curseur('Largeur du cou',5,45,A.cou.hw*100);else curseur('Taille du pinceau',4,60,A.pin||=20);peint()}
@@ -181,6 +181,7 @@ const memoire=()=>['plus','moins'].map(k=>A[k][1].getImageData(0,0,A.c.width,A.c
 EC.onpointerdown=e=>{e.preventDefault();EC.setPointerCapture(e.pointerId);A.p=pos(e);if(A.etape===2&&A.o!=='cou'){A.undo.push(memoire());if(A.undo.length>8)A.undo.shift();trait(A.p,A.p);peint()}};
 EC.onpointermove=e=>{if(!A?.p)return;const q=pos(e),[dx,dy]=[q[0]-A.p[0],q[1]-A.p[1]];if(A.etape===1){A.x+=dx;A.y+=dy}else if(A.o==='cou'){A.cou.cx=Math.min(.95,Math.max(.05,A.cou.cx+dx/EC.width));A.cou.cy=Math.min(1,Math.max(.2,A.cou.cy+dy/EC.height))}else trait(A.p,q);A.p=q;peint()};
 EC.onpointerup=EC.onpointercancel=()=>{if(A)A.p=null};
+const LT=QG.loupe(EC,{actif:()=>A?.etape===2,annule:()=>A.o!=='cou'&&$('edu').onclick(),pinceau:()=>A.o==='cou'?1:A.pin/500*EC.getBoundingClientRect().width});
 $('edu').onclick=()=>{const u=A.undo.pop();if(u){A.plus[1].putImageData(u[0],0,0);A.moins[1].putImageData(u[1],0,0);peint()}};
 // Le cou est l'endroit le plus étroit sous le visage
 function trouveCou(mc){
@@ -218,5 +219,5 @@ function branche(d){
   db=d;const suit=(n,f)=>db.doc('reglages/'+n).onSnapshot(s=>{f(s.exists?s.data():null);O().redessine()},()=>{});
   suit('saison',v=>{sais=v||{}});suit('tetes',v=>{if($('ded').open)return;tetes=v?.liste?structuredClone(v):{active:'',liste:[]};if($('dte').open&&!$('ter').matches(':active'))dessineTete()});suit('une',v=>{une=v||null});suit('decors',v=>{decors=v?.photos?v:{photos:[]}})
 }
-QG.garde={hors,vente,marque,barre,apres,fiche,lit,ventes,etiquette,article,aEffacer,remplace,pret,temps,meteoTexte,branche,lieu,tete,tetes:()=>tetes.liste,une:()=>une,gardeUne,ouvreTete,ouvreDecor,gardePose,photosDecor:()=>decors.photos,saison:()=>[active(),sais.lieu],euros,prix,pousse,ic};
+QG.garde={photos,trie,hors,vente,marque,barre,apres,fiche,lit,ventes,etiquette,article,aEffacer,remplace,pret,temps,meteoTexte,branche,lieu,tete,tetes:()=>tetes.liste,une:()=>une,gardeUne,ouvreTete,ouvreDecor,gardePose,photosDecor:()=>decors.photos,saison:()=>[active(),sais.lieu],euros,prix,pousse,ic};
 }

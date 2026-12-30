@@ -150,10 +150,10 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 </form></dialog>
 <dialog id="dr" aria-label="Retoucher le détourage"><button type="button" class="croix" aria-label="Fermer">×</button><form id="fr">
   <h2>Retoucher le détourage</h2>
-  <p class="soft">Peins sur la photo. Les parties pâles sont celles qui sont enlevées.</p>
+  <p class="soft">Peins avec un doigt. Pince à deux doigts pour zoomer et te déplacer. Les parties pâles sont enlevées.</p>
   <canvas id="rc"></canvas>
   <div class="row"><button type="button" id="ra" aria-pressed="true">Remettre</button><button type="button" id="re" aria-pressed="false">Enlever</button><button type="button" id="ru">Annuler</button></div>
-  <label>Taille du pinceau<input id="rs" type="range" min="4" max="60" value="18"></label>
+  <label>Taille du pinceau<input id="rs" type="range" min="2" max="60" value="18"></label>
   <p id="rm" role="alert" style="color:var(--err)"></p>
   <div class="row"><button class="main" id="rk">Enregistrer</button></div>
 </form></dialog>
@@ -262,9 +262,9 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 </form></dialog>
 <input type="file" id="mfile" accept="image/*" hidden>
 <dialog id="den" aria-labelledby="ent"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
-  <h2 id="ent">Compléter mon dressing</h2><p class="soft">Des pièces à acheter qui vont avec ce que tu as déjà.</p>
+  <h2 id="ent">Compléter mon dressing</h2><p class="soft">De vrais articles de marque, choisis pour aller avec ce que tu as déjà.</p>
   <div class="two"><label>Quel type ?<select id="enc"></select></label><label>Pour quoi ?<select id="eno"></select></label></div>
-  <label>Budget par pièce en euros (facultatif)<input id="enb" inputmode="numeric" maxlength="5" placeholder="60"></label>
+  <div class="two"><label>Marque (facultatif)<input id="enq" maxlength="60" list="enmq" autocomplete="off" placeholder="Lacoste…"></label><label>Budget par pièce (€)<input id="enb" inputmode="numeric" maxlength="5" placeholder="100"></label></div><datalist id="enmq"></datalist>
   <button type="button" class="main" id="eng"></button><p id="enm" role="status"></p>
   <div id="enl"></div>
 </form></dialog>
@@ -305,6 +305,7 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <script src="foyer.js"></script>
 <script src="table.js"></script>
 <script src="coupe.js"></script>
+<script src="loupe.js"></script>
 <script src="garde.js"></script>
 <script src="papier.js"></script>
 <script src="dressing.js"></script>
