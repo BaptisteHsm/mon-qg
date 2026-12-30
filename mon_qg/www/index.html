@@ -34,7 +34,7 @@
 <section><h2>À venir</h2><div id="venir"></div></section>
 <section id="maisonh" hidden><h2>À la maison</h2><div class="ligs"></div></section>
 <section><h2>Dressing</h2><div id="rappels" hidden></div><div id="tenue"></div></section>
-<details id="donnees"><summary>Réglages et données</summary><div role="group" aria-labelledby="tont"><h3 id="tont" style="margin-bottom:8px">Couleur</h3><div id="tons"></div><p id="tonm" role="alert"></p></div><h3>Mes données</h3><p id="doc" class="soft"></p><p class="soft">Un seul fichier avec tes proches, tes vêtements, tes looks, tes photos, et les livres, vins et jeux de la maison.</p><div class="row"><button type="button" id="dox">Exporter</button><button type="button" id="doi" hidden>Importer un fichier</button></div><input type="file" id="dof" accept=".json,application/json" hidden><p id="dom" role="status"></p></details>
+<details id="donnees"><summary>Réglages et données</summary><div role="group" aria-labelledby="tont"><h3 id="tont" style="margin-bottom:8px">Couleur</h3><div id="tons"></div><p id="tonm" role="alert"></p></div><h3>Téléphone</h3><div class="row"><button type="button" id="rapb">Rappels et widgets</button></div><h3>Mes données</h3><p id="doc" class="soft"></p><p class="soft">Un seul fichier avec tes proches, tes vêtements, tes looks, tes photos, et les livres, vins et jeux de la maison.</p><div class="row"><button type="button" id="dox">Exporter</button><button type="button" id="doi" hidden>Importer un fichier</button></div><input type="file" id="dof" accept=".json,application/json" hidden><p id="dom" role="status"></p></details>
 </div>
 </main>
 
@@ -268,6 +268,18 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
   <button type="button" class="main" id="eng"></button><p id="enm" role="status"></p>
   <div id="enl"></div>
 </form></dialog>
+<dialog id="drap" aria-labelledby="rapt"><button type="button" class="croix" aria-label="Fermer">×</button><form onsubmit="return false">
+  <h2 id="rapt">Rappels et widgets</h2>
+  <label class="coche"><input type="checkbox" id="rapa"><span>Me prévenir sur mon téléphone<small>Un seul message par jour, et seulement s'il y a quelque chose à dire.</small></span></label>
+  <div id="rapd"><div class="two"><label>Téléphone<select id="rapp"></select></label><label>Heure<select id="raph"></select></label></div>
+  <label class="coche"><input type="checkbox" data-r="anniv"><span>Anniversaires et Noël<small>14 et 7 jours avant s'il manque un cadeau, la veille et le jour même.</small></span></label>
+  <label class="coche"><input type="checkbox" data-r="diner"><span>Dîners<small>La veille, avec les allergies de tes invités.</small></span></label>
+  <label class="coche"><input type="checkbox" data-r="pret"><span>Livres et jeux prêtés<small>Au bout de deux mois, puis tous les mois.</small></span></label>
+  <button type="button" id="rape">Envoyer un essai</button></div>
+  <label class="coche"><input type="checkbox" id="rapw"><span>Publier les valeurs pour les widgets<small>Prochain anniversaire, prochain dîner, cadeaux à trouver et rappel du jour. Visibles par les autres comptes de Home Assistant.</small></span></label>
+  <p id="rapm" role="status" class="soft"></p>
+  <details><summary>Installer les widgets</summary><div class="st"><p>Sur iPhone : reste appuyé sur l'écran d'accueil, puis Modifier, Ajouter un widget, Home Assistant.</p><p><b>Ouvrir le QG</b> : widget « Ouvrir une page », puis choisis Mon QG.</p><p><b>Voir les valeurs</b> : widget « Capteurs », puis cherche « Prochain anniversaire », « Prochain dîner » ou « Cadeaux à trouver ».</p><p><b>Écran verrouillé</b> : widget « Détails », avec la même valeur.</p></div></details>
+</form></dialog>
 <dialog id="dpar" aria-labelledby="part"><button type="button" class="croix" aria-label="Fermer">×</button><form>
   <h2 id="part">Partager des proches</h2>
   <label id="parq">Avec<select id="pars"></select></label>
@@ -311,6 +323,7 @@ window.QG={snaps:{},boots:{},maj(){},hot:n=>({snapshot(f){QG.snaps[n]=f},ready(f
 <script src="dressing.js"></script>
 <script src="vente.js"></script>
 <script src="envies.js"></script>
+<script src="rappels.js"></script>
 <script src="cadeaux.js"></script>
 <script src="cadre.js"></script>
 <script src="scores.js"></script>

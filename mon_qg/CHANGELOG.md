@@ -1,5 +1,11 @@
 # Historique
 
+## 2.7.0
+
+- Rappels sur le téléphone, par l'application Home Assistant : anniversaires, Noël, dîners, livres et jeux prêtés. Un message par jour au plus, à l'heure choisie.
+- Valeurs pour les widgets de l'iPhone : prochain anniversaire, prochain dîner, cadeaux à trouver, rappel du jour.
+- Les deux s'activent dans « Réglages et données », puis « Rappels et widgets ».
+
 ## 2.6.0
 
 - Dressing, « Idées » : de vrais articles de marque, avec photo, prix, coloris et lien, cherchés d'abord sur le site officiel. Marque au choix.

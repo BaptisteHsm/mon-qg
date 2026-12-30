@@ -58,6 +58,13 @@ L'adresse marche sur le réseau de la maison ou par VPN. N'ouvre pas ce port sur
 - Un dîner apparaît sur la fiche de toutes les personnes présentes. Il est partagé avec la fiche où il est noté.
 - **Idées de menu** : Claude tient compte des allergies, des goûts et des derniers menus. Vérifie toujours les étiquettes en cas d'allergie.
 
+## Rappels et widgets
+
+Sur l'accueil, **Réglages et données**, puis **Rappels et widgets**. Rien n'est envoyé tant que tu ne l'as pas activé.
+
+- **Rappels** : choisis ton téléphone et une heure. Les noms sont ceux des appareils qui ont l'application Home Assistant.
+- **Widgets** : le QG publie `sensor.mon_qg_anniversaire`, `sensor.mon_qg_diner`, `sensor.mon_qg_cadeaux` et `sensor.mon_qg_rappel`. Pour les autres comptes, le nom de la personne est ajouté à la fin. Ces valeurs sont visibles par tous les comptes de Home Assistant.
+
 ## Compléter le dressing
 
 Dans Vêtements, **Idées** demande à Claude des articles de marque précis qui vont avec tes vêtements. Il les cherche d'abord sur le site de la marque, montre la photo, le prix et les tenues possibles, et range dans **Souhaits** ce que tu gardes. Rien n'est acheté à ta place.

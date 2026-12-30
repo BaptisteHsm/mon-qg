@@ -3,6 +3,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import {lance as lanceRappels, rappels as rappelsDe} from './rappels.mjs';
 import {spawn} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -313,6 +314,20 @@ async function maison(u) {
   if (!r.ok) throw new Refus(502, 'unavailable', "Home Assistant a refusé la lecture (" + r.status + ')');
   return r.json();
 }
+async function demandeHA(m, u, o, base = HA) {
+  let r; try { r = await fetch(base + u, {method: m, headers: {Authorization: 'Bearer ' + CLE_HA, 'Content-Type': 'application/json'}, body: o && JSON.stringify(o), signal: AbortSignal.timeout(20000)}); } catch { throw new Refus(502, 'unavailable', "Home Assistant n'a pas répondu"); }
+  if (!r.ok) throw new Refus(502, 'unavailable', 'Home Assistant a refusé (' + r.status + ')');
+  return r.json().catch(() => ({}));
+}
+// L'adresse du QG dans Home Assistant, ouverte quand on touche une notification
+let pageQG = null;
+const page = async () => { if (pageQG === null) try { const x = await demandeHA('GET', '/addons/self/info', null, process.env.QG_SUP || 'http://supervisor'), n = x?.data?.slug; pageQG = /^[a-z0-9_-]+$/i.test(n || '') ? '/' + n : ''; } catch { return ''; } return pageQG; };
+const ENVOIS = path.join(DATA, 'rappels.json'), envois = lisFichier(ENVOIS);
+const R = lanceRappels({comptes: () => chacun(), docs: toutes, log, page, appelle: demandeHA,
+  suffixe: c => c.id === principal || !principal && chacun().length < 2 ? '' : '_' + (plat(gens[c.id] || c.nom || c.id).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || c.id.replace(/\W/g, '').toLowerCase().slice(0, 12)),
+  journal: {lis: id => envois[id], ecris: (id, j) => { envois[id] = j; fs.writeFileSync(ENVOIS + '.tmp', JSON.stringify(envois)); fs.renameSync(ENVOIS + '.tmp', ENVOIS); }}});
+const telephones = async () => { const l = await maison('/services'), n = (Array.isArray(l) ? l : []).find(x => x?.domain === 'notify')?.services || {}; return Object.entries(n).filter(([k]) => /^mobile_app_[a-z0-9_]+$/.test(k)).map(([id, x]) => ({id, nom: String(x?.name || id).replace(/^Send a notification (via|to|with) (mobile_app_)?/i, '').replace(/^mobile_app_/, '').replace(/_/g, ' ').slice(0, 60)})); };
+let essaiT = 0;
 // Météo : l'entité choisie dans la configuration, sinon la première qui donne une température
 let ciel = null;
 async function meteo() {
@@ -371,6 +386,13 @@ async function route(q, s) {
   if (p === '/api/partage' && m === 'POST') { partage(c, await lisJson(q, 1e5)); return rend(s, 200, depuis(c, +(u.searchParams.get('rev') || 0))); }
   if ((p === '/api/vetement' || p === '/api/silhouette') && m === 'POST') { const b = await calcul(p.slice(5), await corps(q, 2e6)); s.writeHead(200, {'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store'}); return s.end(b); }
   if (p === '/api/meteo') return rend(s, 200, await meteo());
+  if (p === '/api/telephones') return rend(s, 200, await telephones());
+  if (p === '/api/rappels/widgets' && m === 'POST') { await R.publie(c); return rend(s, 200, {}); }
+  if (p === '/api/rappels/essai' && m === 'POST') {
+    if (Date.now() - essaiT < 4000) throw new Refus(429, 'rate_limited', 'attends quelques secondes'); essaiT = Date.now();
+    const r = toutes(c)['reglages/rappels'] || {}, l = rappelsDe(toutes(c), r); if (!/^mobile_app_[a-z0-9_]{1,120}$/.test(r.tel || '')) throw new Refus(400, 'invalid_argument', 'choisis un téléphone');
+    await R.envoie(r.tel, l.length ? l : ["Les rappels fonctionnent. Rien à signaler aujourd'hui."]); return rend(s, 200, {n: l.length});
+  }
   if (p === '/api/calendriers') { const l = await maison('/calendars'); return rend(s, 200, (Array.isArray(l) ? l : []).map(x => ({id: x.entity_id, nom: x.name || x.entity_id}))); }
   if (p.startsWith('/api/calendriers/')) return rend(s, 200, await evenements(p.slice(17)));
   if (p === '/api/photos' && m === 'POST') return rend(s, 200, rangePhoto(c, (u.searchParams.get('foyer') ? 'f-' : '') + randomBytes(16).toString('hex'), await corps(q, 15e6)));
