@@ -1,5 +1,9 @@
 # Historique
 
+## 2.5.1
+
+- Proches : la personnalité et les tailles sont repliées, avec un aperçu sur une ligne.
+
 ## 2.5.0
 
 - Jeux : l'armoire se range à la main. « Ranger » la déverrouille, « Terminé » la verrouille. Boîtes à déplacer au doigt, à empiler, à mettre debout ou à coucher, étagères à nommer. Le rangement est commun à la maison.
