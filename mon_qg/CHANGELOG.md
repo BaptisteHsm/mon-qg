@@ -6,6 +6,7 @@
 - Livres : « Trouver les couvertures » complète les livres déjà rangés, « Arrêter » coupe la recherche.
 - Sources : Bibliothèque nationale de France, puis Open Library. Pour un livre à la fois, Claude cherche ensuite en librairie.
 - Une couverture que tu as photographiée n'est jamais remplacée sans ton accord.
+- Cave : le nom des étagères et le nombre de bouteilles ne se chevauchent plus.
 
 ## 2.7.0
 
