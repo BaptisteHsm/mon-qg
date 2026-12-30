@@ -5,6 +5,8 @@
 - Livres : à l'ajout d'un livre déjà là, « Compléter la fiche » ajoute ce qui manque, ou tu gardes un deuxième exemplaire.
 - Livres : sur la photo d'une rangée, les doublons sont signalés et le choix se fait livre par livre.
 - Livres : « Doublons » retrouve ceux déjà rangés, pour les fusionner ou garder les deux. La fusion peut être annulée juste après.
+- Jeux : « Photos des tranches » découpe le vrai côté de chaque boîte, sur une ou plusieurs photos à la fois (30 au plus), et le pose sur le bon jeu. Les jeux absents sont ajoutés.
+- Jeux : une tranche que tu as photographiée n'est plus remplacée par une recherche sur internet.
 
 ## 2.9.0
 - Livres : la photo d'une rangée découpe la vraie tranche de chaque livre, la redresse et la pose sur le bon livre. Les livres absents sont ajoutés.
