@@ -105,7 +105,7 @@ QG.tranches=async(f,L,tel=false)=>{const c=await lit(f,3400),G=bords(c,1500),X=G
     if(!debout&&!tel)p=[p[1],p[2],p[3],p[0]]; // livre couché : on le relève, le titre se lit de bas en haut
     const l=(a,b,t)=>[B(a[0],b[0],t),B(a[1],b[1],t)];if(debout||!tel)p=[l(p[0],p[1],.025),l(p[1],p[0],.025),l(p[2],p[3],.025),l(p[3],p[2],.025)];else p=[l(p[0],p[3],.02),l(p[1],p[2],.02),l(p[2],p[1],.02),l(p[3],p[0],.02)]; // sans le liseré du voisin
     const x0=Math.max(0,Math.min(...p.map(t=>t[0]))-.004),x1=Math.min(1,Math.max(...p.map(t=>t[0]))+.004),y0=Math.max(0,Math.min(...p.map(t=>t[1]))-.004),y1=Math.min(1,Math.max(...p.map(t=>t[1]))+.004),t=document.createElement('canvas');t.width=Math.round((x1-x0)*c.width);t.height=Math.round((y1-y0)*c.height);t.getContext('2d').drawImage(c,x0*c.width,y0*c.height,t.width,t.height,0,0,t.width,t.height);
-    const o=redresse(t,p.map(a=>[(a[0]-x0)/(x1-x0),(a[1]-y0)/(y1-y0)]),false,1100,true);R[R.length-1]={...await sort(o),coins:[...p,mil(p[0],p[1]),mil(p[3],p[2])],net:o.height};await new Promise(k=>setTimeout(k))}
+    const o=redresse(t,p.map(a=>[(a[0]-x0)/(x1-x0),(a[1]-y0)/(y1-y0)]),false,1100,true);R[R.length-1]={...await sort(o),coins:[...p,mil(p[0],p[1]),mil(p[3],p[2])],net:o.height,long:(d(p[0],p[3])+d(p[1],p[2]))/2};await new Promise(k=>setTimeout(k))}
   return R};
 QG.essaiCadre={surFond,etiq,seul,bords,ajuste,depuisMasque,redresse,lit,proportion};
 }

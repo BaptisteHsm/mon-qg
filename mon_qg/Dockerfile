@@ -1,5 +1,5 @@
 FROM node:22-slim
-ARG BUILD_VERSION=2.11.0
+ARG BUILD_VERSION=2.12.0
 ARG BUILD_ARCH=amd64
 LABEL io.hass.version="${BUILD_VERSION}" io.hass.type="app" io.hass.arch="${BUILD_ARCH}"
 ENV NODE_ENV=production

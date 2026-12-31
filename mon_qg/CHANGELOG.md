@@ -1,5 +1,10 @@
 # Historique
 
+## 2.12.0
+- Livres : la taille affichée n'est plus tirée au hasard. Elle vient du catalogue de la BnF quand le code-barres est connu, ou de la photo d'une rangée.
+- Livres : « Régler les tailles » propose un format pour les autres (poche, moyen, grand, album), à corriger au doigt.
+- Livres : la taille se change aussi dans la fiche, ou au centimètre près dans « Modifier ».
+
 ## 2.11.0
 - Livres : les couvertures sont posées debout sur les étagères, rangées par titre, par auteur ou par genre, avec un carton par lettre, auteur ou genre.
 - Livres : un index des lettres sur le côté. Touche une lettre, ou glisse le doigt pour parcourir la bibliothèque.
