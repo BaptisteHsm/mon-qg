@@ -1,5 +1,10 @@
 # Historique
 
+## 2.13.0
+- Accueil : la maquette 3D de la maison, en haut de la page. Touche un appareil pour le commander, ou « Agrandir » pour l'écran entier.
+- La maquette est un fichier que le compte principal importe dans « Réglages et données ». Elle reste sur ton Home Assistant.
+- Le compte principal choisit qui peut voir et commander la maison. Le garage, l'allumage du poêle et le compteur de pellets demandent une confirmation.
+
 ## 2.12.0
 - Livres : la taille affichée n'est plus tirée au hasard. Elle vient du catalogue de la BnF quand le code-barres est connu, ou de la photo d'une rangée.
 - Livres : « Régler les tailles » propose un format pour les autres (poche, moyen, grand, album), à corriger au doigt.

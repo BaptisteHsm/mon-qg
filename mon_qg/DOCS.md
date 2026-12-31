@@ -91,6 +91,10 @@ Ces trois pages sont **communes à tous les comptes Home Assistant** qui ouvrent
 - **Vente** : dans la fiche, état **À vendre**, puis **Préparer l'annonce**. Claude écrit le texte et conseille un prix à partir d'annonces trouvées sur le web. Tu recopies et tu publies toi-même : l'application ne se connecte jamais à Vinted ni à Leboncoin. Indique ensuite que c'est en ligne, un rappel arrive au bout de 30 jours. Les ventes restent dans **Liste**, onglet **Vendus**.
 - **Papier** et **Ma tête** : sous le look affiché. Papier automatique, une couleur ou ta photo.
 
+## Maquette 3D de la maison
+
+**Réglages et données > Maquette 3D de la maison > Importer la maquette** (compte principal). Elle apparaît en haut de l'accueil. Les autres comptes n'y ont pas accès tant que tu ne les as pas cochés. L'application n'accepte que les appareils présents dans la maquette et une liste d'actions fixée ; les prises du NAS, de la Livebox et de Home Assistant ne peuvent pas être coupées.
+
 ## Bon à savoir
 
 - **Couleur** : en bas de l'accueil, **Réglages et données**. Chaque compte a la sienne.

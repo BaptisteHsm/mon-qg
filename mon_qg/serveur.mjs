@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {lireArticle, Refus} from './article.mjs';
 import {connexions} from './connexion.mjs';
 import {chercheLivre, couvertures} from './livre.mjs';
+import {maquette} from './maison3d.mjs';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const WWW = path.join(ICI, 'www');
@@ -345,6 +346,9 @@ async function evenements(id) {
   return (Array.isArray(l) ? l : []).slice(0, 2000).map(e => ({titre: String(e?.summary || '').slice(0, 200), note: String(e?.description || '').slice(0, 500), jour: jourDe(e?.start)})).filter(e => e.titre && /^\d{4}-\d\d-\d\d$/.test(e.jour));
 }
 
+// ---------- Maquette 3D de la maison
+const M3 = maquette({data: DATA, Refus, demandeHA, cleHA: CLE_HA, adresseHA: HA, log});
+
 // ---------- HTTP
 const TYPES = {html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json'};
 const corps = (q, max) => new Promise((ok, ko) => { const l = []; let n = 0; q.on('data', d => { n += d.length; if (n > max) { ko(new Refus(413, 'too_large', 'fichier trop lourd')); q.destroy(); } else l.push(d); }); q.on('end', () => ok(Buffer.concat(l))); q.on('error', ko); });
@@ -385,6 +389,15 @@ async function route(q, s) {
   if (p === '/api/personnes') return rend(s, 200, Object.entries(gens).filter(([id]) => id !== c.id).map(([id, nom]) => ({id, nom})));
   if (p === '/api/partage' && m === 'POST') { partage(c, await lisJson(q, 1e5)); return rend(s, 200, depuis(c, +(u.searchParams.get('rev') || 0))); }
   if ((p === '/api/vetement' || p === '/api/silhouette') && m === 'POST') { const b = await calcul(p.slice(5), await corps(q, 2e6)); s.writeHead(200, {'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store'}); return s.end(b); }
+  if (p.startsWith('/api/maison3d/')) {
+    const x = p.slice(14);
+    if (m === 'GET') { if (x === 'etat') return rend(s, 200, M3.etat(c, principal)); if (x === 'page') return M3.page(c, principal, s); if (x.startsWith('camera/')) return M3.camera(c, principal, x.slice(7), s); }
+    if (m === 'POST') {
+      if (x === 'etats') return rend(s, 200, await M3.etats(c, principal, (await lisJson(q, 3e4)).ids)); if (x === 'agir') return rend(s, 200, await M3.agis(c, principal, await lisJson(q, 1e4)));
+      if (x === 'importer') return rend(s, 200, M3.importe(c, principal, await corps(q, 6e6))); if (x === 'retirer') return rend(s, 200, M3.retire(c, principal)); if (x === 'comptes') return rend(s, 200, M3.comptes(c, principal, await lisJson(q, 1e4)));
+    }
+    throw new Refus(404, 'not_found', 'introuvable');
+  }
   if (p === '/api/meteo') return rend(s, 200, await meteo());
   if (p === '/api/telephones') return rend(s, 200, await telephones());
   if (p === '/api/rappels/widgets' && m === 'POST') { await R.publie(c); return rend(s, 200, {}); }
@@ -413,7 +426,7 @@ async function route(q, s) {
   if (m !== 'GET' && m !== 'HEAD') throw new Refus(405, 'invalid_request', 'méthode refusée');
   const f = path.normalize(path.join(WWW, p === '/' ? 'index.html' : p));
   if (!f.startsWith(WWW + path.sep)) throw new Refus(404, 'not_found', 'introuvable');
-  fichier(s, f, TYPES[f.split('.').pop()] || 'application/octet-stream', /detourage|[\\/]maison[\\/]|\.woff2$/.test(f) ? 'private, max-age=31536000' : 'no-cache');
+  fichier(s, f, TYPES[f.split('.').pop()] || 'application/octet-stream', /detourage|[\\/](?:maison|trois)[\\/]|\.woff2$/.test(f) ? 'private, max-age=31536000' : 'no-cache');
 }
 http.createServer((q, s) => {
   // L'identité transmise par en-tête n'est crue que si elle vient de la passerelle de Home Assistant. Sinon, il faut une session.
