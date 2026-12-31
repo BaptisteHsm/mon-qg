@@ -93,7 +93,7 @@ Ces trois pages sont **communes à tous les comptes Home Assistant** qui ouvrent
 
 ## Maquette 3D de la maison
 
-**Réglages et données > Maquette 3D de la maison > Importer la maquette** (compte principal). Elle apparaît en haut de l'accueil. Les autres comptes n'y ont pas accès tant que tu ne les as pas cochés. L'application n'accepte que les appareils présents dans la maquette et une liste d'actions fixée ; les prises du NAS, de la Livebox et de Home Assistant ne peuvent pas être coupées.
+**Réglages et données > Maquette 3D de la maison > Importer la maquette** (compte principal). Elle prend tout l'accueil, et ce qui s'y trouvait rejoint la page concernée. Pour la remplacer ou la retirer : bouton des réglages, en haut à gauche de la maison. Les autres comptes n'y ont pas accès tant que tu ne les as pas cochés. L'application n'accepte que les appareils présents dans la maquette et une liste d'actions fixée ; les prises du NAS, de la Livebox et de Home Assistant ne peuvent pas être coupées.
 
 ## Bon à savoir
 

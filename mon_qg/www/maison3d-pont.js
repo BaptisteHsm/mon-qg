@@ -6,5 +6,5 @@ window.MAISON_HA={integre:true,
   lire:t=>api('etats',{ids:JSON.parse(t.match(/set ids=(\[.*?\]) %/)[1])}),
   agir:(action,ids,data)=>api('agir',{action,ids,data}),
   image:id=>'camera/'+id+'?t='+Date.now(),
-  plein:()=>parent.QG?.maquette?.plein()};
+  plein:()=>parent.QG?.maquette?.plein(),pret:()=>parent.QG?.maquette?.pret()};
 }

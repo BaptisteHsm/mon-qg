@@ -237,7 +237,7 @@ let attendu=false; // une mise à jour arrivée pendant un geste attend la fin d
 // Un jeu ajouté sans feuille de score en reçoit une dès que son nom existe dans le compteur
 const deja=new Set();function relie(){const C=cata();for(const[id,j]of M.jeux){if(j.k||deja.has(id))continue;deja.add(id);const n=plat(j.nom),k=Object.keys(C).find(k=>plat(C[k].n)===n||k==='cinqrois'&&/^(les |le jeu des )?(cinq|5) rois$|^five crowns$/.test(n));if(k&&!tenu(k))maj('jeux',id,{k}).catch(()=>{})}}
 const VUE={livres:vueLivres,cave:vueCave,jeux:vueJeux};let large=0;
-const dessine=()=>{const v=document.body.dataset.vue;if(tire)return void(attendu=true);if(RG){for(const e of RG.r)e.p=e.p.map(p=>({i:p.i.filter(id=>M.jeux.has(id))})).filter(p=>p.i.length);if(!M.jeux.has(RG.choisi))RG.choisi=null;RG.r=tenuP(RG.r,RG.o)}if(VUE[v])VUE[v]()};
+const dessine=()=>{const v=document.body.dataset.vue;if(tire)return void(attendu=true);if(RG){for(const e of RG.r)e.p=e.p.map(p=>({i:p.i.filter(id=>M.jeux.has(id))})).filter(p=>p.i.length);if(!M.jeux.has(RG.choisi))RG.choisi=null;RG.r=tenuP(RG.r,RG.o)}if(VUE[v]){VUE[v]();if(document.documentElement.classList.contains('maisonp'))rappels()}};
 new ResizeObserver(()=>{const w=$('ecran').clientWidth;if(Math.abs(w-large)>8){large=w;dessine()}}).observe($('ecran'));
 // ---- Petites feuilles : une question, quelques champs
 function feuille(titre,...k){$('smt').textContent=titre;$('smm').textContent='';$('smc').replaceChildren(...k.filter(Boolean));$('dsm').querySelector('form').onsubmit=e=>{e.preventDefault();$('smc').querySelector('.main')?.click()};if(!$('dsm').open)$('dsm').showModal();$('dsm').scrollTop=0}
@@ -473,15 +473,17 @@ let tour=0;async function ouverte(){if(!F)return;const[t,id]=F,o=M[t].get(id),n=
 async function fiche(t,id){F=[t,id];for(let i=0;i<20&&!M[t].has(id);i++)await new Promise(r=>setTimeout(r,60));await ouverte();if(F&&!$('dfm').open){$('dfm').showModal();$('dfm').scrollTop=0}}
 $('dfm').addEventListener('close',()=>{F=null;tour++;$('fms').replaceChildren()});$('dsm').addEventListener('close',()=>{$('smc').replaceChildren()});
 // ---- Accueil : seulement ce qui demande quelque chose
-function rappels(){const z=$('maisonh');if(!z)return;const L=[],lig=(t,s,e,f)=>{const b=bt('',f);b.append(E('span',{},t,E('small',{textContent:s})),E('em',{textContent:e}));L.push(b)},va=(v,f)=>()=>{QG.dressing.vue(v);f?.()};
+function rappels(){const z=$('maisonh');if(!z)return;const L=[];let page='jeux';const lig=(t,s,e,f)=>{const b=bt('',f);b.append(E('span',{},t,E('small',{textContent:s})),E('em',{textContent:e}));b.dataset.v=page;L.push(b)},va=(v,f)=>()=>{QG.dressing.vue(v);f?.()};
   for(const p of QG.scores.enCours().slice(0,2))lig('Partie de '+p.nom,p.info,'Reprendre',()=>QG.scores.partie(p.id));
-  const b=[...M.cave].filter(([,v])=>presse(v)).sort((a,b)=>a[1].gardeA-b[1].gardeA);if(b.length)lig(b.length>1?`${b.length} vins à boire bientôt`:'À boire bientôt',b.slice(0,3).map(([,v])=>[v.nom,annee(v)].filter(Boolean).join(' ')).join(', '),'Voir',va('cave',()=>{if(b.length===1)fiche('cave',b[0][0]);else{filtre.cave='boire';vueCave()}}));
-  const vieux=o=>o.prete&&Date.now()-new Date(o.prete.le)>60*864e5;for(const t of['livres','jeux'])for(const[id,o]of[...M[t]].filter(([,o])=>vieux(o)).slice(0,2))lig((o.titre||o.nom)+' est toujours prêté',`À ${o.prete.a}, depuis le ${dateF(o.prete.le)}`,'Voir',va(t,()=>fiche(t,id)));
-  z.hidden=!L.length;z.querySelector('.ligs').replaceChildren(...L)}
+  page='cave';const b=[...M.cave].filter(([,v])=>presse(v)).sort((a,b)=>a[1].gardeA-b[1].gardeA);if(b.length)lig(b.length>1?`${b.length} vins à boire bientôt`:'À boire bientôt',b.slice(0,3).map(([,v])=>[v.nom,annee(v)].filter(Boolean).join(' ')).join(', '),'Voir',va('cave',()=>{if(b.length===1)fiche('cave',b[0][0]);else{filtre.cave='boire';vueCave()}}));
+  const vieux=o=>o.prete&&Date.now()-new Date(o.prete.le)>60*864e5;for(const t of['livres','jeux'])for(const[id,o]of[...M[t]].filter(([,o])=>vieux(o)).slice(0,2))page=t,lig((o.titre||o.nom)+' est toujours prêté',`À ${o.prete.a}, depuis le ${dateF(o.prete.le)}`,'Voir',va(t,()=>fiche(t,id)));
+  // Avec la maquette, l'accueil est à la maison : chaque rappel va en haut de sa page. Les parties en cours y sont déjà.
+  const plein=document.documentElement.classList.contains('maisonp');for(const v of['livres','cave','jeux']){const p=$('v-'+v);p.querySelector('.rap3d')?.remove();const l=plein?L.filter(b=>b.dataset.v===v&&b.querySelector('em').textContent!=='Reprendre'):[];if(l.length)p.querySelector('.tet')?.after(E('div',{className:'ligs rap3d'},...l))}
+  z.hidden=plein||!L.length;if(!plein)z.querySelector('.ligs').replaceChildren(...L)}
 let attendre=0;const change=()=>{if(attendre)return;attendre=requestAnimationFrame(()=>{attendre=0;if(QG.dressing)dessine();rappels();if(F&&$('dfm').open)ouverte()})};
 // Résumé pour la ligne de commande de l'accueil : titres seulement
 const resume=()=>{const l=[...M.livres.values()],c=[...M.cave.values()].filter(v=>v.nb>0),j=[...M.jeux.values()];return{livres:l.slice(0,250).map(o=>o.titre+(o.auteur?' ('+o.auteur.split(',')[0]+')':'')+(o.prete?' [prêté]':'')).join(' ; '),cave:c.slice(0,120).map(v=>[v.nom,v.appellation,v.millesime,v.couleur,'x'+v.nb,v.place&&'rangé '+v.place].filter(Boolean).join(' ')).join(' ; '),jeux:j.slice(0,150).map(o=>o.nom+(joueurs(o)?' ('+joueurs(o)+')':'')).join(' ; ')}};
-QG.maison2={vue:v=>VUE[v]?.(),fiche,maj:change,resume,cuisine,combien:n=>{filtre.jeux=n;QG.dressing.vue('jeux')},M,bouteille,dos,boite,tranche,ajoutLivre,ajoutVin,ajoutJeu,etiq,couv,boiteP,chercheB};
+QG.maison2={vue:v=>{VUE[v]?.();rappels()},fiche,maj:change,rappels,resume,cuisine,combien:n=>{filtre.jeux=n;QG.dressing.vue('jeux')},M,bouteille,dos,boite,tranche,ajoutLivre,ajoutVin,ajoutJeu,etiq,couv,boiteP,chercheB};
 (async()=>{const c=window.claude;if(!c)return;[db,assets,sample]=await Promise.all(['db','assets','sample'].map(n=>c.use(n).catch(()=>null)));if(!db)return;
   QG.etat().then(e=>{moi=e.id||'moi';return QG.personnes()}).then(l=>{gens=l;change()}).catch(()=>{});let n=0;
   db.collection('f-armoire').onSnapshot(s=>{const d=s.docs.find(d=>d.id==='jeux');plan=d?d.data():null;if(!RG)change()},()=>{});

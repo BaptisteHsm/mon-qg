@@ -1,7 +1,8 @@
 # Historique
 
 ## 2.13.0
-- Accueil : la maquette 3D de la maison, en haut de la page. Touche un appareil pour le commander, ou « Agrandir » pour l'écran entier.
+- Accueil : la maquette 3D de la maison prend tout l'écran. Touche un appareil pour le commander.
+- Avec la maquette, le cadran et les dates à venir passent dans « Proches », la tenue du jour dans « Mes looks », les ventes dans « Vêtements », les rappels de livres, vins et jeux en haut de leur page. La demande à Claude et les réglages sont deux boutons en haut à gauche de la maison. Sans maquette, l'accueil ne change pas.
 - La maquette est un fichier que le compte principal importe dans « Réglages et données ». Elle reste sur ton Home Assistant.
 - Le compte principal choisit qui peut voir et commander la maison. Le garage, l'allumage du poêle et le compteur de pellets demandent une confirmation.
 
