@@ -72,7 +72,7 @@ function decoupe(u,T){
     const marge=.022,pts=contours(s,marge),M=T*(marge+.045),[c,x]=toile(w+2*M,h+2*M),q=T/760;x.translate(M,M);
     const chemin=()=>{x.beginPath();for(const l of pts){l.forEach(([a,b],i)=>i?x.lineTo(a*w,b*h):x.moveTo(a*w,b*h));x.closePath()}};
     x.save();x.shadowColor='#1c141280';x.shadowBlur=17*q;x.shadowOffsetX=5*q;x.shadowOffsetY=10*q;x.fillStyle=PAPIER;chemin();x.fill();x.restore();
-    x.save();chemin();x.clip();x.drawImage(s,0,0);x.fillStyle=trameFine(x);x.fillRect(-M,-M,c.width,c.height);x.fillStyle=grain(x);x.fillRect(-M,-M,c.width,c.height);x.restore();
+    x.save();chemin();x.clip();x.drawImage(s,0,0);x.restore(); // ni trame ni grain : la photo garde le vrai aspect du vêtement
     return{c,w:c.width/T,h:c.height/T,iw:w/T,ih:h/T,pts:pts.map(l=>l.map(([a,b])=>[(a*w+M)/c.width,(b*h+M)/c.height]))}});
   p.catch(()=>reserve.delete(cle));reserve.set(cle,p);const max=26,l=[...reserve.keys()].filter(k=>(+/^\d+/.exec(k)>500)===(T>500));if(l.length>(T>500?max:60))reserve.delete(l[0]);return p
 }

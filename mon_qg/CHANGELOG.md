@@ -2,6 +2,7 @@
 
 ## 2.14.1
 - Cave : le point orange et « À boire » n'apparaissent que lorsqu'il reste 6 mois ou moins pour boire la bouteille. La garde allant jusqu'à la fin de l'année indiquée, c'est à partir du 1er juillet. Le point n'est plus coupé en haut de la vitrine.
+- Dressing : les vêtements gardent le vrai aspect de la photo dans le magazine et les looks. La trame d'imprimerie et le grain ne sont plus que sur le décor en papier.
 
 ## 2.14.0
 - Jeux : feuille de score du Papayoo, avec ses règles. Touche les cartes ramassées par chacun : celles déjà prises disparaissent chez les autres, et le total de 250 points est contrôlé.
