@@ -36,6 +36,7 @@ uno:{n:'UNO',cat:'c',e:'hand',min:2,max:10,deal:1,chips:[1,2,3,4,5,6,7,8,9,20,50
 unoflip:{n:'UNO Flip',cat:'c',e:'hand',min:2,max:10,deal:1,chips:[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60],hint:'+1 : 10. +5, inversion, passe, flip : 20. Passe à tous : 30. Joker : 40. Joker +2 : 50. Joker couleur : 60.',o:HANDO('g',500,[200,300,500])},
 unowild:{n:'UNO All Wild',cat:'c',e:'hand',min:2,max:10,deal:1,chips:[20,50],hint:'Joker simple : 20. Joker avec action : 50.',o:HANDO('g',500,[200,300,500])},
 cinqrois:{n:'Les Cinq Rois',cat:'c',al:'five crowns 5 rois cinq rois 5 couronnes',e:'pts',min:2,max:7,low:1,deal:1,ro:1,zero:'Tout posé',chips:(r,g)=>{const n=r+14-(g.o.t||11);return[3,4,5,6,7,8,9,10,11,12,13].map(v=>[v===n?20:v,({11:'V',12:'D',13:'R'})[v]||''+v,v===n?'at':'']).concat([[50,'Joker','']])},hint:(r,g)=>{const n=r+14-(g.o.t||11);return n>13?'':`${n} cartes chacun. Atout : les ${n===11?'valets':n===12?'dames':n===13?'rois':n}, 20 points l’un (en doré). Plusieurs joueurs peuvent tout poser et marquer 0.`},o:[['t','Partie','',[[11,'Complète, 11 manches'],[6,'Express, 6 manches']],11]]},
+papayoo:{n:'Papayoo',cat:'c',al:'papayou papayo payoo',e:'pts',min:3,max:8,low:1,deal:1,ro:1,entame:1,total:250,cartes:[...Array.from({length:20},(_,i)=>[i+1,''+(i+1)]),[40,'Papayoo 40','at']],hint:'Touche les cartes que chacun a ramassées. Le Papayoo est le 7 de la couleur du dé.',o:[nbr([3,4,5,6,8,'n',0],4)]},
 rami:{n:'Rami',cat:'c',e:'hand',min:2,max:6,deal:1,chips:[1,2,3,4,5,6,7,8,9,10,11,20],fixed:[100,200],hint:'Figures : 10. As : 1 ou 11. Joker : 20. Rien posé : 100. Rami sec : 200.',o:HANDO('c',500,[200,500,1000])},
 belote:{n:'Belote',cat:'c',min:4,max:4,team:1,deal:1,r:'Donne',fix:{v:'b'},o:[fin([501,1000,1500,2000],1000),['eg','Égalité','Quand les deux équipes ont le même total',[['l','Litige'],['d','Preneur dedans']],'l'],['an','Annonces','Tierce, cinquante, cent, carré',half,'0'],['ar','Arrondir à la dizaine','',half,'0']]},
 coinche:{n:'Coinche',cat:'c',al:'contree belote',e:'belote',min:4,max:4,team:1,deal:1,r:'Donne',fix:{v:'c'},o:[fin([501,1000,1500,2000],1000),['pt','Points marqués','Contrat seul, ou contrat plus points faits',[['f','Demandés + faits'],['d','Demandés']],'f'],['ar','Arrondir à la dizaine','',half,'0']]},
@@ -276,6 +277,32 @@ Joue une carte, puis applique son effet. Avec une seule carte en main, dis « UN
 - Échange forcé : tu échanges ta main avec un joueur.
 # Points
 Le gagnant marque 20 points par joker simple et 50 par carte à effet restés chez les autres. Premier à 500.`,
+papayoo:`# But du jeu
+Ramasser le moins de points possible sur le nombre de manches choisi au départ.
+# Mise en place
+60 cartes : du 1 au 10 dans les quatre couleurs, et 20 Payoo numérotés de 1 à 20, qui forment une cinquième couleur. À 7 ou 8 joueurs, retire les quatre 1 des couleurs classiques. Les Payoo restent tous en jeu.
+- 3 joueurs : 20 cartes chacun, écart de 5.
+- 4 joueurs : 15 cartes, écart de 5.
+- 5 joueurs : 12 cartes, écart de 4.
+- 6 joueurs : 10 cartes, écart de 3.
+- 7 joueurs : 8 cartes, écart de 3.
+- 8 joueurs : 7 cartes, écart de 3.
+# L'écart
+Chacun choisit les cartes de son écart et les passe, face cachée, à son voisin de gauche. On ne regarde les cartes reçues qu'après avoir donné les siennes.
+# Le Papayoo
+Après l'écart, le donneur lance le dé. Le 7 de la couleur indiquée devient le Papayoo de la manche.
+# Les plis
+- Le donneur entame avec la carte de son choix.
+- Il faut fournir la couleur demandée, sans obligation de monter.
+- Pas la couleur : joue la carte que tu veux. C'est le moment de donner un Payoo ou le Papayoo.
+- La plus forte carte de la couleur demandée ramasse le pli, et son joueur entame le suivant. Il n'y a pas d'atout.
+# Points
+- Payoo : sa valeur, de 1 à 20.
+- Papayoo : 40 points.
+- Les autres cartes ne valent rien.
+- Une manche fait toujours 250 points en tout.
+# Fin de partie
+Le donneur change à chaque manche. Après la dernière, le plus petit total gagne. Compte environ 30 minutes pour quatre manches.`,
 cinqrois:`# But du jeu
 Un rami à cinq couleurs, avec l'étoile en plus. Garder le plus petit total sur onze manches.
 # Mise en place
@@ -1340,7 +1367,7 @@ La distance et le nombre de palets varient selon les clubs.`
 };
 RULES.take5=RULES.six;
 /* Pages lues pour vérifier ces règles */
-const SOURCES={cinqrois:'https://www.lesjouetsenbois.com/files/catalog/products/documents/gigamic-les-cinq-rois-regles-03-2018.pdf',skyjoaction:'https://regles2jeux.fr/regle-du-skyjo-action/',skull:'https://en.doc.boardgamearena.com/Gamehelpskullking',flip:'https://www.regles-du-jeu.net/regles-de-flip7/',phase10:'https://regles2jeux.fr/regle-du-phase-10/',uno:'https://service.mattel.com/instruction_sheets/53641.pdf',unoflip:'https://gamerules.com/rules/uno-flip/',unowild:'https://gamerules.com/rules/uno-all-wild/',rami:'https://www.regles-du-jeu.net/les-regles-du-rami/',belote:'https://www.regles-du-jeu.net/jeux-de-cartes/regles-de-la-belote/',tarot:'https://www.pagat.com/tarot/frtarot.html',canasta:'https://www.regles-du-jeu.net/regles-du-jeu-de-la-canasta/',mito:'https://www.regles-du-jeu.net/regles-du-jeu-de-mito/',trio:'https://officialgamerules.org/game-rules/trio-card-game-rules/',pili:'https://www.regles-du-jeu.net/regles-du-pili-pili/',cabo:'https://en.wikipedia.org/wiki/Cabo_(game)',scout:'https://gamerules.com/rules/scout/',schotten:'https://www.regles-du-jeu.net/regles-du-schotten-totten/',loveletter:'https://officialgamerules.org/game-rules/love-letter/',gangoffour:'https://rulespal.com/gang-of-four/rulebook',llama:'https://www.regles-du-jeu.net/regles-du-lama/',lobo:'https://regles2jeux.fr/la-regle-de-lobo-77/',blancmanger:'https://www.regles-du-jeu.net/regles-du-blanc-manger-coco/',ttmc:'https://www.regles-du-jeu.net/regles-de-tu-te-mets-combien/',topten:'https://www.cocktailgames.com/wp-content/uploads/2020/01/Top_ten_regles_BD.pdf',burgerquiz:'https://rulespal.com/burger-quiz-2018/rulebook',hitster:'https://officialgamerules.org/game-rules/hitster/',justone:'https://www.regles-du-jeu.net/regles-just-one/',concept:'https://cdn.shopify.com/s/files/1/2546/6116/files/rules-concept.pdf',azul:'https://www.regles-du-jeu.net/?p=6988',carcassonne:'https://www.regles-du-jeu.net/regles-du-jeu-de-carcassonne/',welcome:'https://cdn.shopify.com/s/files/1/2546/6116/files/rules-welcome-to.pdf',qwinto:'https://en.doc.boardgamearena.com/Gamehelpqwinto',takenoko:'https://www.regles-du-jeu.net/regles-de-takenoko/',kingdombuilder:'https://ultraboardgames.com/kingdom-builder/game-rules.php',cascadia:'https://gamerules.com/rules/cascadia-rules/',harmonies:'https://www.regles-du-jeu.net/regles-du-jeu-harmonies/',akropolis:'https://www.regles-du-jeu.net/regles-dakropolis/',seasalt:'https://gamerules.com/rules/sea-salt-paper/',palets:'https://conseilsport.decathlon.fr/jeu-de-palets-breton-les-regles-du-jeu'};
+const SOURCES={papayoo:'https://lesjouetsenbois.com/files/catalog/products/documents/regles-papayo-rule-fr.pdf',cinqrois:'https://www.lesjouetsenbois.com/files/catalog/products/documents/gigamic-les-cinq-rois-regles-03-2018.pdf',skyjoaction:'https://regles2jeux.fr/regle-du-skyjo-action/',skull:'https://en.doc.boardgamearena.com/Gamehelpskullking',flip:'https://www.regles-du-jeu.net/regles-de-flip7/',phase10:'https://regles2jeux.fr/regle-du-phase-10/',uno:'https://service.mattel.com/instruction_sheets/53641.pdf',unoflip:'https://gamerules.com/rules/uno-flip/',unowild:'https://gamerules.com/rules/uno-all-wild/',rami:'https://www.regles-du-jeu.net/les-regles-du-rami/',belote:'https://www.regles-du-jeu.net/jeux-de-cartes/regles-de-la-belote/',tarot:'https://www.pagat.com/tarot/frtarot.html',canasta:'https://www.regles-du-jeu.net/regles-du-jeu-de-la-canasta/',mito:'https://www.regles-du-jeu.net/regles-du-jeu-de-mito/',trio:'https://officialgamerules.org/game-rules/trio-card-game-rules/',pili:'https://www.regles-du-jeu.net/regles-du-pili-pili/',cabo:'https://en.wikipedia.org/wiki/Cabo_(game)',scout:'https://gamerules.com/rules/scout/',schotten:'https://www.regles-du-jeu.net/regles-du-schotten-totten/',loveletter:'https://officialgamerules.org/game-rules/love-letter/',gangoffour:'https://rulespal.com/gang-of-four/rulebook',llama:'https://www.regles-du-jeu.net/regles-du-lama/',lobo:'https://regles2jeux.fr/la-regle-de-lobo-77/',blancmanger:'https://www.regles-du-jeu.net/regles-du-blanc-manger-coco/',ttmc:'https://www.regles-du-jeu.net/regles-de-tu-te-mets-combien/',topten:'https://www.cocktailgames.com/wp-content/uploads/2020/01/Top_ten_regles_BD.pdf',burgerquiz:'https://rulespal.com/burger-quiz-2018/rulebook',hitster:'https://officialgamerules.org/game-rules/hitster/',justone:'https://www.regles-du-jeu.net/regles-just-one/',concept:'https://cdn.shopify.com/s/files/1/2546/6116/files/rules-concept.pdf',azul:'https://www.regles-du-jeu.net/?p=6988',carcassonne:'https://www.regles-du-jeu.net/regles-du-jeu-de-carcassonne/',welcome:'https://cdn.shopify.com/s/files/1/2546/6116/files/rules-welcome-to.pdf',qwinto:'https://en.doc.boardgamearena.com/Gamehelpqwinto',takenoko:'https://www.regles-du-jeu.net/regles-de-takenoko/',kingdombuilder:'https://ultraboardgames.com/kingdom-builder/game-rules.php',cascadia:'https://gamerules.com/rules/cascadia-rules/',harmonies:'https://www.regles-du-jeu.net/regles-du-jeu-harmonies/',akropolis:'https://www.regles-du-jeu.net/regles-dakropolis/',seasalt:'https://gamerules.com/rules/sea-salt-paper/',palets:'https://conseilsport.decathlon.fr/jeu-de-palets-breton-les-regles-du-jeu'};
 
 /* Vignettes originales, une par jeu, en 48 × 48. Lumière en haut à gauche.
    Aucune ne reprend un logo, une boîte ou un personnage d'éditeur. */
@@ -1370,6 +1397,7 @@ const pin=(x,y,s)=>G(x,y,0,P('M-2.500-6c0-2-1.500-3-1.500-6a4 4 0 0 1 8 0c0 3-1.
 const steel=(x,y,r)=>C(x+1.500,y+2,r,'#0003')+C(x,y,r,'#8d98a5')+C(x-r*.18,y-r*.18,r*.78,'#b4bec9')+C(x-r*.35,y-r*.38,r*.28,'#eef3f7')+L(`M${x-r*.8} ${y+r*.3}q${r*.8} ${r*.5} ${r*1.6} 0`,'#6d7885',1);
 const V={
 skyjo:['#2374bd',grid(['#3cb371','#f6c445','#8fd4f5','#e4574c','#3cb371','#f6c445'])],
+papayoo:['#14695a',K(12.500,27,-14,cr,T('7',0,0,13,red)+diam(0,7,.5,red))+K(25,24,2,cr,T('7',0,0,13,ink)+spade(0,7,.5,ink))+K(36.500,27,15,'#7a2f8f',T('20',0,4.500,11,gold))+die(24,40,-10,gold,3,ink)],
 cinqrois:['#5a1f5e',[['#d93b3b',-32,9],['#f08a3c',-16,16.500],['#f6c445',0,24],['#3cb371',16,31.500],['#4f8fe0',32,39]].map(([f,a,x],q)=>K(x,30+Math.abs(q-2)*2.300,a,'#fbf5e6',crown(0,-3,.52,f)+[heart,diam,star,spade,(x,y,s,f)=>C(x-3,y+1,3,f)+C(x+3,y+1,3,f)+C(x,y-3,3,f)+R(x-.8,y+1,1.600,5,.5,f)][q](0,6,q===4?.75:.42,f),13,21)).join('')+crown(24,10.500,.8,gold)],
 skyjoaction:['#5b2fa6',grid(['#f6c445','#8fd4f5','#3cb371','#8fd4f5','#e4574c','#f6c445'],P('M28 5L13 27h9l-4 17 17-24h-9z','#0004')+P('M27 4L12 26h9l-4 17 17-24h-9z','#fff'))],
 skull:['#1a3a6b',C(38,10,4,'#f0e2b0')+skull+crown(24,10.500,.95,gold)],
@@ -1623,7 +1651,7 @@ function blank(g){
  return{skull:()=>({st:0,bid:z(),won:z(),hi:-1,hv:0,kr:0,bo:g.p.map(()=>({c:0,n:0,m:0,k:0,s:0,l:0,r:0}))}),
   belote:()=>({tk:-1,ct:80,cx:1,p:g.o.v==='c'?82:81,cap:-1,be:-1,an:[0,0]}),
   tarot:()=>({tk:-1,pa:-1,c:2,b:1,p:51,pb:0,ga:0,gd:0,ch:0}),
-  hand:()=>({w:-1,p:z()}),pts:()=>({p:z(),c:-1,kz:-1,v:-1}),win:()=>({w:-1,v:1}),coop:()=>({ok:-1,n:G[g.k].start||0}),
+  hand:()=>({w:-1,p:z()}),pts:()=>({p:z(),c:-1,kz:-1,v:-1,...(G[g.k].cartes?{k:g.p.map(()=>[])}:{})}),win:()=>({w:-1,v:1}),coop:()=>({ok:-1,n:G[g.k].start||0}),
   fiche:()=>({f:g.p.map(()=>G[g.k].c.map(()=>0)),v:-1}),rang:()=>({o:[]}),phase:()=>({p:z(),f:z()}),dart:()=>({p:z()}),bowl:()=>({b:g.p.map(()=>[])}),
   flip:()=>({h:g.p.map(()=>({n:[],d:0,m:[],x:0}))}),
   lobo:()=>({l:z(),k:-1})}[E(g)]();
@@ -1634,6 +1662,7 @@ function problem(g,d,r){
  if(g.k==='tarot')return d.tk<0?'Choisis le preneur':g.p.length===5&&d.pa<0?'Choisis le joueur appelé':'';
  const e=E(g),c=G[g.k];if(e==='hand'&&d.w<0)return'Choisis qui a posé toutes ses cartes';
  if(e==='pts'&&c.close&&d.c===-1&&!(d.kz>=0))return c.close;
+ if(c.total){const m=c.total-sum(d.p);if(m)return m>0?`Il reste ${pl(m,'point')} à attribuer`:`${pl(-m,'point')} en trop`}
  if(e==='coop'&&!c.only&&d.ok<0)return'Gagné ou perdu ?';
  if(e==='rang'&&d.o.length<g.p.length)return'Touche les joueurs dans l’ordre où ils finissent';
  if(e==='bowl'){const i=d.b.findIndex(b=>b.length<need(b,r));if(i>=0)return'Au tour de '+esc(g.p[i].n)}
@@ -1720,7 +1749,7 @@ setup(){
 
 play(){
  const g=cur(),r=V.e??g.r.length,d=g.d,n=g.p.length,[dl,fi]=dealer(g,r),ed=V.e!=null;
- const c=G[g.k],e=c.e,tag=i=>!c.deal?'':i===dl?'<small class="hot">Donne</small>':i===fi?'<small>Joue en premier</small>':'';
+ const c=G[g.k],e=c.e,tag=i=>!c.deal?'':i===dl?`<small class="hot">${c.entame?'Donne et entame':'Donne'}</small>`:i===fi&&!c.entame?'<small>Joue en premier</small>':'';
  const who=(i,right='')=>`<div class="row">${av(g.p[i])}<div class="g"><div class="nm">${esc(g.p[i].n)}</div>${tag(i)}</div>${right}</div>`;
  const pick=(p,val,extra=[])=>seg(p,[...g.p.map((q,i)=>[i,q.n]),...extra],val);
  const slide=(p,max,by,lab)=>`<div class="cnt"><button class="rd" data-a="inc" data-p="${p}" data-v="${-by}" aria-label="Moins" ${d.p<=0?'disabled':''}>−</button><div class="num ac"><span id="pts">${String(d.p).replace('.',',')}</span><small>${lab}</small></div><button class="rd" data-a="inc" data-p="${p}" data-v="${by}" aria-label="Plus" ${d.p>=max?'disabled':''}>+</button></div><input type="range" id="rng" aria-label="${lab}" min="0" max="${max}" step="${by}" value="${d.p}">`;
@@ -1772,6 +1801,10 @@ play(){
   g.p.map((_,i)=>`<div class="box">${who(i,num(i,'p',d.p[i],c.neg,c.top))}${chips(i,'p',typeof c.chips==='function'?c.chips(r,g):c.chips||[1,5,10,20,50])}</div>`).join('')+
   (c.rule==='cabo'?`<h3>Kamikaze</h3><p class="sub">Deux 12 et deux 13 : ce joueur marque 0, les autres 50.</p>${seg('kz',[[-1,'Non'],...names],d.kz)}`:'')+star;
  }
+ // Cartes à toucher : une carte prise par un joueur n'est plus proposée aux autres
+ if(c.cartes){const m=c.total-sum(d.p);b=hint+g.p.map((_,i)=>{const op=(V.op??0)===i,pris=d.k.flatMap((x,q)=>q===i?[]:x);
+  return`<div class="box ${op?'hot':''}"><div role="button" tabindex="0" data-a="bonus" data-i="${i}" aria-expanded="${op}" style="cursor:pointer">${who(i,`<span class="num" style="font-size:28px">${d.p[i]}</span>`)}</div>
+  ${op?`<div class="chips">${c.cartes.filter(q=>!pris.includes(q[0])).map(([v,t,k=''])=>btn('carte',t,k,`data-i="${i}" data-v="${v}" aria-pressed="${d.k[i].includes(v)}"`)).join('')}</div><div class="chips" style="align-items:center">${m>0?btn('reste',`Tout le reste, ${m}`,'',`data-i="${i}"`):''}${btn('vide','Effacer','',`data-i="${i}"`)}<label style="display:flex;align-items:center;gap:8px;margin-left:auto"><small>ou le total</small>${num(i,'p',d.p[i],0,c.total)}</label></div>`:''}</div>`}).join('')}
  if(e==='dart'){const left=cum();b=g.p.map((_,q)=>{const i=(g.dl+q)%n;return`<div class="box">${who(i,num(i,'p',d.p[i],0,180))}<small>Reste ${left[i]}</small>${chips(i,'p',c.chips)}</div>`}).join('')}
  if(e==='phase')b=hint+g.p.map((_,i)=>{const f=1+sum(g.r.filter((_,q)=>q<r).map(x=>x.f[i]));return`<div class="box">${who(i,num(i,'p',d.p[i]))}<div style="margin-top:12px">${seg('f.'+i,[[0,`Phase ${f} pas encore`],[1,`Phase ${f} réussie`]],d.f[i])}</div>${chips(i,'p',c.chips)}</div>`}).join('');
  if(e==='win'){const t=cum(),v0=c.vals;b=(v0?`<h3 style="margin-top:0">${c.q}</h3>${seg('v',v0,d.v)}`:'')+`<h3 ${v0?'':'style="margin-top:0"'}>${c.camp?'Touche l’équipe qui marque':'Touche le joueur qui marque'}</h3>${hint}<div class="taps">${g.p.map((q,i)=>`<button class="tap" data-a="tap" data-i="${i}">${av(q)}<span class="nm">${esc(q.n)}</span><span class="num">${nb(t[i])}</span></button>`).join('')}</div>`}
@@ -1880,6 +1913,9 @@ const A={
   const g=cur(),d=g?.d;if(V.v==='play'){if(b.dataset.p==='hi')d.hv=0;if(b.dataset.p==='kr'&&sum(d.won)>cards(g,V.e??g.r.length)-d.kr)d.won.fill(0);if(b.dataset.p==='w'&&E(g)==='hand')d.p[d.w]=0;if(g.k==='flip'&&V.op==null)V.op=0;local()}draw()},
  inc(b){const[o,l]=ref(root(),b.dataset.p);o[l]=Math.min(+(b.dataset.max??1e6),Math.max(b.dataset.neg?-1e6:0,o[l]+ +b.dataset.v));{const g=cur(),d=g?.d;if(V.v==='play'&&g.k==='lobo'){const w=during(g,d,V.e??g.r.length);if(d.k>=0&&(w[d.k]<0||w.filter(v=>v>=0).length<2))d.k=-1}}if(b.dataset.p==='p')o[l]=Math.min(cur().k==='tarot'?91:162,o[l]);local();draw()},
  tog(b){const[o,l]=ref(root(),b.dataset.p),v=+b.dataset.v,a=o[l];o[l]=a.includes(v)?a.filter(x=>x!==v):[...a,v];local();draw()},
+ carte(b){const d=root(),i=+b.dataset.i,v=+b.dataset.v;d.k[i]=d.k[i].includes(v)?d.k[i].filter(x=>x!==v):[...d.k[i],v];d.p[i]=sum(d.k[i]);local();draw()},
+ vide(b){const d=root(),i=+b.dataset.i;d.k[i]=[];d.p[i]=0;local();draw()},
+ reste(b){const d=root(),i=+b.dataset.i,c=G[cur().k],pris=d.k.flat(),t=c.cartes.map(q=>q[0]).filter(v=>!pris.includes(v)),m=c.total-sum(d.p);if(sum(t)===m&&sum(d.k[i])===d.p[i])d.k[i]=[...d.k[i],...t];else d.k[i]=[];d.p[i]+=m;local();draw()},
  flipsign(b){const[o,l]=ref(root(),b.dataset.p);o[l]=-o[l]||0;local();draw()},
  ball(b){const d=cur().d;d.b[b.dataset.i].push(+b.dataset.v);local();draw()},
  place(b){const g=cur(),o=g.d.o,i=+b.dataset.i;if(o.includes(i))o.splice(o.indexOf(i),1);else o.push(i);if(o.length===g.p.length-1)o.push(g.p.findIndex((_,q)=>!o.includes(q)));local();draw()},
@@ -1919,6 +1955,7 @@ app.addEventListener('input',e=>{
  if(t.id==='rng'){d.p=+t.value;$('#pts').textContent=String(d.p).replace('.',',');if($('#dfp'))$('#dfp').textContent=162-d.p;const x=$('#tdf');if(x){x.textContent=tarTxt(d);x.className=d.p<TH[d.b]?'ko':'ok'}}
  const val=()=>Math.min(+t.dataset.max,Math.max(+t.dataset.min,Math.round(+t.value)||0));
  if(t.dataset.h)d.p[t.dataset.h]=val();
+ if(t.dataset.h&&G[g.k].cartes){d.k[t.dataset.h]=[];const x=t.closest('.box');x.querySelector('.num').textContent=d.p[t.dataset.h];x.querySelectorAll('[data-a=carte]').forEach(q=>q.setAttribute('aria-pressed','false'));const n=app.querySelector('[data-a=next]');if(n)n.disabled=!!problem(g,d,V.e??g.r.length)}
  if(t.dataset.f){const[i,j]=t.dataset.f.split('.');d.f[i][j]=val();sheet(G[g.k],d.f).forEach((v,q)=>$('#s'+q).textContent=nb(v))}
  if(t.id==='rgn'){d.n=+t.value;t.previousElementSibling.querySelector('.num').firstChild.textContent=d.n;const m=t.previousElementSibling.querySelector('small');if(m)m.textContent=G[g.k].say(d.n)}
  local();if($('#pv'))$('#pv').innerHTML=preview(g,d,V.e??g.r.length);

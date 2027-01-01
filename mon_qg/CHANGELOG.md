@@ -1,5 +1,8 @@
 # Historique
 
+## 2.14.0
+- Jeux : feuille de score du Papayoo, avec ses règles. Touche les cartes ramassées par chacun : celles déjà prises disparaissent chez les autres, et le total de 250 points est contrôlé.
+
 ## 2.13.0
 - Accueil : la maquette 3D de la maison prend tout l'écran. Touche un appareil pour le commander.
 - Avec la maquette, le cadran et les dates à venir passent dans « Proches », la tenue du jour dans « Mes looks », les ventes dans « Vêtements », les rappels de livres, vins et jeux en haut de leur page. La demande à Claude et les réglages sont deux boutons en haut à gauche de la maison. Sans maquette, l'accueil ne change pas.
