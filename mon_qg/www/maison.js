@@ -165,9 +165,14 @@ function vueJeux(){
 const HP=160,CAD=(o,t)=>{const b=E('span',{className:'cad'});b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="'+(o?'M8 11V7.500a4 4 0 0 1 7.600-1.700':'M8 11V7.500a4 4 0 0 1 8 0V11')+'"/></svg>';b.append(t);return b};
 let plan=null,RG=null,tire=null; // plan enregistré ; rangement en cours {r, o, choisi, avant}
 // Taille d'une boîte, couchée ou debout. seule : elle garde le sens choisi. Dans une pile, tout est couché
-function taille(j,id,o,seule){const f=format(j,id),s=seule?o?.[id]:'c';if(!s||s==='d'===!!f.debout)return f;const c=genreJ(j)==='c';
+// Sens choisi : c couchée, d debout, f de face ; un r en plus (cr, dr) la retourne tête en bas
+function taille(j,id,o,seule){const v=o?.[id]||'',s=seule?v[0]:'c',c=genreJ(j)==='c';if(s==='f'){const q=nu(j),r=q.face?Math.max(.55,Math.min(2.4,q.fr||1)):1,h=Math.min(c?11:14,(c?11:14)*r);return{debout:true,face:true,w:h/r,h}}
+  const t=taille0(j,id,s,c);return v[1]==='r'&&(seule||v[0]==='c')?{...t,rev:true}:t}
+function taille0(j,id,s,c){const f=format(j,id);if(!s||s==='d'===!!f.debout)return f;
   if(s==='d')return{debout:true,tourne:true,w:f.h,h:c?11:14.6};
   const L=place()-(c?36:50),w=Math.min(c?13:18,(L/Math.max(1,Math.floor(L/(c?108:154)))-8)/10)-hache(id+'j')()*.6,e=j.cor>1?j.cor:1/j.cor;return{w,h:Math.max(2.1,Math.min(c?3.4:5.2,w/e)),pile:c?'c':'g'}}
+// La boîte telle qu'elle est posée
+async function posee(j,id,W,H,f){if(f.face)return boite(j,id,W,H,true);const t=await(f.tourne?redresse(j,id,W,H):tranche(j,id,W,H,!!f.debout));if(!f.rev)return t;const[c,x]=toile(W,H);x.translate(W,H);x.rotate(Math.PI);x.drawImage(t,0,0,W,H);return c}
 async function redresse(j,id,W,H){const t=await tranche(j,id,H,W,false),[c,x]=toile(W,H);x.translate(W/2,H/2);x.rotate(-Math.PI/2);x.drawImage(t,-H/2,-W/2,H,W);return c}
 const haut=(ids,o)=>ids.reduce((s,id)=>s+Math.round(taille(M.jeux.get(id),id,o,false).h*10),0);
 const largeP=(p,o)=>{const u=p.i.length===1,l=p.i.map((id,k)=>{const f=taille(M.jeux.get(id),id,o,u);return Math.round(f.w*10)+(f.debout?0:k*7%3)});return Math.max(...l)+7};
@@ -190,7 +195,7 @@ function armoire(L,n){
   const o=RG?RG.o:plan?.o||{},ids=new Set(L.map(x=>x[0]));let P=RG?RG.r:plan?.r?plie(tenuP(plan.r,plan.o||{}).map(e=>({...e,p:e.p.map(p=>({i:p.i.filter(x=>ids.has(x))})).filter(p=>p.i.length)})).filter(e=>e.p.length||e.n&&!n),o):auto(L);
   if(RG){if(RG.r.at(-1)?.p.length||!RG.r.length)RG.r.push({n:'',p:[]});P=RG.r}
   const A=E('div',{className:'arm'+(RG?' range':'')}),R=P.map((e,ri)=>{
-    const cols=e.p.map((p,ci)=>{const u=p.i.length===1,b=p.i.map((id,k)=>{const j=M.jeux.get(id),f=taille(j,id,o,u),W=Math.round(f.w*10),H=Math.round(f.h*10),b=objet(W,H,[j.nom,joueurs(j),prete(j)&&'prêté à '+prete(j)].filter(Boolean).join(', '),()=>RG?null:fiche('jeux',id),()=>f.tourne?redresse(j,id,W,H):tranche(j,id,W,H,!!f.debout));
+    const cols=e.p.map((p,ci)=>{const u=p.i.length===1,b=p.i.map((id,k)=>{const j=M.jeux.get(id),f=taille(j,id,o,u),W=Math.round(f.w*10),H=Math.round(f.h*10),b=objet(W,H,[j.nom,joueurs(j),prete(j)&&'prêté à '+prete(j)].filter(Boolean).join(', '),()=>RG?null:fiche('jeux',id),()=>posee(j,id,W,H,f));
       if(prete(j))b.classList.add('pale');b.dataset.id=id;if(RG){b.setAttribute('aria-pressed',RG.choisi===id);b.onkeydown=ev=>clavier(ev,id)}if(f.debout)b.classList.add('boi');else b.style.setProperty('--dx',(k*7%3)+'px');return b});
       if(u&&b[0].classList.contains('boi')){b[0].dataset.c=ci;return b[0]}const d=E('div',{className:'pile'},...b);d.dataset.c=ci;return d});
     const ray=rayon(cols,!RG&&e.n?e.n+(e.nb?` · ${e.nb}`:''):'',ri);ray.dataset.r=ri;
@@ -207,8 +212,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&RG&&!tire)
 const annule=()=>{const av=RG.avant,ch=plan!==av;sors();if(ch){plan=av;dessine();ecritP(av).catch(()=>{})}};
 function barre(){if(!RG)return;let b=$('rgb');if(!b){b=E('div',{id:'rgb'});document.body.append(b)}
   const id=RG.choisi,j=id&&M.jeux.get(id),k=[];
-  if(j){const[ri,ci]=ou(id),p=RG.r[ri].p[ci],deb=taille(j,id,RG.o,p.i.length===1).debout;k.push(E('div',{className:'sel'},E('b',{textContent:j.nom}),bt(deb?'Coucher':'Mettre debout',()=>{if(p.i.length>1){p.i.splice(p.i.indexOf(id),1);RG.r[ri].p.splice(ci+1,0,{i:[id]})}RG.o[id]=deb?'c':'d';suite()})))}
-  else k.push(E('p',{textContent:"Glisse une boîte pour la déplacer. Touche-la pour la mettre debout ou la coucher."}));
+  if(j){const[ri,ci]=ou(id),p=RG.r[ri].p[ci],t=taille(j,id,RG.o,p.i.length===1),etat=t.face?'f':t.debout?'d':'c',met=v=>{if(v[0]!=='c'&&p.i.length>1){p.i.splice(p.i.indexOf(id),1);RG.r[ri].p.splice(ci+1,0,{i:[id]})}RG.o[id]=v;suite()};
+    k.push(E('div',{className:'sel'},E('b',{textContent:j.nom}),etat!=='f'&&bt('Retourner',()=>met(etat+(t.rev?'':'r')))),E('div',{className:'seg',role:'group',ariaLabel:'Position de '+j.nom},...[['c','Couchée'],['d','Debout'],['f','De face']].map(([v,l])=>bt(l,()=>v!==etat&&met(v),'',v===etat))))}
+  else k.push(E('p',{textContent:"Glisse une boîte pour la déplacer. Touche-la pour la coucher, la mettre debout, de face, ou la retourner."}));
   k.push(E('div',{className:'row'},bt('Annuler',annule),bt('Automatique',()=>feuille('Rangement automatique ?',E('p',{className:'soft',textContent:"Les jeux seront rangés par genre, puis par nom. « Annuler » permet encore de revenir en arrière."}),bt('Ranger automatiquement',()=>{RG.r=auto([...M.jeux]).map(({n,p})=>({n,p}));RG.o={};RG.choisi=null;ferme();suite()},'main'))),bt('Terminé',()=>garde0(),'main')));b.replaceChildren(...k)}
 const ou=id=>{for(const[ri,e]of RG.r.entries())for(const[ci,p]of e.p.entries())if(p.i.includes(id))return[ri,ci,p.i.indexOf(id)];return[-1,-1,-1]};
 const suite=()=>{RG.r=plie(RG.r,RG.o);const y=$('ecran').scrollTop;vueJeux();$('ecran').scrollTop=y;barre()};

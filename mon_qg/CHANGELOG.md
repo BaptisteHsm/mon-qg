@@ -2,6 +2,7 @@
 
 ## 2.14.0
 - Jeux : feuille de score du Papayoo, avec ses règles. Touche les cartes ramassées par chacun : celles déjà prises disparaissent chez les autres, et le total de 250 points est contrôlé.
+- Jeux : dans « Ranger », touche une boîte pour la retourner, tête en bas ou titre dans l'autre sens, ou pour la poser de face.
 
 ## 2.13.0
 - Accueil : la maquette 3D de la maison prend tout l'écran. Touche un appareil pour le commander.
