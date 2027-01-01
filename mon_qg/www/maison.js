@@ -105,7 +105,8 @@ async function bouteille(v,id,H){
   x.save();x.beginPath();for(let X=a0;X<=a1;X+=1)x.lineTo(X,bord(X)[0]);x.lineTo(a1,bord(a1)[0]);for(let X=a1;X>=a0;X-=1)x.lineTo(X,bord(X)[1]);x.lineTo(a0,bord(a0)[1]);x.closePath();x.clip();x.fillStyle='#888';x.fillRect(a0-1,0,a1-a0+2,H);
   for(let X=a0-pas;X<a1+pas;X+=pas){const[h,l,t]=bord(X+pas/2),u=.5+Math.asin(Math.max(-1,Math.min(1,t))*Math.sin(pli))/(2*pli);x.drawImage(e,Math.max(0,Math.min(e.width-1.01,u*e.width)),0,1,e.height,X,h,pas*1.6,l-h)}
   x.globalCompositeOperation='multiply';const y0=px(0,-Q,zb+hl)[1]-2,y1=px(0,-Q,zb)[1]+2;x.drawImage(await base('etiquette.jpg'),a0,y0,a1-a0,y1-y0);x.restore();return c}
-const finGarde=v=>+v.gardeA||null,presse=v=>v.nb>0&&finGarde(v)&&finGarde(v)<=an()+1;
+// À boire : il reste 6 mois ou moins avant la fin de l'année de garde, donc à partir du 1er juillet
+const finGarde=v=>+v.gardeA||null,presse=v=>v.nb>0&&!!finGarde(v)&&new Date()>=new Date(finGarde(v),6,1);
 function vueCave(){
   const z=$('v-cave'),l=[...M.cave].filter(([,v])=>v.nb>0),n=l.reduce((s,[,v])=>s+v.nb,0),F=filtre.cave,p=l.filter(([,v])=>presse(v)),L=F==='boire'?p:l;
   const out=E('div',{className:'outs'},...(l.length?[bt('Je cuisine…',cuisine)]:[]),...(p.length?[bt(`À boire (${p.length})`,()=>{filtre.cave=F?'':'boire';vueCave()},'',F==='boire')]:[]),...(M.cave.size>l.length?[bt('Déjà bues',bues)]:[]));
@@ -114,7 +115,7 @@ function vueCave(){
   const V=E('div',{className:'vitre'}),max=$('ecran').clientWidth-20-14-12,H=158;
   for(const[g,nom,lum,b]of GENRE){const G=L.filter(([,v])=>(v.couleur||'Rouge')===g).sort((a,b)=>(+a[1].millesime||9e3)-(+b[1].millesime||9e3)||plat(a[1].nom).localeCompare(plat(b[1].nom)));if(!G.length)continue;let r=[],w=0,un=true;const qt=G.reduce((s,[,v])=>s+v.nb,0),fin=()=>{if(!r.length)return;const e=E('div',{className:'eta'},E('div',{className:'bts'},...r),E('div',{className:'tablette'},E('b',{textContent:un?nom:''}),E('span',{textContent:un?pl(qt,'bouteille'):''})));e.style.cssText=`--l:${lum};--b:${b}`;V.append(e);un=false;r=[];w=0};
     for(const[id,v]of G){const f=FORME[verre(v,id).f],h=Math.round(H*(f[0]===3.6?1.06:1)),W=Math.round((2*f[0]+1.2)/(f[1]+(f[0]===4.4?3.2:2.35))*h);if(w+W>max)fin();const o=objet(W,h,[v.nom||'Bouteille',annee(v),pl(v.nb,'bouteille')].filter(Boolean).join(', '),()=>fiche('cave',id),async()=>{const c=await bouteille(v,id,h);const d=document.createElement('canvas');d.width=c.width;d.height=c.height;d.style.cssText=c.style.cssText;d.className='refl';d.getContext('2d').drawImage(c,0,0);const s=document.createDocumentFragment();s.append(c,d,...(v.nb>1?[E('i',{className:'nb',style:'font-style:normal',textContent:v.nb})]:[]));return s});if(presse(v))o.classList.add('boire');r.push(o);w+=W+5}fin()}
-  z.append(V);V.querySelectorAll('.bts button').forEach(b=>voit.observe(b));if(L.some(([,v])=>presse(v)))z.append(E('p',{className:'info',style:'padding-top:12px',textContent:"Point orange : à boire cette année ou l'an prochain."}))
+  z.append(V);V.querySelectorAll('.bts button').forEach(b=>voit.observe(b));if(L.some(([,v])=>presse(v)))z.append(E('p',{className:'info',style:'padding-top:12px',textContent:"Point orange : il reste 6 mois ou moins pour la boire."}))
 }
 // ---- Jeux
 const CJ=[['c','Cartes'],['a','Ambiance'],['p','Plateau'],['t','Classiques']],cata=()=>QG.scores.CATALOG,genreJ=j=>cata()[j.k]?.cat||j.cat||'p',nbj=j=>{const c=cata()[j.k];return c?.team?[4,4]:c&&!c.camp?[c.min,c.max]:[j.min||c?.min||1,j.max||c?.max||99]},joueurs=j=>{const[a,b]=nbj(j);return b===99?'':a===b?`${a} joueurs`:`${a} à ${b} joueurs`};

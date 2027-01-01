@@ -1,5 +1,8 @@
 # Historique
 
+## 2.14.1
+- Cave : le point orange et « À boire » n'apparaissent que lorsqu'il reste 6 mois ou moins pour boire la bouteille. La garde allant jusqu'à la fin de l'année indiquée, c'est à partir du 1er juillet. Le point n'est plus coupé en haut de la vitrine.
+
 ## 2.14.0
 - Jeux : feuille de score du Papayoo, avec ses règles. Touche les cartes ramassées par chacun : celles déjà prises disparaissent chez les autres, et le total de 250 points est contrôlé.
 - Jeux : dans « Ranger », touche une boîte pour la retourner, tête en bas ou titre dans l'autre sens, ou pour la poser de face.
